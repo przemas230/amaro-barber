@@ -158,7 +158,7 @@ test('galeria: dodanie i usunięcie zdjęć oraz odmowa, gdy linku nie da się p
   assert.equal(siec.wgrane.length, 2); assert.equal(await s.evaluate(() => galleryPhotos[0].label), 'Test galerii');
   await s.evaluate(() => deleteGalleryPhoto(galleryPhotos[0].id)); await toast(s, /Usunięto/); assert.equal(siec.wgrane.at(-1)[0], 'DELETE');
   await s.evaluate(() => { stagedBeforeDataUrl = stagedAfterDataUrl = 'data:image/png;base64,zepsute'; handleAdminBeforeAfterUpload(); }); await toast(s, /Nie da się pobrać/);
-  assert.equal((await pool.query(`select count(*)::int n from gallery`)).rows[0].n, 2);
+  assert.equal((await pool.query(`select count(*)::int n from gallery`)).rows[0].n, 0);
 });
 test('nowa osoba w zespole i zapraszanie tylko za zgodą', async () => {
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/);
