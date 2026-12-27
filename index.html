@@ -435,7 +435,6 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                     <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Prawdziwe efekty pracy</span>
                     <h2 class="font-brand text-xl sm:text-2xl font-bold">Galeria</h2>
                 </div>
-                <span class="text-xs text-accent font-bold"><i class="fa-solid fa-expand mr-1"></i>Kliknij, aby powiększyć</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="gallery-grid"></div>
             <!-- BUDOWANIE:GALERIA --><!-- /BUDOWANIE:GALERIA -->
@@ -1603,10 +1602,10 @@ function setCategory(cat){
 function renderServices(){
     const q = (document.getElementById('search-input')?.value || '').toLowerCase();
     const groups = currentCategory === 'all'
-        ? staff.map(s => ({title: `${escHtml(s.name)} (${escHtml(s.role)})`, list: services.filter(x => x.specialistId === s.id)}))
+        ? staff.map(s => ({title: `${s.name} (${s.role})`, list: services.filter(x => x.specialistId === s.id)}))
         : (currentCategory === 'spa'
             ? [{title: 'Zabiegi SPA Wellness', list: services.filter(x => x.category === 'spa')}]
-            : staff.filter(s => s.id === currentCategory).map(s => ({title: `${escHtml(s.name)} (${escHtml(s.role)})`, list: services.filter(x => x.specialistId === s.id)})));
+            : staff.filter(s => s.id === currentCategory).map(s => ({title: `${s.name} (${s.role})`, list: services.filter(x => x.specialistId === s.id)})));
 
     const html = groups.map(g => {
         const filtered = g.list.filter(s => s.name.toLowerCase().includes(q) || (s.desc||'').toLowerCase().includes(q));

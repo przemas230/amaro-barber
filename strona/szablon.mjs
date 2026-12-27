@@ -66,10 +66,10 @@ ${style}
 <body class="min-h-screen flex flex-col">
 <a href="#tresc" class="sr-only focus:not-sr-only focus:p-3">Przejdź do treści</a>
 <header class="sticky top-0 z-40 border-b w-full" style="background-color: #0a0a0c; color: #fff; --accent: #c5a059;">
-  <div class="max-w-5xl mx-auto px-4 pt-3 lg:pb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+  <div class="max-w-6xl mx-auto px-4 pt-3 xl:pb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
     <a href="/" class="shrink-0"><span class="font-brand text-xl tracking-[0.12em] font-bold block leading-none">AMARO</span><span class="text-[10px] tracking-[0.18em] text-accent font-semibold uppercase block mt-1">Salon &amp; Barber Lublin</span></a>
-    <a href="/#uslugi" class="touch-scale lg:order-last px-4 py-2.5 rounded-xl font-bold text-sm" style="background-color: var(--accent); color: #141414;">Umów wizytę</a>
-    <nav aria-label="Główne menu" class="flex w-full lg:w-auto gap-5 text-sm font-semibold overflow-x-auto no-scrollbar">${menu}</nav>
+    <a href="/#uslugi" class="touch-scale xl:order-last px-4 py-2.5 rounded-xl font-bold text-sm" style="background-color: var(--accent); color: #141414;">Umów wizytę</a>
+    <nav aria-label="Główne menu" class="flex w-full xl:w-auto gap-5 text-sm font-semibold overflow-x-auto no-scrollbar">${menu}</nav>
   </div>
 </header>
 <main id="tresc" class="max-w-3xl mx-auto px-4 py-8 sm:py-12 space-y-10 flex-grow w-full">
