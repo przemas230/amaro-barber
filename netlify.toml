@@ -1,0 +1,14 @@
+# Publikujemy tylko pliki strony. Migracje, testy i konfiguracja zostają w repozytorium.
+[build]
+  command = "rm -rf dist && mkdir dist && cp -r index.html *.js vendor dist/"
+  publish = "dist"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # Wersja próbna. Usuń tę linię przy prawdziwej publikacji, inaczej Google nie pokaże strony.
+    X-Robots-Tag = "noindex"
