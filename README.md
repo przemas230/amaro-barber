@@ -36,7 +36,7 @@ W Supabase, w sekretach funkcji (**Edge Functions > Secrets**), ustaw:
 
 - `RESEND_API_KEY`: klucz z Resend. Nie wpisuj go do żadnego pliku.
 - `EMAIL_FROM`: nadawca z domeny potwierdzonej w Resend, na przykład `AMARO <wizyty@twojadomena.pl>`.
-- `ADRES_STRONY`: adres aplikacji, na przykład `https://twojadomena.pl`.
+- `ADRES_STRONY`: adres aplikacji, na przykład `https://twojadomena.pl`. Bez niego linki prowadzą do wersji próbnej.
 
 Dopóki nie ma klucza, wiadomości nie wychodzą. Starsze niż dzień są pomijane.
 
