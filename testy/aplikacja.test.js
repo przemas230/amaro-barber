@@ -172,6 +172,6 @@ test('nowa osoba w zespole i zapraszanie tylko za zgodą', async () => {
 test('na telefonie nic nie wystaje poza ekran', async () => {
   const s = await otworz({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
   const szer = () => s.evaluate(() => document.documentElement.scrollWidth);
-  if (process.env.TAILWIND_CSS) assert.ok(await szer() <= 360, String(await szer()));
+  assert.ok(await szer() <= 360, String(await szer()));
   await rezerwuj(s); await toast(s, /Zarezerwowano/);
 });

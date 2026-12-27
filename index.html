@@ -2,7 +2,11 @@
 <html lang="pl" style="--accent: #c5a059;"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>AMARO Salon Fryzjerski &amp; Barber | Lublin, ul. Kryształowa 28a</title>
+<title>Fryzjer Lublin, ul. Kryształowa 28a | Salon i barber AMARO</title>
+<meta name="description" content="Salon fryzjerski i barber AMARO w Lublinie: strzyżenie damskie i męskie, broda, koloryzacja, sombre i keratyna. Sprawdź cennik i zarezerwuj termin online.">
+<!-- Znaczniki BUDOWANIE wypełnia zbuduj.mjs przy publikacji. Bez budowania strona działa z zewnętrznymi stylami. -->
+<!-- BUDOWANIE:META --><!-- /BUDOWANIE:META -->
+<!-- BUDOWANIE:STYLE -->
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -223,8 +227,9 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 .gmaps-attribution { font-family: Roboto, Arial, sans-serif; font-size: 12px; font-weight: 400; letter-spacing: normal; white-space: nowrap; color: var(--gmaps-attr, #5e5e5e); }
 .review-clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 </style>
+<!-- /BUDOWANIE:STYLE -->
 </head>
-<body id="app-body" class="min-h-screen flex flex-col w-full pb-16 sm:pb-0 selection:bg-gold-500 selection:text-white theme-dark" style="">
+<body id="app-body" class="min-h-screen flex flex-col w-full pb-16 sm:pb-0 selection:bg-gold-500 selection:text-white">
 
 <!-- BOCZNA ZŁOTA NIĆ Z NOŻYCZKAMI REAGUJĄCYMI NA PRZEWIJANIE (SCROLL-DRIVEN SVG) -->
 <div id="scroll-scissors-rail" class="fixed right-2.5 sm:right-5 top-24 bottom-24 w-[2px] z-30 pointer-events-none hidden md:block" style="background: rgba(197, 160, 89, 0.16);">
@@ -276,7 +281,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         </nav>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button onclick="handleAdminHeaderClick()" class="touch-scale relative px-2.5 sm:px-3 py-2 rounded-xl t-sub border text-xs font-bold transition flex items-center gap-1.5">
+            <button aria-label="Panel fryzjera" onclick="handleAdminHeaderClick()" class="touch-scale relative px-2.5 sm:px-3 py-2 rounded-xl t-sub border text-xs font-bold transition flex items-center gap-1.5">
                 <i class="fa-solid fa-user-shield text-accent"></i>
                 <span class="hidden sm:inline" id="admin-header-btn-label">Admin</span>
                 <span id="admin-pending-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow animate-pulse hidden">0</span>
@@ -302,11 +307,11 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
             </div>
 
             <h1 class="font-brand text-3xl sm:text-5xl font-bold leading-[1.15] tracking-tight">
-                Rzemiosło fryzjerskie <span class="text-accent">w nowoczesnym wydaniu</span>
+                Salon fryzjerski i barber <span class="text-accent">w Lublinie</span>
             </h1>
 
             <p class="text-xs sm:text-base leading-relaxed opacity-85 max-w-2xl mx-auto lg:mx-0">
-                Kameralny salon fryzjerski i barber na lubelskich Czubach. Precyzyjne cięcia męskie i broda u <strong>Arka</strong> oraz autorskie koloryzacje Sombre i rytuały SPA <strong>Farmagan, Pure &amp; Juuce</strong> u <strong>Agaty Płonkowskiej</strong>.
+                Rzemiosło fryzjerskie w nowoczesnym wydaniu, na lubelskich Czubach. Precyzyjne cięcia męskie i broda u <strong>Arka</strong> oraz autorskie koloryzacje Sombre i rytuały SPA <strong>Farmagan, Pure &amp; Juuce</strong> u <strong>Agaty Płonkowskiej</strong>.
             </p>
 
             <!-- Główne przyciski akcji (Priorytet konwersji) -->
@@ -350,7 +355,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <!-- Prawa kolumna: Wizualna karta salonu z wyborem specjalisty -->
         <div class="lg:col-span-5">
             <div class="relative rounded-3xl overflow-hidden border-2 border-accent shadow-2xl bg-black group">
-                <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Wnętrze Salonu AMARO Lublin" class="w-full h-64 sm:h-80 object-cover opacity-85 group-hover:scale-105 transition duration-700">
+                <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="" width="900" height="600" fetchpriority="high" class="w-full h-64 sm:h-80 object-cover opacity-85 group-hover:scale-105 transition duration-700">
                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
                 <div class="absolute bottom-0 inset-x-0 p-4 sm:p-5 space-y-3 text-white">
                     <div class="flex items-center justify-between">
@@ -380,11 +385,11 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 </div>
                 <div class="relative w-full sm:w-60 shrink-0">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 t-muted text-xs"></i>
-                    <input type="text" id="search-input" oninput="renderServices()" placeholder="Szukaj usługi (np. fade, sombre)..." class="t-card border rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none w-full shadow-sm">
+                    <input type="text" id="search-input" aria-label="Szukaj usługi" oninput="renderServices()" placeholder="Szukaj usługi (np. fade, sombre)..." class="t-card border rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none w-full shadow-sm">
                 </div>
             </div>
             <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar w-full" id="category-tabs"></div>
-            <div id="services-list" class="space-y-5 w-full"><p class="p-3 text-center text-xs t-muted">Wczytuję…</p></div>
+            <div id="services-list" class="space-y-5 w-full"><!-- BUDOWANIE:CENNIK --><p class="p-3 text-center text-xs t-muted">Wczytuję…</p><!-- /BUDOWANIE:CENNIK --></div>
         </section>
 
         <!-- SEPARATOR BARBEROWY SVG #1 -->
@@ -470,13 +475,13 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Lokalizacja &amp; Dojazd</span>
                     <h3 class="font-brand font-bold text-lg">AMARO Lublin</h3>
-                    <p class="text-xs t-muted mt-0.5"><i class="fa-solid fa-location-dot text-accent mr-1"></i> Ul. Kryształowa 28a, 20-583 Lublin</p>
+                    <p class="text-xs t-muted mt-0.5"><i class="fa-solid fa-location-dot text-accent mr-1"></i> Ul. Kryształowa 28a, 20-582 Lublin</p>
                 </div>
                 <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold shrink-0">Bezpłatny parking</span>
             </div>
 
             <div class="rounded-2xl overflow-hidden border h-44 bg-gray-100 w-full" style="border-color: var(--border-col);">
-                <iframe class="w-full h-full" frameborder="0" loading="lazy" allowfullscreen="" src="https://maps.google.com/maps?q=AMARO%20Salon%20Fryzjerski%20Kryszta%C5%82owa%2028a,%20Lublin&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed"></iframe>
+                <iframe title="Mapa dojazdu do salonu AMARO" class="w-full h-full" frameborder="0" loading="lazy" allowfullscreen="" src="https://maps.google.com/maps?q=AMARO%20Salon%20Fryzjerski%20Kryszta%C5%82owa%2028a,%20Lublin&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed"></iframe>
             </div>
 
             <button onclick="navigateFromCurrentLocation()" class="touch-scale w-full py-2.5 rounded-xl btn-accent font-bold text-xs transition flex items-center justify-center gap-2 shadow">
@@ -485,7 +490,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 
             <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider t-muted mb-2">Godziny otwarcia</h4>
-                <ul class="space-y-1.5 text-xs" id="hours-list-display"></ul>
+                <ul class="space-y-1.5 text-xs" id="hours-list-display"><!-- BUDOWANIE:GODZINY --><!-- /BUDOWANIE:GODZINY --></ul>
             </div>
 
             <div class="space-y-2 pt-2 border-t text-xs" style="border-color: var(--border-col);" id="contact-phones">
@@ -504,9 +509,9 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <!-- FOOTER -->
 <footer class="t-sub border-t py-6 text-center text-xs t-muted w-full mt-auto">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-        <p>© Salon fryzjerski AMARO • Ul. Kryształowa 28a, 20-583 Lublin</p>
+        <p>© Salon fryzjerski AMARO • Ul. Kryształowa 28a, 20-582 Lublin</p>
         <div class="flex flex-wrap items-center justify-center gap-4">
-            <a href="https://amarosalon.pl/" target="_blank" class="text-accent font-semibold hover:underline">amarosalon.pl</a>
+            <!-- BUDOWANIE:LINKI --><a href="https://amarosalon.pl/" target="_blank" class="text-accent font-semibold hover:underline">amarosalon.pl</a><!-- /BUDOWANIE:LINKI -->
         </div>
     </div>
 </footer>
@@ -528,7 +533,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <!-- MODAL 1: REZERWACJA KLIENTA (WINDOWS 11 FLUENT DIALOG) -->
 <div id="booking-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="t-card border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[94vh] relative">
-        <button onclick="closeModal('booking-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
+        <button aria-label="Zamknij" onclick="closeModal('booking-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
 
         <div class="p-3.5 sm:p-4 t-sub border-b flex items-center gap-2 shrink-0 pr-12">
             <div class="min-w-0">
@@ -541,7 +546,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <div class="modal-scroll p-3.5 sm:p-5 overflow-y-auto space-y-4 flex-grow">
             <div class="t-sub p-3 rounded-2xl border space-y-1.5">
                 <label class="block text-xs font-bold text-accent uppercase"><i class="fa-solid fa-arrows-rotate mr-1"></i> Zmień / Dobierz usługę:</label>
-                <select id="modal-service-changer" onchange="changeModalService(this.value)" class="w-full t-card border rounded-xl p-2 text-xs font-semibold"></select>
+                <select id="modal-service-changer" aria-label="Usługa" onchange="changeModalService(this.value)" class="w-full t-card border rounded-xl p-2 text-xs font-semibold"></select>
             </div>
 
             <div class="t-sub p-3 rounded-2xl border space-y-2">
@@ -577,9 +582,9 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 </div>
                 <div class="t-sub border rounded-2xl p-2.5 sm:p-3">
                     <div class="flex items-center justify-between mb-2">
-                        <button onclick="changeClientMonth(-1)" class="touch-scale w-7 h-7 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button aria-label="Poprzedni miesiąc" onclick="changeClientMonth(-1)" class="touch-scale w-7 h-7 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left"></i></button>
                         <span id="client-cal-month-label" class="font-brand font-bold text-xs sm:text-sm uppercase">Miesiąc</span>
-                        <button onclick="changeClientMonth(1)" class="touch-scale w-7 h-7 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                        <button aria-label="Następny miesiąc" onclick="changeClientMonth(1)" class="touch-scale w-7 h-7 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                     <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold t-muted uppercase mb-1">
                         <div>Pn</div><div>Wt</div><div>Śr</div><div>Cz</div><div>Pt</div><div>Sb</div><div>Nd</div>
@@ -600,15 +605,15 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 <label class="block text-xs font-bold uppercase t-muted">4. Twoje dane</label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                        <input type="text" id="client-name" maxlength="80" autocomplete="name" placeholder="Imię i nazwisko *" class="t-card border rounded-xl px-3 py-2 text-xs sm:text-sm w-full">
+                        <input type="text" id="client-name" aria-label="Imię i nazwisko" maxlength="80" autocomplete="name" placeholder="Imię i nazwisko *" class="t-card border rounded-xl px-3 py-2 text-xs sm:text-sm w-full">
                     </div>
                     <div>
-                        <input type="tel" id="client-phone" autocomplete="tel-national" oninput="maskPhoneInput(this)" maxlength="15" placeholder="Numer telefonu *" class="t-card border rounded-xl px-3 py-2 text-xs sm:text-sm w-full">
+                        <input type="tel" id="client-phone" aria-label="Numer telefonu" autocomplete="tel-national" oninput="maskPhoneInput(this)" maxlength="15" placeholder="Numer telefonu *" class="t-card border rounded-xl px-3 py-2 text-xs sm:text-sm w-full">
                         <span id="phone-mask-hint" class="text-[10px] t-muted block mt-0.5">Format: XXX XXX XXX</span>
                     </div>
                 </div>
                 <div>
-                    <input type="email" id="client-email" maxlength="160" autocomplete="email" oninput="validateEmailMask(this)" placeholder="Adres e-mail (tu wyślemy potwierdzenie)" class="w-full t-card border rounded-xl px-3 py-2 text-xs sm:text-sm">
+                    <input type="email" id="client-email" aria-label="Adres e-mail" maxlength="160" autocomplete="email" oninput="validateEmailMask(this)" placeholder="Adres e-mail (tu wyślemy potwierdzenie)" class="w-full t-card border rounded-xl px-3 py-2 text-xs sm:text-sm">
                     <span id="email-mask-hint" class="text-[10px] t-muted block mt-0.5"></span>
                 </div>
                 <label class="flex items-center gap-2 text-xs t-sub p-2.5 rounded-xl border cursor-pointer">
@@ -619,7 +624,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                     <input type="checkbox" id="client-marketing" class="rounded mt-0.5">
                     <span>Chcę dostawać SMS-y i e-maile z zaproszeniem na kolejną wizytę (opcjonalnie). Zgodę można wycofać w salonie.</span>
                 </label>
-                <input type="text" id="client-note" maxlength="480" placeholder="Uwagi dla fryzjera / opis włosów (opcjonalnie)" class="w-full t-card border rounded-xl px-3 py-2 text-xs sm:text-sm">
+                <input type="text" id="client-note" aria-label="Uwagi dla fryzjera" maxlength="480" placeholder="Uwagi dla fryzjera / opis włosów (opcjonalnie)" class="w-full t-card border rounded-xl px-3 py-2 text-xs sm:text-sm">
             </div>
             <p id="booking-error" class="hidden text-xs text-red-600 font-medium bg-red-50 border border-red-200 p-2.5 rounded-xl"></p>
         </div>
@@ -639,7 +644,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <!-- MODAL 2: OKIENKO "EDYTUJ I ZATWIERDŹ" -->
 <div id="edit-approve-modal" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="t-card border rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl relative">
-        <button onclick="closeModal('edit-approve-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <button aria-label="Zamknij" onclick="closeModal('edit-approve-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         <h3 class="font-brand text-base font-bold text-accent pr-8"><i class="fa-solid fa-pen-to-square mr-1"></i> Edytuj i zatwierdź wizytę</h3>
         <div id="edit-approve-details" class="text-xs space-y-1.5 t-sub p-3 rounded-2xl border"></div>
         <div class="grid grid-cols-2 gap-2 text-xs">
@@ -666,7 +671,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <!-- MODAL 3: LOGOWANIE ADMINA -->
 <div id="admin-login-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="t-card border rounded-3xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl relative">
-        <button onclick="closeModal('admin-login-modal')" class="touch-scale absolute top-3.5 right-3.5 w-7 h-7 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <button aria-label="Zamknij" onclick="closeModal('admin-login-modal')" class="touch-scale absolute top-3.5 right-3.5 w-7 h-7 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         <div class="border-b pb-2.5 pr-8" style="border-color: var(--border-col);">
             <h3 class="font-brand text-base font-bold">Panel Administratora</h3>
         </div>
@@ -688,7 +693,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <!-- MODAL 4: KOMPLETNY 5-ZAKŁADKOWY PANEL ADMINISTRATORA (WINDOWS 11 FLUENT DESIGN) -->
 <div id="admin-dashboard-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-1.5 sm:p-4 hidden">
     <div class="t-card border rounded-2xl sm:rounded-3xl max-w-6xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[96vh] relative">
-        <button onclick="closeModal('admin-dashboard-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-20 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
+        <button aria-label="Zamknij" onclick="closeModal('admin-dashboard-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-20 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
 
         <!-- PASEK GÓRNY ADMINA -->
         <div class="p-3 sm:p-4 t-sub border-b flex flex-wrap justify-between items-center gap-2 shrink-0 pr-14 sm:pr-14">
@@ -1021,7 +1026,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <!-- MODAL 5: OPINIE GOOGLE (NA ŻYWO) -->
 <div id="reviews-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="t-card border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh] relative">
-        <button onclick="closeModal('reviews-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
+        <button aria-label="Zamknij" onclick="closeModal('reviews-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
 
         <div class="p-4 t-sub border-b pr-12 shrink-0 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1047,7 +1052,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
     <div class="t-card border border-accent rounded-3xl max-w-4xl w-full p-4 sm:p-6 space-y-4 shadow-2xl relative" onclick="event.stopPropagation()">
         <div class="flex justify-between items-center border-b pb-2.5" style="border-color: var(--border-col);">
             <h4 id="lightbox-title" class="font-brand font-bold text-sm sm:text-base text-accent">Metamorfoza AMARO</h4>
-            <button onclick="closeModal('lightbox-modal')" class="touch-scale w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button aria-label="Zamknij" onclick="closeModal('lightbox-modal')" class="touch-scale w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
             <div class="space-y-2">
@@ -1070,7 +1075,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 <h3 class="font-brand text-base font-bold" id="drawer-title">Wizyty (Arek)</h3>
                 <span class="text-[11px] text-accent font-semibold block" id="drawer-subtitle">Podział na miesiące i tygodnie</span>
             </div>
-            <button onclick="closeModal('my-bookings-drawer')" class="touch-scale w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button aria-label="Zamknij" onclick="closeModal('my-bookings-drawer')" class="touch-scale w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="my-bookings-list" class="modal-scroll overflow-y-auto space-y-4 py-4 flex-grow pr-1"></div>
     </div>
@@ -1085,6 +1090,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <script src="vendor/supabase-2.121.0.js"></script>
 <script src="baza.js"></script>
 <script src="google-opinie-config.js"></script>
+<script src="wejscie.js"></script>
 <script>
 // === CZĘŚĆ 4: DANE BAZOWE, OPINIE GOOGLE ORAZ SILNIK ANIMOWANYCH NOŻYCZEK SVG ===
 let staff = [], services = [], galleryPhotos = []; // wczytywane z bazy, patrz część 5
@@ -1650,11 +1656,11 @@ function renderGallery(){
         <div class="service-card-interactive t-card p-3 rounded-2xl border space-y-2 cursor-pointer group" onclick="openLightbox(${idx})">
             <div class="grid grid-cols-2 gap-2">
                 <div class="relative rounded-xl overflow-hidden bg-gray-100 aspect-square">
-                    <img src="${escHtml(item.before)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="${escHtml(item.before)}" alt="Przed: ${escHtml(item.label)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <span class="absolute bottom-1.5 left-1.5 bg-black/75 text-white text-[9px] px-2 py-0.5 rounded-md font-bold">PRZED</span>
                 </div>
                 <div class="relative rounded-xl overflow-hidden bg-gray-100 aspect-square">
-                    <img src="${escHtml(item.after)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="${escHtml(item.after)}" alt="Po: ${escHtml(item.label)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <span class="absolute bottom-1.5 left-1.5 btn-accent text-[9px] px-2 py-0.5 rounded-md font-bold">PO</span>
                 </div>
             </div>
@@ -2543,7 +2549,7 @@ function updateBookingBadge(){
     document.getElementById('admin-header-btn-label').textContent = currentAdminUser ? currentAdminUser.name.split(' ')[0] : 'Admin';
 }
 
-function navigateFromCurrentLocation(){ window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Ul. Kryształowa 28a, 20-583 Lublin')}`,'_blank'); }
+function navigateFromCurrentLocation(){ window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Ul. Kryształowa 28a, 20-582 Lublin')}`,'_blank'); }
 function showToast(m){ const t=document.getElementById('toast'); document.getElementById('toast-msg').textContent=m; t.classList.remove('hidden'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>t.classList.add('hidden'),4500); }
 
 

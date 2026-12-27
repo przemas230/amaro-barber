@@ -6,12 +6,16 @@ Aplikacja do zapisów salonu AMARO w Lublinie. Klient rezerwuje wizytę bez zak�
 
 | Plik | Do czego służy |
 | --- | --- |
-| `index.html` | Cała strona i panel fryzjera |
+| `index.html` | Strona główna, rezerwacja i panel fryzjera |
+| `strona/podstrony.mjs` | Treść podstron: cennik, koloryzacja, kontakt i pozostałe |
+| `strona/salon.mjs` | Adres salonu i dane do polityki prywatności |
+| `zbuduj.mjs` | Składa gotową stronę do katalogu `dist/` |
 | `baza.js` | Połączenie z bazą Supabase |
 | `google-opinie-config.js` | Klucz do opinii Google |
 | `supabase/migrations/` | Budowa bazy: tabele, uprawnienia, dane startowe |
 | `supabase/functions/wyslij-powiadomienia/` | Wysyłka e-maili przez Resend |
 | `netlify.toml` | Ustawienia hostingu |
+| `strona/dane-zapasowe.json` | Kopia cennika na wypadek, gdyby baza nie odpowiedziała przy budowaniu |
 | `testy/` | Testy automatyczne |
 
 ## Konto dla fryzjera
@@ -36,6 +40,23 @@ W Supabase, w sekretach funkcji (**Edge Functions > Secrets**), ustaw:
 
 Dopóki nie ma klucza, wiadomości nie wychodzą. Starsze niż dzień są pomijane.
 
+## Publikacja
+
+`npm run build` składa stronę w katalogu `dist/`. Netlify robi to samo po każdej zmianie.
+
+- **Wersja próbna** powstaje domyślnie. Ma zakaz indeksowania, więc Google jej nie pokaże.
+- **Prawdziwa strona** powstaje, gdy w Netlify ustawisz zmienną `ADRES_STRONY`, na przykład `https://amarosalon.pl`. Wcześniej uzupełnij dane firmy w `strona/salon.mjs`, inaczej budowanie się zatrzyma.
+
+Ceny, godziny i telefony zmienia się w panelu fryzjera. Podstrony pobierają je z bazy przy każdym otwarciu. Nie zmieniaj znaczników `BUDOWANIE` w `index.html`: w te miejsca trafiają style i dane dla Google.
+
+Przed zastąpieniem obecnej strony amarosalon.pl:
+
+1. Przenieś z niej zdjęcia. Aplikacja wczytuje stamtąd portrety Arka i Agaty, więc po wyłączeniu starej strony by zniknęły.
+2. Zmień w wizytówce Google adres strony, jeśli będzie inny.
+3. Po publikacji dodaj stronę w [Google Search Console](https://search.google.com/search-console) i zgłoś `sitemap.xml`.
+
+Adresy `/cennik/`, `/pielegnacja/`, `/kontakt/` i `/polityka-prywatnosci/` są takie same jak na starej stronie. Pozostałe przekierowuje plik `_redirects`, który tworzy `zbuduj.mjs`.
+
 ## Testy
 
-Potrzebny jest PostgreSQL i Playwright. `npm install`, potem `npm test`.
+Potrzebny jest PostgreSQL i Playwright. `npm install`, potem `npm test`. Testy sprawdzają zbudowaną stronę z `dist/`.

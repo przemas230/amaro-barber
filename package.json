@@ -2,9 +2,15 @@
   "name": "amaro-barber",
   "private": true,
   "scripts": {
-    "test": "node --test --test-concurrency=1 testy/*.test.js"
+    "build": "node zbuduj.mjs",
+    "test": "DANE=zapasowe npm run build && node --test --test-concurrency=1 testy/*.test.js"
   },
   "devDependencies": {
-    "pg": "^8.13.0"
+    "@fontsource-variable/cinzel": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "pg": "^8.13.0",
+    "subset-font": "^2.10.0",
+    "tailwindcss": "^3.4.19"
   }
 }

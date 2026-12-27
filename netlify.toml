@@ -1,6 +1,7 @@
+# Bez zmiennej ADRES_STRONY powstaje wersja próbna, ukryta przed Google (patrz README, "Publikacja").
 # Publikujemy tylko pliki strony. Migracje, testy i konfiguracja zostają w repozytorium.
 [build]
-  command = "rm -rf dist && mkdir dist && cp -r index.html *.js vendor dist/"
+  command = "npm run build"
   publish = "dist"
 
 [[headers]]
@@ -10,5 +11,3 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    # Wersja próbna. Usuń tę linię przy prawdziwej publikacji, inaczej Google nie pokaże strony.
-    X-Robots-Tag = "noindex"
