@@ -1,5 +1,5 @@
 // Wysyła e-maile o wizytach przez Resend. Co minutę uruchamia ją zadanie w bazie.
-// Sekrety funkcji: RESEND_API_KEY (wymagany), EMAIL_FROM (nadawca), ADRES_STRONY (link do wizyty).
+// Sekrety funkcji: RESEND_API_KEY (wymagany), EMAIL_FROM (nadawca), ADRES_STRONY (link do wizyty, domyślnie wersja próbna).
 import { trescWiadomosci } from "./tresc.js";
 
 const BAZA = Deno.env.get("SUPABASE_URL")!;
@@ -20,7 +20,7 @@ Deno.serve(async () => {
   // Bez klucza nie pobieramy kolejki, żeby wiadomości na niego poczekały.
   if (!klucz) return Response.json({ stan: "brak RESEND_API_KEY" });
   const nadawca = Deno.env.get("EMAIL_FROM") || "AMARO Salon <onboarding@resend.dev>";
-  const strona = Deno.env.get("ADRES_STRONY") || "";
+  const strona = Deno.env.get("ADRES_STRONY") || "https://amaro-barber-probna.netlify.app";
   const kolejka = await rpc("claim_notifications", { p_limit: 20 });
   let wyslane = 0, bledy = 0;
   for (const w of kolejka) {
