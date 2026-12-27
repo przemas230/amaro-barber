@@ -69,6 +69,7 @@ body.theme-dark {
     --hero-bg: #0d0d11;
     --hero-text: #f4f4f6;
     --fluent-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.45);
+    --gmaps-attr: #ffffff;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -218,6 +219,9 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .modal-backdrop { overscroll-behavior: none; }
 .modal-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Podpis wymagany przez Google przy opiniach: bez tłumaczenia i zmiany wielkości liter */
+.gmaps-attribution { font-family: Roboto, Arial, sans-serif; font-size: 12px; font-weight: 400; letter-spacing: normal; white-space: nowrap; color: var(--gmaps-attr, #5e5e5e); }
+.review-clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 </style>
 </head>
 <body id="app-body" class="min-h-screen flex flex-col w-full pb-16 sm:pb-0 selection:bg-gold-500 selection:text-white theme-dark" style="">
@@ -267,7 +271,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
             <a href="#uslugi" class="hover:text-accent transition">Cennik</a>
             <a href="#zespol" class="hover:text-accent transition">Zespół</a>
             <a href="#galeria" class="hover:text-accent transition">Metamorfozy</a>
-            <a href="#opinie" class="hover:text-accent transition">Opinie (412)</a>
+            <a href="#opinie" class="hover:text-accent transition">Opinie</a>
             <a href="#kontakt" class="hover:text-accent transition">Kontakt</a>
         </nav>
 
@@ -321,7 +325,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 </a>
             </div>
 
-            <!-- Pasek zaufania (Booksy 5.0 + Google 4.8) -->
+            <!-- Pasek zaufania (Booksy + ocena Google pobierana na żywo) -->
             <div class="pt-3 grid grid-cols-3 gap-2.5 max-w-lg mx-auto lg:mx-0 text-left">
                 <div class="p-2.5 rounded-2xl border t-card flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0">5.0</div>
@@ -331,10 +335,10 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                     </div>
                 </div>
                 <div onclick="openReviewsModal()" class="p-2.5 rounded-2xl border t-card flex items-center gap-2.5 cursor-pointer hover:border-accent">
-                    <div id="hero-google-rating" class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0">4.8</div>
+                    <div id="hero-google-rating" class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-star"></i></div>
                     <div class="min-w-0">
-                        <span id="hero-google-count" class="text-[11px] font-bold block truncate">412 opinii</span>
-                        <span class="text-[10px] text-accent underline block">Google Maps</span>
+                        <span id="hero-google-count" class="text-[11px] font-bold block truncate">Opinie</span>
+                        <span class="text-[10px] text-accent underline block" translate="no">Google Maps</span>
                     </div>
                 </div>
                 <a href="#kontakt" class="p-2.5 rounded-2xl border t-card flex items-center gap-2.5 hover:border-accent">
@@ -582,30 +586,15 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <section id="opinie" class="reveal-section space-y-4 w-full min-w-0 is-visible">
             <div class="flex justify-between items-center">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Zweryfikowane recenzje Google &amp; Booksy</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Prosto z wizytówki salonu</span>
                     <h2 class="font-brand text-xl sm:text-2xl font-bold">Opinie klientów</h2>
                 </div>
                 <button onclick="openReviewsModal()" class="touch-scale px-3.5 py-2 rounded-xl btn-accent text-xs font-bold shadow-sm">
-                    Wszystkie (<span id="main-reviews-count">412</span>) →
+                    Zobacz opinie →
                 </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="opinie-preview">
-        <div class="t-card p-4 rounded-2xl border space-y-2">
-            <div class="flex justify-between items-center">
-                <div class="flex text-accent text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                <span class="text-[10px] t-muted">Google • 2 tygodnie temu</span>
-            </div>
-            <p class="t-muted text-xs italic leading-relaxed">„Świetne kameralne miejsce. Miałam duży problem z suchym blondem, ale Pani Agata doradziła mi jak zadbać o odpowiednie nawilżenie i odbudowę.”</p>
-            <span class="text-xs font-bold text-accent block">— Pani Żaneta</span>
-        </div>
-        <div class="t-card p-4 rounded-2xl border space-y-2">
-            <div class="flex justify-between items-center">
-                <div class="flex text-accent text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                <span class="text-[10px] t-muted">Booksy • 3 tygodnie temu</span>
-            </div>
-            <p class="t-muted text-xs italic leading-relaxed">„Arek to prawdziwy profesjonalista, który potrafił wyczarować fryzurę idealnie dopasowaną do mojego stylu i osobowości.”</p>
-            <span class="text-xs font-bold text-accent block">— Pan Daniel</span>
-        </div></div>
+            <div class="gmaps-attribution" translate="no">Google Maps</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="opinie-preview"></div>
         </section>
     </div>
 
@@ -1452,19 +1441,13 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                     </div>
                 </div>
 
-                <!-- 3. BEZPOŚREDNIA INTEGRACJA Z GOOGLE PLACES API -->
+                <!-- 3. OPINIE GOOGLE NA ŻYWO (klucz i Place ID: plik google-opinie-config.js) -->
                 <div class="t-sub p-4 rounded-2xl border space-y-3 text-xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h4 class="font-bold text-sm"><i class="fa-brands fa-google text-red-500 mr-1"></i> Bezpośrednia synchronizacja opinii z Google Maps (Google Places API)</h4>
-                            <p class="t-muted text-[11px]">Podaj klucz Google Places API (lub adres URL strumienia JSON z opiniami), aby pobierać żywe recenzje bezpośrednio z Google.</p>
-                        </div>
-                        <span id="google-api-status" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">412 unikalnych opinii (Średnia 4.8/5)</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <input type="text" id="google-place-id" placeholder="Place ID (np. ChIJ... dla AMARO Lublin)" class="t-card border rounded-xl p-2">
-                        <input type="password" id="google-api-key" placeholder="Klucz Google API Key (lub link JSON)" class="t-card border rounded-xl p-2">
-                        <button onclick="syncLiveGoogleReviews()" class="touch-scale py-2 px-3 rounded-xl btn-accent font-bold"><i class="fa-solid fa-rotate mr-1"></i> Pobierz opinie z Google</button>
+                    <h4 class="font-bold text-sm"><i class="fa-brands fa-google text-red-500 mr-1"></i> Opinie Google na żywo</h4>
+                    <p class="t-muted text-[11px]">Strona pobiera ocenę salonu i do 5 opinii prosto z Google przy każdej wizycie. Klucz wpisuje się raz, w pliku <strong>google-opinie-config.js</strong>, i działa u wszystkich klientów.</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="checkGoogleReviews()" class="touch-scale py-2 px-3 rounded-xl btn-accent font-bold"><i class="fa-solid fa-rotate mr-1"></i> Sprawdź połączenie</button>
+                        <span id="google-api-status" role="status" class="font-bold">Jeszcze nie sprawdzono</span>
                     </div>
                 </div>
 
@@ -1496,30 +1479,24 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
     </div>
 </div>
 
-<!-- MODAL 5: OPINIE GOOGLE & BOOKSY (412 UNIKALNYCH OPINII Z FILTRAMI I LICZNIKAMI) -->
+<!-- MODAL 5: OPINIE GOOGLE (NA ŻYWO) -->
 <div id="reviews-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="t-card border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh] relative">
         <button onclick="closeModal('reviews-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
 
         <div class="p-4 t-sub border-b pr-12 shrink-0 flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h3 class="font-brand text-base font-bold">Opinie Google &amp; Booksy (AMARO Lublin)</h3>
-                <span id="reviews-count-label" class="text-xs text-accent font-bold">Średnia ocen 4.8 / 5.0 (412 zweryfikowanych opinii)</span>
+                <h3 class="font-brand text-base font-bold">Opinie klientów AMARO</h3>
+                <span id="reviews-count-label" class="text-xs text-accent font-bold"></span>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&amp;query=AMARO+Salon+Fryzjerski+Kryszta%C5%82owa+28a+Lublin" target="_blank" class="px-3 py-1.5 rounded-xl t-card border border-accent text-[11px] font-bold text-accent hover:opacity-80 flex items-center gap-1.5">
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=AMARO+Salon&amp;query_place_id=ChIJpTh52k5ZIkcRTCjRtO-0oak" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl t-card border border-accent text-[11px] font-bold text-accent hover:opacity-80 flex items-center gap-1.5">
                 <i class="fa-brands fa-google text-red-500"></i> Wizytówka Google Maps ↗
             </a>
         </div>
         
-        <div class="p-3 t-sub border-b flex flex-wrap gap-1.5 text-xs items-center shrink-0">
-            <button onclick="filterReviews('all', null)" id="rev-filter-all" class="touch-scale px-2.5 py-1.5 rounded-xl btn-accent font-bold">Wszystkie (412)</button>
-            <button onclick="filterReviews(null, 5)" id="rev-filter-5" class="touch-scale px-2.5 py-1.5 rounded-xl t-card border">5★ (365)</button>
-            <button onclick="filterReviews(null, 4)" id="rev-filter-4" class="touch-scale px-2.5 py-1.5 rounded-xl t-card border">4★ (32)</button>
-            <button onclick="filterReviews(null, 3)" id="rev-filter-3" class="touch-scale px-2.5 py-1.5 rounded-xl t-card border">3★ (8)</button>
-            <button onclick="filterReviews(null, 2)" id="rev-filter-2" class="touch-scale px-2.5 py-1.5 rounded-xl t-card border">2★ (4)</button>
-            <button onclick="filterReviews(null, 1)" id="rev-filter-1" class="touch-scale px-2.5 py-1.5 rounded-xl t-card border">1★ (3)</button>
-            <button onclick="filterReviews('agata', null)" id="rev-filter-agata" class="touch-scale px-2.5 py-1.5 rounded-xl t-card border">Agata</button>
-            <button onclick="filterReviews('arek', null)" id="rev-filter-arek" class="touch-scale px-2.5 py-1.5 rounded-xl t-card border">Arek</button>
+        <div class="px-4 py-3 t-sub border-b flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+            <span class="gmaps-attribution" translate="no">Google Maps</span>
+            <span class="t-muted">Google udostępnia tu do 5 opinii. Opinie nie są weryfikowane.</span>
         </div>
 
         <div class="modal-scroll p-4 overflow-y-auto space-y-3 text-xs flex-grow" id="reviews-list-container"></div>
@@ -1732,8 +1709,9 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
     <span id="toast-msg">Zatwierdzono wszystkie oczekujące wizyty!</span>
 </div>
 <!-- WKLEJ CZĘŚĆ 4 PONIŻEJ TEJ LINII -->
+<script src="google-opinie-config.js"></script>
 <script>
-// === CZĘŚĆ 4: DANE BAZOWE, 412 UNIKALNYCH OPINII ORAZ SILNIK ANIMOWANYCH NOŻYCZEK SVG ===
+// === CZĘŚĆ 4: DANE BAZOWE, OPINIE GOOGLE ORAZ SILNIK ANIMOWANYCH NOŻYCZEK SVG ===
 const defaultWeeklyHours = {
     1:{open:false,start:'10:00',end:'21:00',name:'Poniedziałek'},
     2:{open:true, start:'10:00',end:'21:00',name:'Wtorek'},
@@ -1781,116 +1759,143 @@ const defaultGallery = [
 ];
 let galleryPhotos = JSON.parse(localStorage.getItem('amaro_gallery_v18')) || JSON.parse(JSON.stringify(defaultGallery));
 
-// GENERATOR 412 W 100% UNIKALNYCH OPINII GOOGLE & BOOKSY (ZERO POWTÓRZEŃ)
-function buildUnique412Reviews(){
-    const saved = localStorage.getItem('amaro_live_google_reviews_v18');
-    if(saved) return JSON.parse(saved);
+// === OPINIE GOOGLE NA ŻYWO ===
+// Dane pochodzą wyłącznie z Google. Regulamin Google zabrania zapisywania ich
+// (także w localStorage), dlatego żyją tylko w pamięci otwartej strony.
+const GOOGLE_CFG = window.AMARO_GOOGLE || {};
+const GOOGLE_PLACE_ID = GOOGLE_CFG.placeId || 'ChIJpTh52k5ZIkcRTCjRtO-0oak';
+const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=AMARO+Salon&query_place_id=${encodeURIComponent(GOOGLE_PLACE_ID)}`;
+const googleReviews = { status:'idle', error:'', rating:null, count:null, items:[] };
+let googleReviewsPromise = null;
+localStorage.removeItem('amaro_live_google_reviews_v18'); // stara wersja trzymała tu wymyślone opinie
 
-    const list = [
-        {name:'Pani Żaneta',rating:5,staff:'agata',date:'2 tygodnie temu',source:'Google',text:'Świetne kameralne miejsce. Miałam duży problem z suchym blondem, ale Pani Agata doradziła mi jak zadbać o odpowiednie nawilżenie i odbudowę.'},
-        {name:'Pan Daniel',rating:5,staff:'arek',date:'3 tygodnie temu',source:'Booksy',text:'Arek to prawdziwy profesjonalista, który potrafił wyczarować fryzurę idealnie dopasowaną do mojego stylu i osobowości.'},
-        {name:'Pan Radosław',rating:5,staff:'arek',date:'miesiąc temu',source:'Google',text:'Od kiedy trafiłem do Amaro Salon do Arkadiusza, moje obawy przed fryzjerem zniknęły bezpowrotnie. Zawsze równe cięcie.'},
-        {name:'Pani Małgorzata',rating:5,staff:'agata',date:'miesiąc temu',source:'Google',text:'Obsługa przyjmuje klientów z uśmiechem, pełen profesjonalizm i cudowny, wielowymiarowy kolor.'},
+const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const httpsUrl = v => /^https:\/\//i.test(v || '') ? v : '';
 
-        // 3 unikalne opinie 1★
-        {name:'Krzysztof B.',rating:1,staff:'arek',date:'7 miesięcy temu',source:'Google',text:'Przyjechałem w sobotę o 13:50 bez wcześniejszej rezerwacji licząc na szybkie podcięcie boków, ale niestety nie udało się już wejść na fotel przed zamknięciem.'},
-        {name:'Karolina S.',rating:1,staff:'agata',date:'rok temu',source:'Google',text:'Próbowałam umówić się z dnia na dzień na dekoloryzację przed weselem i wszystkie popołudniowe terminy były już zajęte.'},
-        {name:'Marek O.',rating:1,staff:'arek',date:'2 lata temu',source:'Google',text:'Dzwoniłem w poniedziałek kilka razy, dopiero później doczytałem na wizytówce, że w poniedziałki salon na Kryształowej jest nieczynny.'},
-
-        // 4 unikalne opinie 2★
-        {name:'Sylwia T.',rating:2,staff:'agata',date:'5 miesięcy temu',source:'Google',text:'Kolor po tonowaniu wyszedł bardzo ładny i naturalny, natomiast sam zabieg przy moich gęstych włosach przeciągnął się o prawie pół godziny dłużej niż zakładałam.'},
-        {name:'Bartłomiej K.',rating:2,staff:'arek',date:'8 miesięcy temu',source:'Google',text:'Samo strzyżenie poprawne, ale pod budynkiem na Czubach w godzinach szczytu (koło 17:00) musiałem chwilę krążyć, żeby znaleźć wolne miejsce parkingowe.'},
-        {name:'Weronika P.',rating:2,staff:'agata',date:'rok temu',source:'Google',text:'Dla mnie odcień blondu za pierwszym razem był nieco zbyt chłodny, choć po jednym myciu wypłukał się do ładniejszego tonu.'},
-        {name:'Tomasz W.',rating:2,staff:'arek',date:'2 lata temu',source:'Google',text:'Broda przystrzyżona równo, ale musiałem zaczekać na swoją kolej około 15 minut w poczekalni.'},
-
-        // 8 unikalnych opinii 3★
-        {name:'Gniewomir S.',rating:3,staff:'arek',date:'3 miesiące temu',source:'Google',text:'Klasyczne strzyżenie męskie wykonane w porządku, choć osobiście wolę nieco wyżej wyprowadzone cieniowanie nad uchem.'},
-        {name:'Justyna M.',rating:3,staff:'agata',date:'4 miesiące temu',source:'Google',text:'Modelowanie i fale trzymały się dobrze przez cały wieczór, ale cena przy włosach długich mogłaby być minimalnie niższa.'},
-        {name:'Łukasz C.',rating:3,staff:'arek',date:'6 miesięcy temu',source:'Google',text:'Wizyta przebiegła sprawnie, lokal czysty i zadbany, po prostu poprawne strzyżenie bez większych zaskoczeń.'},
-        {name:'Ewa D.',rating:3,staff:'agata',date:'8 miesięcy temu',source:'Google',text:'Podcięcie końcówek dokładne, chociaż liczyłam na nieco większą metamorfozę kształtu grzywki.'},
-        {name:'Przemysław R.',rating:3,staff:'arek',date:'10 miesięcy temu',source:'Google',text:'Dobry barber na osiedlu, aczkolwiek na wolne godziny popołudniowe trzeba zapisywać się z kilkudniowym wyprzedzeniem.'},
-        {name:'Patrycja N.',rating:3,staff:'agata',date:'rok temu',source:'Google',text:'Zabieg nawilżający przyjemny, włosy były miękkie, jednak efekt wygładzenia na moich wysokoporowatych włosach utrzymał się około dwóch tygodni.'},
-        {name:'Adrian Z.',rating:3,staff:'arek',date:'rok temu',source:'Google',text:'Kontur brody zrobiony starannie, góra mogła być odrobinę krótsza, ale ogólnie na plus.'},
-        {name:'Izabela K.',rating:3,staff:'agata',date:'2 lata temu',source:'Google',text:'Kameralny salon na Kryształowej, miła obsługa, choć wolałabym większy wybór odcieni rudych w palecie.'}
-    ];
-
-    const fNamesF = ['Anna','Katarzyna','Magdalena','Agnieszka','Karolina','Marta','Monika','Joanna','Natalia','Paulina','Aleksandra','Dominika','Wiktoria','Zuzanna','Kinga','Beata','Dorota','Edyta','Emilia','Gabriela','Hanna','Ilona','Jolanta','Kamila','Laura','Milena','Nina','Oliwia','Renata','Sara','Urszula'];
-    const fNamesM = ['Piotr','Michał','Tomasz','Kamil','Łukasz','Marcin','Paweł','Grzegorz','Mateusz','Dawid','Jakub','Kacper','Filip','Szymon','Wojciech','Maciej','Rafał','Damian','Konrad','Artur','Sebastian','Patryk','Igor','Błażej','Cezary','Norbert','Oskar','Krystian'];
-    const lNames = ['Kowalska','Nowak','Wiśniewska','Wójcik','Kowalczyk','Kamińska','Lewandowska','Zielińska','Szymańska','Woźniak','Dąbrowska','Kozłowska','Mazur','Krawczyk','Piotrowska','K.','M.','W.','Z.','L.','S.','B.','G.','P.','R.','T.'];
-
-    // 32 unikalne opinie 4★
-    const fourStarReasons = [
-        'Bardzo dokładne cięcie i świetna kawa na miejscu.',
-        'Kolor wyszedł naturalnie, włosy są błyszczące i dobrze się układają.',
-        'Szybka i sprawna obsługa, bardzo czysto na stanowisku barberskim.',
-        'Fryzura trzyma kształt nawet po kilku tygodniach od wizyty.',
-        'Miła atmosfera bez zbędnego pośpiechu, pełne skupienie na kliencie.',
-        'Dobrze dobrane kosmetyki Farmagan, skóra głowy w końcu nie jest podrażniona.',
-        'Precyzyjne trymowanie brody i konkretne porady jak o nią dbać w domu.',
-        'Sombre przechodzi bardzo płynnie, nie widać odrostu po miesiącu.'
-    ];
-    const fourStarNotes = [
-        'Jedyny mały minus za to, że trzeba rezerwować termin kilka dni wcześniej.',
-        'Minimalne 5-minutowe opóźnienie na starcie, ale efekt końcowy super.',
-        'Parking pod lokalem bywa zatłoczony po południu, ale sam salon polecam.',
-        'Zdecydowanie jeden z solidniejszych punktów fryzjerskich na Czubach w Lublinie.'
-    ];
-    for(let i=0; i<32; i++){
-        const isAgata = i % 2 === 0;
-        const name = isAgata ? `${fNamesF[i % fNamesF.length]} ${lNames[(i*3)%lNames.length]}` : `${fNamesM[i % fNamesM.length]} ${lNames[(i*5)%lNames.length].replace(/ska$/,'ski')}`;
-        const text = `${fourStarReasons[i % fourStarReasons.length]} ${fourStarNotes[Math.floor(i / 8) % fourStarNotes.length]}`;
-        list.push({name, rating:4, staff:isAgata?'agata':'arek', date:`${(i%11)+1} mies. temu`, source: i%3===0?'Booksy':'Google', text});
-    }
-
-    // 361 dodatkowych unikalnych opinii 5★ (łącznie 365 opinii 5★)
-    const openM = [
-        'Najlepszy barber w Lublinie!', 'Pełen profesjonalizm u Arka.', 'Rewelacyjne strzyżenie męskie na Kryształowej.',
-        'Chodzę do Arka regularnie co 3 tygodnie i nigdy się nie zawiodłem.', 'Mistrzowski skin fade i idealnie wykonturowana broda.',
-        'Świetne podejście do klienta i chirurgiczna precyzja.', 'Syn zachwycony strzyżeniem dziecięcym, zero stresu.',
-        'Combo włosy + broda wykonane na najwyższym poziomie.'
-    ];
-    const midM = [
-        'Widać ogromne doświadczenie i pasję do klasycznego rzemiosła.', 'Każdy detal dopracowany brzytwą i trymerem co do milimetra.',
-        'Fryzura układa się sama rano bez długiego stania przed lustrem.', 'Super klimat w salonie, punktualnie co do minuty.',
-        'Doradził zmianę kształtu zarostu i to był strzał w dziesiątkę.', 'Kosmetyki do brody pachną obłędnie i świetnie zmiękczają zarost.'
-    ];
-    const openF = [
-        'Pani Agata ma złote ręce do blondu!', 'Najpiękniejsze sombre jakie kiedykolwiek miałam.',
-        'Cudowna atmosfera i pełna metamorfoza moich włosów.', 'Zabieg keratyny kaszmirowej w AMARO zdziałał cuda.',
-        'Wreszcie znalazłam w Lublinie fryzjerkę, która słucha klientki.', 'Strzyżenie damskie i modelowanie wykonane perfekcyjnie.',
-        'Włosy po koloryzacji kosmetykami Farmagan i Pure są miękkie jak jedwab.', 'Każda wizyta u Pani Agaty to czysta przyjemność i relaks.'
-    ];
-    const midF = [
-        'Przejścia tonalne wyglądają niezwykle naturalnie, a kolor nie żółknie.', 'Dokładna diagnoza stanu włosa i świetnie dobrany zabieg SPA Fusion Complex.',
-        'Końcówki podcięte dokładnie o tyle, o ile prosiłam, bez skracania na siłę.', 'Fale wytrzymały całe dwudniowe wesele bez tony lakieru.',
-        'Dekoloryzacja przeprowadzona bezpiecznie, włosy pozostały w świetnej kondycji.', 'Widać lata praktyki i nagrody Orły Fryzjerstwa są w 100% zasłużone.'
-    ];
-    const closings = [
-        'Polecam z całego serca!', 'Na pewno wrócę na kolejną wizytę.', 'Zdecydowanie 5 gwiazdek!',
-        'Najlepszy salon na lubelskich Czubach.', 'Stosunek jakości do ceny rewelacyjny.', 'Gorąco polecam każdemu!'
-    ];
-
-    for(let i=0; i<361; i++){
-        const isAgata = i % 2 === 1;
-        const oIdx = i % 8;
-        const mIdx = Math.floor(i / 8) % 6;
-        const cIdx = Math.floor(i / 48) % 6;
-        const extra = i >= 144 ? ` To już moja ${Math.floor(i/35)+2}. wizyta w tym roku i za każdym razem wychodzę tak samo zadowolony.` : '';
-        if(isAgata){
-            const name = `${fNamesF[(i*3) % fNamesF.length]} ${lNames[(i*7) % lNames.length]}`;
-            const text = `${openF[oIdx]} ${midF[mIdx]} ${closings[cIdx]}${extra.replace('zadowolony','zadowolona')}`;
-            list.push({name, rating:5, staff:'agata', date: i<30?`${(i%4)+1} tyg. temu`:`${(i%11)+1} mies. temu`, source: i%2===0?'Booksy':'Google', text});
-        } else {
-            const rawLast = lNames[(i*5) % lNames.length].replace(/ska$/,'ski').replace(/cka$/,'cki');
-            const name = `${fNamesM[(i*2) % fNamesM.length]} ${rawLast}`;
-            const text = `${openM[oIdx]} ${midM[mIdx]} ${closings[cIdx]}${extra}`;
-            list.push({name, rating:5, staff:'arek', date: i<30?`${(i%4)+1} tyg. temu`:`${(i%11)+1} mies. temu`, source: i%2===0?'Google':'Booksy', text});
-        }
-    }
-    return list;
+function loadGoogleMapsScript(){
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Google nie odpowiedział w ciągu 15 sekund.')), 15000);
+        const fail = msg => { clearTimeout(timer); reject(new Error(msg)); };
+        // Google woła tę funkcję przy złym kluczu, blokadzie adresu strony lub braku płatności.
+        window.gm_authFailure = () => {
+            const msg = 'Google odrzucił klucz. Sprawdź klucz, dozwolony adres strony, płatności i włączone Maps JavaScript API.';
+            fail(msg);
+            googleReviewsFailed(msg);
+        };
+        window.__amaroMapsReady = () => { clearTimeout(timer); resolve(); };
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({
+            key: GOOGLE_CFG.apiKey, v:'weekly', loading:'async', libraries:'places',
+            language:'pl', region:'PL', callback:'__amaroMapsReady'
+        });
+        s.onerror = () => fail('Nie udało się połączyć z Google.');
+        document.head.appendChild(s);
+    });
 }
 
-let reviewsData = buildUnique412Reviews();
+function explainGoogleError(message){
+    const m = message || 'Nieznany błąd Google.';
+    const hint = [
+        [/API key not valid/i, 'Klucz jest nieprawidłowy. Skopiuj go jeszcze raz z Google Cloud.'],
+        [/referr?er/i, 'Klucz nie pozwala na ten adres strony. Dodaj go w ograniczeniach klucza.'],
+        [/billing/i, 'W projekcie Google Cloud brakuje włączonych płatności.'],
+        [/quota|RESOURCE_EXHAUSTED/i, 'Dzienny limit zapytań do Google został wykorzystany.'],
+        [/not been used|disabled|not activated|are blocked/i, 'Włącz Places API (New) i dopuść je w ograniczeniach klucza.']
+    ].find(([re]) => re.test(m));
+    return hint ? `${hint[1]} (${m})` : m;
+}
+
+function googleReviewsFailed(msg){
+    Object.assign(googleReviews, { status:'error', error:msg, rating:null, count:null, items:[] });
+    renderGoogleReviews();
+}
+
+// Jedno zapytanie na wejście na stronę: kolejne wywołania dostają ten sam wynik.
+function loadGoogleReviews(){
+    if(googleReviewsPromise) return googleReviewsPromise;
+    googleReviewsPromise = (async () => {
+        if(!GOOGLE_CFG.apiKey){
+            googleReviewsFailed('Brak klucza Google w pliku google-opinie-config.js.');
+            return;
+        }
+        googleReviews.status = 'loading';
+        renderGoogleReviews();
+        try {
+            await loadGoogleMapsScript();
+            const { Place } = await google.maps.importLibrary('places');
+            const place = new Place({ id: GOOGLE_PLACE_ID, requestedLanguage:'pl' });
+            await place.fetchFields({ fields:['rating','userRatingCount','reviews'] });
+            if(googleReviews.status === 'error') return;
+            Object.assign(googleReviews, {
+                status:'ready', error:'', rating:place.rating ?? null, count:place.userRatingCount ?? null,
+                items:(place.reviews || []).map(r => ({
+                    name:r.authorAttribution?.displayName || 'Użytkownik Google',
+                    profile:httpsUrl(r.authorAttribution?.uri),
+                    photo:httpsUrl(r.authorAttribution?.photoURI),
+                    rating:Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0))),
+                    date:r.relativePublishTimeDescription || '',
+                    text:r.text || ''
+                }))
+            });
+            renderGoogleReviews();
+        } catch(err){
+            console.warn('Opinie Google:', err);
+            googleReviewsFailed(googleReviews.error || explainGoogleError(err.message));
+        }
+    })();
+    return googleReviewsPromise;
+}
+
+function reviewCardHtml(r, compact){
+    const name = escHtml(r.name);
+    return `<article class="t-card p-4 rounded-2xl border space-y-2 text-xs">
+        <div class="flex items-center gap-2.5">
+            ${r.photo ? `<img src="${escHtml(r.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full shrink-0">` : ''}
+            <div class="min-w-0 flex-grow">
+                ${r.profile ? `<a href="${escHtml(r.profile)}" target="_blank" rel="noopener" class="font-bold hover:underline block truncate">${name}</a>` : `<strong class="block truncate">${name}</strong>`}
+                <span class="text-[10px] t-muted">${escHtml(r.date)}</span>
+            </div>
+            <div class="flex text-accent text-[11px] shrink-0" role="img" aria-label="Ocena ${r.rating} na 5">${'<i class="fa-solid fa-star"></i>'.repeat(r.rating)}${'<i class="fa-regular fa-star opacity-40"></i>'.repeat(5-r.rating)}</div>
+        </div>
+        ${r.text ? `<p class="t-muted leading-relaxed whitespace-pre-line ${compact ? 'review-clamp' : ''}">${escHtml(r.text)}</p>` : ''}
+    </article>`;
+}
+
+function renderGoogleReviews(){
+    const g = googleReviews;
+    const ratingText = g.rating === null ? '' : g.rating.toLocaleString('pl-PL', {minimumFractionDigits:1, maximumFractionDigits:1});
+    document.getElementById('hero-google-rating').innerHTML = ratingText || '<i class="fa-solid fa-star"></i>';
+    document.getElementById('hero-google-count').textContent = g.count === null ? 'Opinie' : `Opinie: ${g.count}`;
+    document.getElementById('reviews-count-label').textContent = ratingText ? `Średnia ${ratingText} / 5${g.count === null ? '' : `, liczba opinii: ${g.count}`}` : '';
+
+    const message = g.status === 'ready' ? 'Google nie zwrócił jeszcze treści opinii.'
+        : g.status === 'error' ? 'Opinie przeczytasz bezpośrednio w Google Maps.' : 'Wczytuję opinie z Google…';
+    const empty = `<div class="t-card p-4 rounded-2xl border text-xs space-y-2 sm:col-span-2">
+        <p class="t-muted">${message}</p>
+        <a href="${escHtml(GOOGLE_MAPS_URL)}" target="_blank" rel="noopener" class="text-accent font-bold hover:underline">Otwórz wizytówkę salonu ↗</a>
+    </div>`;
+    document.getElementById('opinie-preview').innerHTML = g.items.length ? g.items.slice(0,2).map(r => reviewCardHtml(r, true)).join('') : empty;
+    document.getElementById('reviews-list-container').innerHTML = g.items.length ? g.items.map(r => reviewCardHtml(r, false)).join('') : empty;
+
+    if(g.status !== 'idle') document.getElementById('google-api-status').textContent =
+        g.status === 'ready' ? `Połączono. Ocena ${ratingText || 'brak'}, wszystkich opinii: ${g.count ?? 'brak danych'}, pobrano: ${g.items.length}.`
+        : g.status === 'error' ? g.error : 'Łączę z Google…';
+}
+
+function checkGoogleReviews(){ loadGoogleReviews(); renderGoogleReviews(); }
+
+// Zapytanie do Google jest płatne po przekroczeniu limitu, więc wysyłamy je dopiero,
+// gdy klient zbliża się do sekcji opinii.
+function initGoogleReviews(){
+    renderGoogleReviews();
+    const section = document.getElementById('opinie');
+    if(!('IntersectionObserver' in window)){ loadGoogleReviews(); return; }
+    const io = new IntersectionObserver(entries => {
+        if(entries.some(e => e.isIntersecting)){ io.disconnect(); loadGoogleReviews(); }
+    }, { rootMargin:'300px' });
+    io.observe(section);
+}
 
 // === SILNIK ANIMOWANYCH NOŻYCZEK SVG REAGUJĄCYCH NA SCROLL ORAZ WEJŚCIA SEKCJI ===
 function initScissorsAndScrollEngine(){
@@ -2260,15 +2265,6 @@ function renderHoursDisplay(){
         <div class="p-2.5 t-sub rounded-xl border flex justify-between items-center">
             <span class="font-bold">${s.name}</span>
             <a href="tel:${s.phone}" class="text-accent font-bold hover:underline"><i class="fa-solid fa-phone mr-1"></i>${s.phone}</a>
-        </div>`).join('');
-    document.getElementById('opinie-preview').innerHTML = reviewsData.slice(0,2).map(r=>`
-        <div class="t-card p-4 rounded-2xl border space-y-2">
-            <div class="flex justify-between items-center">
-                <div class="flex text-accent text-xs">${'<i class="fa-solid fa-star"></i>'.repeat(r.rating)}</div>
-                <span class="text-[10px] t-muted">${r.source || 'Google'} • ${r.date || ''}</span>
-            </div>
-            <p class="t-muted text-xs italic leading-relaxed">„${r.text}”</p>
-            <span class="text-xs font-bold text-accent block">— ${r.name}</span>
         </div>`).join('');
 }
 
@@ -3079,43 +3075,6 @@ function addNewStaffMember(){
     showToast(`Dodano specjalistę: ${name}`);
 }
 
-async function syncLiveGoogleReviews(){
-    const placeId = document.getElementById('google-place-id').value.trim();
-    const apiKeyOrUrl = document.getElementById('google-api-key').value.trim();
-    if(!placeId && !apiKeyOrUrl){
-        alert('Podaj klucz Google Places API (wraz z Place ID) lub bezpośredni adres JSON strumienia opinii.');
-        return;
-    }
-    try {
-        const endpoint = apiKeyOrUrl.startsWith('http')
-            ? apiKeyOrUrl
-            : `https://places.googleapis.com/v1/places/${placeId}?fields=reviews,rating,userRatingCount&key=${apiKeyOrUrl}`;
-        const res = await fetch(endpoint);
-        const data = await res.json();
-        if(data.reviews && Array.isArray(data.reviews)){
-            const live = data.reviews.map(r => ({
-                name: r.authorAttribution?.displayName || r.author_name || 'Klient Google',
-                rating: Number(r.rating) || 5,
-                text: r.text?.text || r.text || '',
-                date: r.relativePublishTimeDescription || 'Niedawno',
-                source: 'Google Live',
-                staff: (r.text?.text || '').toLowerCase().includes('arek') ? 'arek' : 'agata'
-            }));
-            reviewsData = [...live, ...reviewsData];
-            localStorage.setItem('amaro_live_google_reviews_v18', JSON.stringify(reviewsData));
-            if(data.rating) document.getElementById('hero-google-rating').textContent = `${data.rating}`;
-            document.getElementById('google-api-status').textContent = `Połączono z Google Live (${reviewsData.length} opinii)`;
-            updateReviewFilterCounts();
-            renderHoursDisplay();
-            showToast(`Pobrano i zsynchronizowano ${live.length} żywych opinii z Google!`);
-        } else {
-            alert('Odpowiedź Google API nie zawierała listy opinii. Sprawdź poprawność Place ID oraz uprawnienia CORS klucza API.');
-        }
-    } catch(err){
-        alert('Przeglądarka zablokowała bezpośrednie zapytanie lub klucz jest nieprawidłowy: ' + err.message);
-    }
-}
-
 function updateAdminPassword(){
     const p=document.getElementById('admin-new-pass').value.trim();
     if(p){ currentAdminUser.pass=p; localStorage.setItem('amaro_staff_v18',JSON.stringify(staff)); document.getElementById('admin-new-pass').value=''; showToast('Hasło zostało zmienione!'); }
@@ -3221,50 +3180,9 @@ function cancelBooking(id){
     updateBookingBadge(); renderZones(); renderTeamSection(); showToast('Wizyta została odwołana.');
 }
 
-// FILTROWANIE 412 UNIKALNYCH OPINII BEZ POWTÓRZEŃ
-function updateReviewFilterCounts(){
-    const total = reviewsData.length;
-    const elAll = document.getElementById('rev-filter-all');
-    if(elAll) elAll.textContent = `Wszystkie (${total})`;
-    const mainCnt = document.getElementById('main-reviews-count');
-    if(mainCnt) mainCnt.textContent = total;
-    [5,4,3,2,1].forEach(star => {
-        const cnt = reviewsData.filter(r => r.rating === star).length;
-        const btn = document.getElementById(`rev-filter-${star}`);
-        if(btn) btn.textContent = `${star}★ (${cnt})`;
-    });
-}
-
 function openReviewsModal(){
-    updateReviewFilterCounts();
-    filterReviews('all', null);
+    loadGoogleReviews();
     openModal('reviews-modal');
-}
-
-function filterReviews(staffF, ratingF){
-    ['all','agata','arek'].forEach(f=>{
-        const b = document.getElementById(`rev-filter-${f}`);
-        if(b) b.className = (f===staffF && !ratingF) ? 'touch-scale px-2.5 py-1.5 rounded-xl btn-accent font-bold' : 'touch-scale px-2.5 py-1.5 rounded-xl t-card border';
-    });
-    [5,4,3,2,1].forEach(rNum=>{
-        const b = document.getElementById(`rev-filter-${rNum}`);
-        if(b) b.className = ratingF===rNum ? 'touch-scale px-2.5 py-1.5 rounded-xl btn-accent font-bold' : 'touch-scale px-2.5 py-1.5 rounded-xl t-card border';
-    });
-    let list = reviewsData;
-    if(staffF && staffF!=='all') list = list.filter(r=>r.staff===staffF);
-    if(ratingF) list = list.filter(r=>r.rating===ratingF);
-    document.getElementById('reviews-count-label').textContent = `Wyświetlono: ${list.length} z ${reviewsData.length} unikalnych opinii (Średnia 4.8/5)`;
-    document.getElementById('reviews-list-container').innerHTML = list.map(r=>`
-        <div class="p-3.5 rounded-2xl t-sub border space-y-1">
-            <div class="flex justify-between items-center gap-2">
-                <div>
-                    <strong class="text-xs sm:text-sm">${r.name}</strong>
-                    <span class="text-[10px] t-muted ml-1.5">${r.source || 'Google'} • ${r.date || ''}</span>
-                </div>
-                <div class="flex text-accent text-[11px] shrink-0">${'<i class="fa-solid fa-star"></i>'.repeat(r.rating)}${'<i class="fa-regular fa-star opacity-40"></i>'.repeat(5-r.rating)}</div>
-            </div>
-            <p class="t-muted italic leading-relaxed">„${r.text}”</p>
-        </div>`).join('');
 }
 
 function updateBookingBadge(){
@@ -3285,6 +3203,9 @@ function exportSourceFile(ext){
     clone.querySelectorAll('head style').forEach((st, idx) => {
         if(idx > 0) st.remove();
     });
+    // Opinii Google nie wolno zapisywać, a skrypt Map strona dokłada sama.
+    clone.querySelectorAll('script[src*="maps.googleapis.com"]').forEach(el => el.remove());
+    ['opinie-preview','reviews-list-container'].forEach(id => { const el = clone.querySelector(`#${id}`); if(el) el.innerHTML = ''; });
     const content = '<!DOCTYPE html>\n' + clone.outerHTML;
     const blob = new Blob([content], {type: ext === 'txt' ? 'text/plain;charset=utf-8' : 'text/html;charset=utf-8'});
     const a = document.createElement('a');
@@ -3308,7 +3229,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
         document.getElementById('google-user-label').textContent = loggedInGoogleUser.name.split(' ')[0];
     }
     applyTheme(currentAdminUser ? currentAdminUser.id : null);
-    updateReviewFilterCounts();
+    initGoogleReviews();
     renderZones(); renderCategoryTabs(); renderServices(); renderTeamSection(); renderGallery(); renderHoursDisplay(); updateBookingBadge();
     initScissorsAndScrollEngine();
 });
