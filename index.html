@@ -1785,6 +1785,7 @@ function openBookingModal(serviceId){
 
     const previewEl = document.getElementById('modal-before-after-preview');
     previewEl.innerHTML = '';
+    previewEl.parentElement.classList.toggle('hidden', !galleryPhotos.length);
     if(galleryPhotos.length > 0){
         const item = galleryPhotos[Math.max(0, staff.findIndex(s=>s.id===selectedStaff)) % galleryPhotos.length];
         previewEl.innerHTML = `

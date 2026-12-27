@@ -6,7 +6,7 @@ const KATALOG = path.join(__dirname, '../dist'), STRONA = 'https://amaro.test';
 const KONTA = { 'admin@example.com': '00000000-0000-0000-0000-00000000000a', 'agata@example.com': '00000000-0000-0000-0000-00000000000b', 'obcy@example.com': '00000000-0000-0000-0000-00000000000c' };
 const HASLO = 'dobre-haslo-123', PIKSEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const pool = new Pool({ database: 'amaro_test', max: 10, host: process.env.PGHOST || '/var/run/postgresql', user: process.env.PGUSER || os.userInfo().username });
-const TYPY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 
 async function rpc(nazwa, dane, uid) {
