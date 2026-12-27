@@ -49,6 +49,7 @@ test('stare adresy amarosalon.pl nadal prowadzą do treści', () => {
   const przekierowania = czytaj('_redirects');
   for (const a of ['/', '/cennik/', '/pielegnacja/', '/kontakt/', '/polityka-prywatnosci/', '/oferta/', '/galeria/'])
     assert.ok(adresy().includes(a) || przekierowania.includes(`${a}* `), a);
+  for (const p of ['arek', 'agata_plonkowska']) assert.ok(fs.existsSync(path.join(DIST, `wp-content/uploads/2023/11/${p}.jpg`)), p);
 });
 test('kopia cennika i zespołu zgadza się z bazą, a każda usługa ma swoją podstronę', async () => {
   const kopia = JSON.parse(fs.readFileSync(path.join(GLOWNY, 'strona/dane-zapasowe.json'))), { body } = await rpc('public_data', {});
@@ -89,7 +90,7 @@ test('wersja próbna jest ukryta przed Google, a prawdziwa wymaga pełnej polity
   assert.doesNotMatch(czytaj('robots.txt'), /Disallow|Sitemap/);
   const w = buduj({ ADRES_STRONY: 'https://amarosalon.pl' });
   const plik = fs.readFileSync(path.join(GLOWNY, 'strona/salon.mjs'), 'utf8');
-  if (/(administrator|emailKontaktowy|okresDanych): null/.test(plik)) { assert.notEqual(w.status, 0); assert.match(w.stderr, /Polityka prywatności jest niepełna/); }
+  if (/przyklady: \['/.test(plik)) { assert.notEqual(w.status, 0); assert.match(w.stderr, /przykładowe dane/); assert.match(czytaj('polityka-prywatnosci/index.html'), /PRZYKŁAD, do zmiany/); }
   else {
     assert.equal(w.status, 0, w.stderr); assert.doesNotMatch(czytaj('_headers'), /noindex/); assert.match(czytaj('index.html'), /content="index, follow/);
     assert.equal(buduj().status, 0);

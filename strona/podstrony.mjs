@@ -1,6 +1,6 @@
 // Treść podstron. Każda ma własny tytuł i opis, bo to je pokazuje Google w wynikach.
 // Ceny wstawia cennik(...) z bazy: nie wpisuj kwot w tekst.
-import { SALON } from './salon.mjs';
+import { SALON, ZDJECIA } from './salon.mjs';
 import { cennikGrupy, godzinyHtml, telefonyHtml, GRUPY, esc } from './cennik.mjs';
 
 const cennik = (dane, g) => `<div class="space-y-3" data-cennik="${g}">${cennikGrupy(dane, g)}</div>`;
@@ -8,7 +8,9 @@ const sekcja = (tytul, tresc) => `<section class="space-y-3"><h2 class="font-bra
 const akapity = (...a) => a.map(x => `<p class="leading-relaxed">${x}</p>`).join('');
 const pytania = lista => sekcja('Częste pytania', `<div class="space-y-3">${lista.map(([p, o]) => `<div class="t-card border rounded-2xl p-4 space-y-1"><h3 class="font-bold">${p}</h3><p class="t-muted leading-relaxed">${o}</p></div>`).join('')}</div>`);
 const link = (adres, tekst) => `<a class="text-accent font-semibold underline" href="${adres}">${tekst}</a>`;
-const brak = (wartosc, opis) => wartosc ? esc(wartosc) : `<mark>[do uzupełnienia: ${opis}]</mark>`;
+// Przykładowe dane są na stronie wyraźnie oznaczone.
+const pole = nazwa => SALON.przyklady.includes(nazwa) ? `<mark>[PRZYKŁAD, do zmiany: ${esc(SALON[nazwa])}]</mark>` : esc(SALON[nazwa]);
+export const zdjecia = lista => `<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${lista.map(([plik, opis, w, h]) => `<figure class="space-y-1.5"><img src="/zasoby/foto/${plik}.webp" alt="${esc(opis)}" width="${w}" height="${h}" loading="lazy" class="w-full object-cover rounded-2xl border" style="aspect-ratio: 3/4;"><figcaption class="text-xs t-muted">${esc(opis)}</figcaption></figure>`).join('')}</div>`;
 
 const DLUGOSC = ['Od czego zależy cena?', 'Od długości włosów: krótkie, średnie albo długie. Widełki przy usłudze pokazują najniższą i najwyższą cenę. Przy zapisie zaznacz długie lub gęste włosy, a salon zarezerwuje więcej czasu.'];
 
@@ -59,6 +61,7 @@ export const PODSTRONY = [
     h1: 'Koloryzacja włosów w Lublinie',
     wstep: 'Koloryzacje wykonuje Agata Płonkowska. Pracuje na produktach włoskiej marki Farmagan oraz australijskich Pure i Juuce.',
     tresc: d => sekcja('Ceny koloryzacji', cennik(d, 'koloryzacja'))
+      + sekcja('Przykłady z salonu', `${zdjecia([ZDJECIA[0], ZDJECIA[4], ZDJECIA[1]])}<p>${link('/galeria/', 'Zobacz całą galerię')}</p>`)
       + sekcja('Którą koloryzację wybrać?', `<dl class="space-y-3">${[
         ['Koloryzacja jednolita', 'Jeden kolor na całej długości. Dobra, gdy chcesz odświeżyć odcień albo pokryć odrosty i siwe włosy.'],
         ['Duo-color i trio-color', 'Dwa lub trzy odcienie w jednej fryzurze. Kolor wygląda na głębszy, a włosy na pełniejsze.'],
@@ -85,6 +88,14 @@ export const PODSTRONY = [
       + pytania([['Czy pielęgnację można połączyć z koloryzacją?', `Zapytaj o to Agatę przed zapisem, bo trzeba zarezerwować więcej czasu. Rodzaje koloryzacji opisujemy na stronie ${link('/koloryzacja/', 'koloryzacja włosów')}.`]]),
   },
   {
+    adres: '/galeria/', menu: 'Galeria', grupy: [],
+    tytul: 'Galeria fryzur i koloryzacji | AMARO Lublin',
+    opis: 'Zdjęcia fryzur z salonu AMARO w Lublinie: blond, burgund, refleksy, fale i bob. Zobacz prace i zarezerwuj termin online.',
+    h1: 'Galeria fryzur',
+    wstep: 'Koloryzacje, cięcia i stylizacje wykonane w naszym salonie.',
+    tresc: () => zdjecia(ZDJECIA) + `<p>Podoba Ci się któryś kolor? Sprawdź ${link('/koloryzacja/', 'rodzaje i ceny koloryzacji')}.</p>`,
+  },
+  {
     adres: '/kontakt/', menu: 'Kontakt', grupy: [],
     tytul: 'Kontakt, godziny i dojazd | Fryzjer AMARO Lublin',
     opis: 'Salon fryzjerski AMARO, ul. Kryształowa 28a, 20-582 Lublin. Telefony do Arka i Agaty, godziny otwarcia, bezpłatny parking i dojazd z mapą.',
@@ -95,6 +106,7 @@ export const PODSTRONY = [
         ${sekcja('Telefon', `<div class="space-y-2 text-sm" data-telefony>${telefonyHtml(d)}</div>`)}
       </div>`
       + sekcja('Godziny otwarcia', `<ul class="space-y-1.5" data-godziny>${godzinyHtml(d)}</ul><p class="t-muted text-sm">W święta i podczas urlopów godziny mogą być inne. Aktualne wolne terminy pokazuje ${link('/#uslugi', 'kalendarz zapisów')}.</p>`)
+      + `<img src="/zasoby/foto/salon-amaro-lublin-krysztalowa.webp" alt="Wejście do salonu AMARO przy ul. Kryształowej 28a w Lublinie" width="641" height="428" loading="lazy" class="w-full rounded-2xl border">`
       + sekcja('Mapa', `<iframe title="Mapa dojazdu do salonu AMARO" class="w-full h-80 rounded-2xl border" loading="lazy" allowfullscreen src="${esc(SALON.mapaOsadzona)}"></iframe>`),
   },
   {
@@ -103,7 +115,7 @@ export const PODSTRONY = [
     opis: 'Jakie dane zbiera salon AMARO przy rezerwacji wizyty, po co, komu je powierza i jak możesz je poprawić albo usunąć.',
     h1: 'Polityka prywatności',
     wstep: 'Zbieramy tylko te dane, których potrzebujemy do umówienia wizyty.',
-    tresc: () => sekcja('Kto odpowiada za Twoje dane', akapity(`Administratorem danych jest ${brak(SALON.administrator, 'pełna nazwa firmy, adres i NIP')}. W sprawie danych napisz na ${brak(SALON.emailKontaktowy, 'adres e-mail')} albo skontaktuj się z salonem: ${SALON.ulica}, ${SALON.kod} ${SALON.miasto}.`))
+    tresc: () => sekcja('Kto odpowiada za Twoje dane', akapity(`Administratorem danych jest ${pole('administrator')}. W sprawie danych napisz na ${pole('emailKontaktowy')} albo skontaktuj się z salonem: ${SALON.ulica}, ${SALON.kod} ${SALON.miasto}.`))
       + sekcja('Jakie dane zbieramy i po co', akapity(
         'Przy rezerwacji podajesz imię i nazwisko oraz numer telefonu. Możesz też podać adres e-mail i uwagi dla fryzjera. Zapisujemy również wybraną usługę, termin i historię wizyt. Fryzjer może dodać do wizyty notatkę, na przykład o użytym odcieniu.',
         'Używamy tych danych, żeby umówić i przeprowadzić wizytę oraz powiadomić Cię o niej (art. 6 ust. 1 lit. b RODO). Bez imienia i telefonu nie przyjmiemy rezerwacji online.',
@@ -112,7 +124,7 @@ export const PODSTRONY = [
       + sekcja('Komu powierzamy dane', `<ul class="list-disc pl-5 space-y-1.5"><li>Supabase: baza wizyt, serwery we Frankfurcie w Niemczech,</li><li>Netlify: utrzymanie strony,</li><li>Resend: wysyłka e-maili o wizytach.</li></ul>${akapity('Część tych firm ma siedzibę w USA. Danych nie sprzedajemy i nie używamy ich do profilowania.')}`)
       + sekcja('Treści z innych serwisów', akapity('Mapa i opinie pochodzą z Google, a część zdjęć może być wczytywana z zewnętrznych serwerów. Gdy je oglądasz, te serwisy otrzymują Twój adres IP. Obowiązuje wtedy ich własna polityka prywatności.'))
       + sekcja('Co zapisujemy w Twojej przeglądarce', akapity('Po rezerwacji przeglądarka zapamiętuje Twoje imię, telefon, e-mail i identyfikatory wizyt, żeby można było zobaczyć lub odwołać wizytę bez zakładania konta. Usuniesz je, czyszcząc dane tej strony w ustawieniach przeglądarki. Sami nie używamy ciasteczek reklamowych ani statystyk.'))
-      + sekcja('Jak długo przechowujemy dane', akapity(`Dane z rezerwacji przechowujemy przez ${brak(SALON.okresDanych, 'okres przechowywania')}, a dane używane na podstawie zgody do jej wycofania.`))
+      + sekcja('Jak długo przechowujemy dane', akapity(`Dane z rezerwacji przechowujemy przez ${pole('okresDanych')}, a dane używane na podstawie zgody do jej wycofania.`))
       + sekcja('Twoje prawa', akapity('Możesz poprosić o dostęp do swoich danych, ich poprawienie, usunięcie, przeniesienie lub ograniczenie użycia, a także zgłosić sprzeciw. Jeśli uważasz, że naruszamy przepisy, możesz złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.')),
   },
 ];

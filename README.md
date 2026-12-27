@@ -45,17 +45,17 @@ Dopóki nie ma klucza, wiadomości nie wychodzą. Starsze niż dzień są pomija
 `npm run build` składa stronę w katalogu `dist/`. Netlify robi to samo po każdej zmianie.
 
 - **Wersja próbna** powstaje domyślnie. Ma zakaz indeksowania, więc Google jej nie pokaże.
-- **Prawdziwa strona** powstaje, gdy w Netlify ustawisz zmienną `ADRES_STRONY`, na przykład `https://amarosalon.pl`. Wcześniej uzupełnij dane firmy w `strona/salon.mjs`, inaczej budowanie się zatrzyma.
+- **Prawdziwa strona** powstaje, gdy w Netlify ustawisz zmienną `ADRES_STRONY`, na przykład `https://amarosalon.pl`. Dopóki w `strona/salon.mjs` są przykładowe dane firmy, budowanie się zatrzyma.
 
 Ceny, godziny i telefony zmienia się w panelu fryzjera. Podstrony pobierają je z bazy przy każdym otwarciu. Nie zmieniaj znaczników `BUDOWANIE` w `index.html`: w te miejsca trafiają style i dane dla Google.
 
 Przed zastąpieniem obecnej strony amarosalon.pl:
 
-1. Przenieś z niej zdjęcia. Aplikacja wczytuje stamtąd portrety Arka i Agaty, więc po wyłączeniu starej strony by zniknęły.
+1. Wpisz prawdziwe dane firmy w `strona/salon.mjs` i usuń je z listy `przyklady`.
 2. Zmień w wizytówce Google adres strony, jeśli będzie inny.
 3. Po publikacji dodaj stronę w [Google Search Console](https://search.google.com/search-console) i zgłoś `sitemap.xml`.
 
-Adresy `/cennik/`, `/pielegnacja/`, `/kontakt/` i `/polityka-prywatnosci/` są takie same jak na starej stronie. Pozostałe przekierowuje plik `_redirects`, który tworzy `zbuduj.mjs`.
+Adresy `/cennik/`, `/galeria/`, `/pielegnacja/`, `/kontakt/` i `/polityka-prywatnosci/` są takie same jak na starej stronie. Pozostałe przekierowuje plik `_redirects`, który tworzy `zbuduj.mjs`.
 
 ## Testy
 

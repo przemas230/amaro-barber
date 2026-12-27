@@ -12,7 +12,7 @@ export function salonDlaGoogle(baza, dane) {
   // Nie dodajemy tu ocen z Google ani Booksy: Google nie pozwala firmie oznaczać w ten sposób ocen samej siebie.
   return {
     '@context': 'https://schema.org', '@type': 'HairSalon', '@id': `${baza}/#salon`,
-    name: SALON.nazwa, url: `${baza}/`, image: `${baza}/zasoby/udostepnianie.png`, logo: `${baza}/zasoby/ikona-512.png`,
+    name: SALON.nazwa, url: `${baza}/`, image: [`${baza}/zasoby/foto/salon-amaro-lublin-krysztalowa.webp`, `${baza}/zasoby/udostepnianie.png`], logo: `${baza}/zasoby/ikona-512.png`,
     telephone: dane.staff.map(o => o.phone.replace(/\s/g, '')), priceRange: `${Math.min(...ceny)}–${Math.max(...ceny)} zł`, currenciesAccepted: 'PLN',
     address: { '@type': 'PostalAddress', streetAddress: SALON.ulica, postalCode: SALON.kod, addressLocality: SALON.miasto, addressRegion: 'lubelskie', addressCountry: 'PL' },
     openingHoursSpecification: otwarte.map(g => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: g.en, opens: g.od, closes: g.do })),

@@ -7,8 +7,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import subsetFont from 'subset-font';
-import { SALON } from './strona/salon.mjs';
-import { PODSTRONY } from './strona/podstrony.mjs';
+import { SALON, ZDJECIA } from './strona/salon.mjs';
+import { PODSTRONY, zdjecia } from './strona/podstrony.mjs';
 import { cennikOsob, godzinyHtml } from './strona/cennik.mjs';
 import { linkiStopki, meta, podstrona } from './strona/szablon.mjs';
 
@@ -18,8 +18,7 @@ const publiczna = !!env.ADRES_STRONY && (env.CONTEXT || 'production') === 'produ
 const baza = (publiczna ? env.ADRES_STRONY : env.DEPLOY_PRIME_URL || env.URL || 'https://amarosalon.pl').replace(/\/+$/, '');
 if (!/^https:\/\/[a-z0-9.-]+$/.test(baza)) throw new Error(`ADRES_STRONY musi wyglądać tak: https://twojadomena.pl (jest: ${baza})`);
 if (publiczna) {
-  const braki = ['administrator', 'emailKontaktowy', 'okresDanych'].filter(x => !SALON[x]);
-  if (braki.length) throw new Error(`Polityka prywatności jest niepełna. Uzupełnij w pliku strona/salon.mjs: ${braki.join(', ')}.`);
+  if (SALON.przyklady.length) throw new Error(`Polityka prywatności ma przykładowe dane. Zmień je w pliku strona/salon.mjs: ${SALON.przyklady.join(', ')}.`);
 }
 
 const czytaj = p => fs.readFileSync(p, 'utf8');
@@ -104,6 +103,8 @@ glowna = wstaw(glowna, 'STYLE', style);
 glowna = wstaw(glowna, 'CENNIK', cennikOsob(dane));
 glowna = wstaw(glowna, 'GODZINY', godzinyHtml(dane));
 glowna = wstaw(glowna, 'LINKI', linkiStopki());
+glowna = wstaw(glowna, 'GALERIA', `${zdjecia(ZDJECIA.slice(0, 3))}<p><a href="/galeria/" class="text-accent font-bold hover:underline">Zobacz całą galerię</a></p>`);
+glowna = glowna.replaceAll('src="strona/zasoby/', 'src="/zasoby/');
 zapisz('index.html', glowna);
 
 for (const p of PODSTRONY) zapisz(`${p.adres}index.html`, podstrona({ strona: p, dane, style, baza, publiczna }));
@@ -114,6 +115,8 @@ zapisz('404.html', podstrona({ dane, style, baza, publiczna: false, strona: {
 for (const f of ['baza.js', 'google-opinie-config.js', 'wejscie.js']) fs.copyFileSync(f, `${DIST}/${f}`);
 fs.cpSync('vendor', `${DIST}/vendor`, { recursive: true });
 fs.cpSync('strona/zasoby', `${DIST}/zasoby`, { recursive: true });
+// Portrety zespołu zostają pod starym adresem, bo z niego wczytuje je aplikacja.
+fs.cpSync('strona/stare', DIST, { recursive: true });
 fs.copyFileSync('strona/na-zywo.js', `${DIST}/zasoby/na-zywo.js`);
 fs.copyFileSync('strona/cennik.mjs', `${DIST}/zasoby/cennik.js`);
 
@@ -129,7 +132,7 @@ zapisz('_redirects', `/oferta/* /cennik/ 301
 /sitemap-misc.xml /sitemap.xml 301
 /wp-sitemap.xml /sitemap.xml 301
 /sitemap.html /sitemap.xml 301
-# Tymczasowo, dopóki galeria nie ma własnej podstrony ze zdjęciami salonu.
-/galeria/* /#galeria 302
+/wp-content/uploads/photo-gallery/* /galeria/ 301
+/wp-content/uploads/2023/12/salon.jpg /zasoby/foto/salon-amaro-lublin-krysztalowa.webp 301
 `);
 console.log(`Gotowe: ${PODSTRONY.length + 1} stron, adres ${baza}, ${publiczna ? 'WIDOCZNA w Google' : 'wersja próbna, ukryta przed Google'}.`);
