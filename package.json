@@ -1,0 +1,10 @@
+{
+  "name": "amaro-barber",
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-concurrency=1 testy/*.test.js"
+  },
+  "devDependencies": {
+    "pg": "^8.13.0"
+  }
+}
