@@ -20,14 +20,14 @@ export function kartyUslug(uslugi, naglowek = 'h3') {
   return uslugi.map(s => `<div class="t-card p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full min-w-0">
     <div class="space-y-0.5 min-w-0">
       <${naglowek} class="font-brand font-bold text-sm sm:text-base break-words">${esc(s.name)}</${naglowek}>
-      <p class="text-xs t-muted break-words">${esc(s.desc)}</p>
+      <p class="text-sm t-muted break-words">${esc(s.desc)}</p>
     </div>
     <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 pt-2.5 sm:pt-0" style="border-color: var(--border-col);">
       <div class="text-left sm:text-right">
         <span class="text-base font-brand font-bold text-accent block">${cena(s)}</span>
-        <span class="text-[11px] t-muted block"><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>${czas(s.durationMin)}</span>
+        <span class="text-[12px] t-muted block"><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>${czas(s.durationMin)}</span>
       </div>
-      <a href="/#usluga-${Number(s.id)}" aria-label="Wybierz termin: ${esc(s.name)}" class="touch-scale px-4 py-2 rounded-xl btn-accent font-bold text-xs shadow-sm shrink-0">Wybierz termin</a>
+      <a href="/#usluga-${Number(s.id)}" aria-label="Wybierz termin: ${esc(s.name)}" class="touch-scale px-4 py-3 rounded-xl btn-accent font-bold text-sm shadow-sm shrink-0">Wybierz termin</a>
     </div>
   </div>`).join('');
 }
@@ -47,4 +47,4 @@ export const godziny = dane => DNI.map(([nr, dzien, en]) => {
 export const godzinyHtml = dane => godziny(dane).map(g => `<li class="flex justify-between py-1 border-b" style="border-color: var(--border-col);"><span>${g.dzien}</span>${g.od ? `<span class="font-semibold">${esc(g.od)}–${esc(g.do)}</span>` : '<span class="t-muted">Zamknięte</span>'}</li>`).join('');
 export const telefonyHtml = dane => dane.staff.filter(o => o.phone).map(o => `<div class="p-2.5 t-sub rounded-xl border flex justify-between items-center">
   <span class="font-bold">${esc(o.name)}</span>
-  <a href="tel:${esc(o.phone.replace(/[^+\d]/g, ''))}" class="text-accent font-bold hover:underline"><i class="fa-solid fa-phone mr-1" aria-hidden="true"></i>${esc(o.phone)}</a></div>`).join('');
+  <a href="tel:${esc(o.phone.replace(/[^+\d]/g, ''))}" class="text-accent font-bold hover:underline py-1"><i class="fa-solid fa-phone mr-1" aria-hidden="true"></i>${esc(o.phone)}</a></div>`).join('');
