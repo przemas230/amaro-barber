@@ -1,0 +1,62 @@
+# AMARO Barber
+
+Aplikacja do zapisów salonu AMARO w Lublinie. Klient rezerwuje wizytę bez zakładania konta, a fryzjer zarządza grafikiem w panelu.
+
+## Co gdzie jest
+
+| Plik | Do czego służy |
+| --- | --- |
+| `index.html` | Strona główna, rezerwacja i panel fryzjera |
+| `strona/podstrony.mjs` | Treść podstron: cennik, koloryzacja, kontakt i pozostałe |
+| `strona/salon.mjs` | Adres salonu i dane do polityki prywatności |
+| `zbuduj.mjs` | Składa gotową stronę do katalogu `dist/` |
+| `baza.js` | Połączenie z bazą Supabase |
+| `google-opinie-config.js` | Klucz do opinii Google |
+| `supabase/migrations/` | Budowa bazy: tabele, uprawnienia, dane startowe |
+| `supabase/functions/wyslij-powiadomienia/` | Wysyłka e-maili przez Resend |
+| `netlify.toml` | Ustawienia hostingu |
+| `strona/dane-zapasowe.json` | Kopia cennika na wypadek, gdyby baza nie odpowiedziała przy budowaniu |
+| `testy/` | Testy automatyczne |
+
+## Konto dla fryzjera
+
+1. W panelu Supabase wejdź w **Authentication > Users > Add user**, wpisz e-mail i hasło, zaznacz **Auto Confirm User**.
+2. W **SQL Editor** połącz konto z osobą z zespołu (zmień e-mail, `arek` i `true`, jeśli trzeba; `true` oznacza administratora):
+
+```sql
+insert into staff_accounts (user_id, staff_id, is_admin, notify_email)
+select id, 'arek', true, email from auth.users where email = 'twoj@email.pl';
+```
+
+Samo konto bez drugiego kroku nie daje żadnego dostępu.
+
+## E-maile
+
+W Supabase, w sekretach funkcji (**Edge Functions > Secrets**), ustaw:
+
+- `RESEND_API_KEY`: klucz z Resend. Nie wpisuj go do żadnego pliku.
+- `EMAIL_FROM`: nadawca z domeny potwierdzonej w Resend, na przykład `AMARO <wizyty@twojadomena.pl>`.
+- `ADRES_STRONY`: adres aplikacji, na przykład `https://twojadomena.pl`. Bez niego linki prowadzą do wersji próbnej.
+
+Dopóki nie ma klucza, wiadomości nie wychodzą. Starsze niż dzień są pomijane.
+
+## Publikacja
+
+`npm run build` składa stronę w katalogu `dist/`. Netlify robi to samo po każdej zmianie.
+
+- **Wersja próbna** powstaje domyślnie. Ma zakaz indeksowania, więc Google jej nie pokaże.
+- **Prawdziwa strona** powstaje, gdy w Netlify ustawisz zmienną `ADRES_STRONY`, na przykład `https://amarosalon.pl`. Dopóki w `strona/salon.mjs` są przykładowe dane firmy, budowanie się zatrzyma.
+
+Ceny, godziny i telefony zmienia się w panelu fryzjera. Podstrony pobierają je z bazy przy każdym otwarciu. Nie zmieniaj znaczników `BUDOWANIE` w `index.html`: w te miejsca trafiają style i dane dla Google.
+
+Przed zastąpieniem obecnej strony amarosalon.pl:
+
+1. Wpisz prawdziwe dane firmy w `strona/salon.mjs` i usuń je z listy `przyklady`.
+2. Zmień w wizytówce Google adres strony, jeśli będzie inny.
+3. Po publikacji dodaj stronę w [Google Search Console](https://search.google.com/search-console) i zgłoś `sitemap.xml`.
+
+Adresy `/cennik/`, `/galeria/`, `/pielegnacja/`, `/kontakt/` i `/polityka-prywatnosci/` są takie same jak na starej stronie. Pozostałe przekierowuje plik `_redirects`, który tworzy `zbuduj.mjs`.
+
+## Testy
+
+Potrzebny jest PostgreSQL i Playwright. Wygodę (menu, przycisk Wstecz, klawiatura, kontrast) sprawdza `testy/wygoda.test.js`. `npm install`, potem `npm test`. Testy sprawdzają zbudowaną stronę z `dist/`.
