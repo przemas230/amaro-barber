@@ -12,10 +12,9 @@ export const SALON = {
   // Dane do polityki prywatności.
   administrator: 'Amaro Salon Agata Płonkowska, ul. Kryształowa 28a, 20-582 Lublin, NIP 000-000-00-00',
   emailKontaktowy: 'przyklad@example.com',
-  okresDanych: '12 miesięcy od ostatniej wizyty',
   // Pola, w których jest jeszcze przykład. Po wpisaniu prawdziwej wartości usuń nazwę pola z tej listy.
   // Dopóki lista nie jest pusta, prawdziwej publikacji nie da się zbudować.
-  przyklady: ['administrator', 'emailKontaktowy', 'okresDanych'],
+  przyklady: ['administrator', 'emailKontaktowy'],
 };
 
 // Zdjęcia prac salonu, pliki w strona/zasoby/foto/. Opis czytają Google i czytniki ekranu.
