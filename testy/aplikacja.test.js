@@ -76,7 +76,7 @@ test('kod wpisany w imię i uwagi nie wykonuje się w panelu', async () => {
   const zly = `<img src=x onerror="window.wlam=1">'"`;
   const s = await otworz(); await rezerwuj(s, { imie: zly, uwagi: zly }); await toast(s, /Zarezerwowano/);
   const f = await otworz(); await panel(f);
-  await f.evaluate(() => { openEditApproveModal(bookings[0].id); closeModal('edit-approve-modal'); closeModal('admin-dashboard-modal'); toggleMyBookings(); });
+  await f.evaluate(() => { edytujWizyte(bookings[0].id); closeModal('wizyta-modal'); closeModal('admin-dashboard-modal'); toggleMyBookings(); });
   await f.waitForTimeout(200);
   assert.equal(await f.evaluate(() => window.wlam), undefined);
   assert.ok((await f.locator('#my-bookings-list').textContent()).includes('<img src=x'));
@@ -109,9 +109,9 @@ test('fryzjer zatwierdza, edytuje, wydłuża z przesunięciem i odwołuje', asyn
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/); await rezerwuj(k, { godzina: '14:00' }); await k.waitForFunction('bookings.length===2');
   const s = await otworz(); await panel(s);
   await s.locator('#admin-pending-list button', { hasText: /^Zatwierdź$/ }).last().click(); await toast(s, /zatwierdzona/);
-  await s.evaluate(() => openEditApproveModal(bookings.find(b => b.time === '12:00').id));
-  await s.fill('#edit-approve-price', '110 zł'); await s.selectOption('#edit-approve-duration', '90');
-  await s.locator('#edit-approve-modal button', { hasText: 'Zatwierdź ze zmianami' }).click();
+  await s.evaluate(() => edytujWizyte(bookings.find(b => b.time === '12:00').id));
+  await s.fill('#w-cena', '110 zł'); await s.selectOption('#w-czas', '90');
+  await s.click('#w-zapisz');
   await s.waitForFunction(() => bookings.find(b => b.time === '12:00')?.price === '110 zł');
   await s.evaluate(() => changeBookingDuration(bookings.find(b => b.time === '12:00').id, '180'));
   await s.locator('#admin-collision-alert button', { hasText: 'Przesuń' }).click(); await toast(s, /przesunięto/);
@@ -121,15 +121,18 @@ test('fryzjer zatwierdza, edytuje, wydłuża z przesunięciem i odwołuje', asyn
   await k.evaluate(() => odswiezDane()); assert.equal(await k.evaluate(() => bookings.length), 1);
   assert.deepEqual(s.bledy, []);
 });
-test('wizyta telefoniczna: tylko godziny, w których usługa się mieści', async () => {
+test('wizyta telefoniczna: wolne godziny zależą od długości usługi, a zajętej nie da się zapisać', async () => {
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/);
   const s = await otworz(); await panel(s);
-  await s.selectOption('#admin-quick-service', '52');
-  const g = await s.locator('#admin-quick-time option').allTextContents();
+  await s.getByRole('button', { name: 'Dodaj wizytę w tym dniu' }).click();
+  await s.selectOption('#w-usluga', '52');
+  const g = await s.locator('#w-wolne button').allTextContents();
   assert.ok(!g.includes('11:00') && !g.includes('13:00') && g.includes('10:30'), g.join());
-  await s.selectOption('#admin-quick-time', '10:30'); await s.fill('#admin-quick-client', 'Z telefonu');
-  await s.locator('button', { hasText: '+ Dodaj do kalendarza' }).click(); await toast(s, /telefoniczną/);
+  await s.fill('#w-klient', 'Z telefonu'); await s.fill('#w-godzina', '11:30'); await s.click('#w-zapisz');
+  assert.match(await s.locator('#w-termin').textContent(), /nachodzi na: 12:00.*Jan Testowy/); assert.equal((await wizyty()).length, 1);
+  await s.locator('#w-wolne button', { hasText: '10:30' }).click(); await s.click('#w-zapisz'); await toast(s, /Dodano wizytę/);
   assert.deepEqual((await wizyty()).map(b => [b.godz, b.client_name, b.status]), [['10:30', 'Z telefonu', 'confirmed'], ['12:00', 'Jan Testowy', 'pending']]);
+  assert.deepEqual(s.bledy, []);
 });
 test('notatka, urlop, godziny, cennik i przerwa zapisują się dla wszystkich', async () => {
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/);

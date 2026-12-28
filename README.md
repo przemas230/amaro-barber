@@ -11,9 +11,12 @@ Aplikacja do zapisów salonu AMARO w Lublinie. Klient rezerwuje wizytę bez zak�
 | `strona/salon.mjs` | Adres salonu i dane do polityki prywatności |
 | `zbuduj.mjs` | Składa gotową stronę do katalogu `dist/` |
 | `baza.js` | Połączenie z bazą Supabase |
+| `grafik.js` | Grafik dnia i tygodnia, formularz wizyty i przerwy |
+| `konto.js` | Logowanie klienta i zmiana terminu wizyty |
 | `google-opinie-config.js` | Klucz do opinii Google |
 | `supabase/migrations/` | Budowa bazy: tabele, uprawnienia, dane startowe |
 | `supabase/functions/wyslij-powiadomienia/` | Wysyłka e-maili przez Resend |
+| `supabase/functions/wyslij-kod/` | Wysyłka kodu logowania SMS-em przez SMSAPI |
 | `netlify.toml` | Ustawienia hostingu |
 | `strona/dane-zapasowe.json` | Kopia cennika na wypadek, gdyby baza nie odpowiedziała przy budowaniu |
 | `testy/` | Testy automatyczne |
@@ -49,6 +52,22 @@ Dopóki nie ma klucza, wiadomości nie wychodzą. Starsze niż dzień są pomija
 ## Ochrona strony
 
 Nagłówek `Content-Security-Policy` w `netlify.toml` wymienia adresy, z którymi strona może się łączyć. Nowy serwis zewnętrzny trzeba tam dopisać, inaczej przeglądarka go zablokuje. Testy używają tego samego nagłówka.
+
+## Logowanie klientów
+
+Klient może się zapisać bez konta. Przyciski logowania pojawiają się na stronie same, gdy włączysz je w Supabase.
+
+**Próba bez kosztów.** W **Authentication > Sign In / Providers > Phone** włącz dostawcę, wybierz Twilio i w jego trzech polach wpisz cokolwiek. W **Test Phone Numbers and OTPs** wpisz swój numer i kod, na przykład `48600100200=123456`, oraz krótką datę ważności. SMS nie wyjdzie, a kod zadziała. Usuń ten wpis przed publikacją: kto zna numer i kod, ten się zaloguje.
+
+**Prawdziwe SMS-y (SMSAPI).**
+
+1. W sekretach funkcji ustaw `SMSAPI_TOKEN` i `SMSAPI_NADAWCA` (zatwierdzone pole nadawcy).
+2. W **Authentication > Hooks** dodaj **Send SMS hook** typu HTTPS z adresem `https://iiyqnonogdvhrkujvogx.supabase.co/functions/v1/wyslij-kod`. Wygenerowany sekret wpisz w sekretach funkcji jako `SEND_SMS_HOOK_SECRET`.
+3. Sprawdź, że **Enable phone confirmations** jest włączone. Bez tego każdy mógłby wpisać cudzy numer i zobaczyć cudze wizyty.
+
+Baza wpuszcza najwyżej 5 kodów na numer i 100 kodów na dobę w całym salonie (`claim_sms_code`).
+
+**Konto Google.** W Google Cloud utwórz klienta OAuth typu **Web application** z adresem zwrotnym `https://iiyqnonogdvhrkujvogx.supabase.co/auth/v1/callback`. Identyfikator i sekret wklej w **Providers > Google**. Włącz też **Allow manual linking**, a w **URL Configuration** dopisz adres strony do **Redirect URLs**.
 
 ## Publikacja
 

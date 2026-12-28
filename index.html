@@ -62,8 +62,10 @@ tailwind.config = {
 .grafik-kolumna { position: relative; border-left: 1px solid var(--border-col); cursor: pointer; background-image: linear-gradient(to bottom, var(--border-col) 1px, transparent 1px); background-size: 100% 32px; }
 .grafik-zamkniete { position: absolute; left: 0; right: 0; background: rgba(128,128,128,.16); pointer-events: none; }
 .grafik-teraz { position: absolute; left: 0; right: 0; height: 2px; background: #dc2626; z-index: 2; pointer-events: none; }
-.grafik-wizyta { position: absolute; left: 2px; right: 2px; z-index: 1; overflow: hidden; text-align: left; font-size: 12px; line-height: 15px; padding: 0 5px; border-radius: 7px; border-left: 4px solid #047857; background: #d1fae5; color: #064e3b; }
-.grafik-wizyta span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grafik-wizyta { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; position: absolute; left: 2px; right: 2px; z-index: 1; overflow: hidden; text-align: left; font-size: 12px; line-height: 15px; padding: 0 5px; border-radius: 7px; border-left: 4px solid #047857; background: #d1fae5; color: #064e3b; }
+/* Bez tego ukryte napisy z kalendarza rozpychają całe okno i na telefonie znika górny pasek. */
+.modal-scroll { position: relative; }
+.grafik-wizyta span { display: block; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grafik-pending { border-left-color: #d97706; background: #fef3c7; color: #78350f; }
 .grafik-completed, .grafik-no_show { border-left-color: #6b7280; background: #e5e7eb; color: #374151; }
 .grafik-przerwa { border-left-color: #4b5563; color: #1f2937; background: repeating-linear-gradient(135deg, #e5e7eb 0 8px, #f3f4f6 8px 16px); }
@@ -945,9 +947,9 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                                         <span id="admin-day-custom-badge" class="text-[12px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded hidden">Wyjątek</span>
                                     </div>
                                     <div class="flex items-center gap-1">
-                                        <input type="time" id="admin-day-start" aria-label="Początek pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full">
+                                        <input type="time" id="admin-day-start" aria-label="Początek pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full min-w-0">
                                         <span>–</span>
-                                        <input type="time" id="admin-day-end" aria-label="Koniec pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full">
+                                        <input type="time" id="admin-day-end" aria-label="Koniec pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full min-w-0">
                                         <button onclick="saveCustomDayHours()" class="touch-scale px-2.5 py-1 rounded btn-accent font-bold text-[12px] shrink-0">Zapisz</button>
                                     </div>
                                 </div>

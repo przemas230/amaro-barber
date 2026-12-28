@@ -61,7 +61,7 @@ function wpisGrafiku(b, y){
     const nazwa = przerwaWGrafiku(b) ? b.serviceName : b.clientName, stan = przerwaWGrafiku(b) ? 'Przerwa' : STATUSY[b.status][0];
     return `<button type="button" class="grafik-wizyta grafik-${klasa}" data-id="${b.id}" data-f="g-${b.id}" onclick="edytujWizyte('${b.id}')"
         style="top:${y(od)}px;height:${Math.max(16, b.durationMin * PX_NA_MINUTE - 1)}px" aria-label="${escHtml(`${godz}, ${nazwa}, ${b.serviceName}, ${stan}`)}">
-        <b>${godz}</b> ${escHtml(nazwa)}${przerwaWGrafiku(b) ? '' : `<span>${escHtml(b.serviceName)}</span>`}${b.status === 'pending' ? '<span>Oczekuje</span>' : ''}</button>`;
+        <span><b>${godz}</b> ${escHtml(nazwa)}</span>${przerwaWGrafiku(b) ? '' : `<span>${escHtml(b.serviceName)}</span>`}${b.status === 'pending' ? '<span>Oczekuje</span>' : ''}</button>`;
 }
 
 // ===== KLIKANIE I PRZESUWANIE =====

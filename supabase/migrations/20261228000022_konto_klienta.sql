@@ -65,3 +65,26 @@ end $$;
 revoke execute on function public.move_my_booking(uuid,date,time), public.claim_sms_code(text) from public, anon, authenticated;
 grant execute on function public.move_my_booking(uuid,date,time) to anon, authenticated;
 grant execute on function public.claim_sms_code(text) to service_role;
+
+-- Usuwanie danych klienta (migracja 13) obejmuje teraz także jego konto.
+create or replace function private.zapomnij_wizyty(p_ids uuid[]) returns int language plpgsql security definer set search_path = '' as
+$$ declare v int;
+begin
+  update public.bookings set client_name = 'Dane usunięte', client_phone = null, client_email = null, client_user_id = null, note = '',
+      marketing_consent_at = null, manage_token = gen_random_uuid()
+    where id = any(p_ids);
+  get diagnostics v = row_count;
+  return v;
+end $$;
+create or replace function public.admin_forget_client(p_phone text) returns int language plpgsql security definer set search_path = '' as
+$$ declare v_phone text;
+begin
+  if not private.is_admin() then raise exception 'Dane klienta usuwa tylko administrator.' using errcode = '42501'; end if;
+  v_phone := private.phone(p_phone);
+  if exists (select 1 from public.bookings where client_phone = v_phone and status in ('pending','confirmed') and starts_at > now()) then
+    raise exception 'Ten klient ma nadchodzącą wizytę. Najpierw ją odwołaj.'; end if;
+  delete from public.client_notes where phone = v_phone;
+  delete from auth.users u where '+' || u.phone = v_phone and not exists (select 1 from public.staff_accounts a where a.user_id = u.id);
+  return private.zapomnij_wizyty(array(select id from public.bookings where client_phone = v_phone));
+end $$;
+revoke execute on function private.bookings_konto(), private.my_phone() from public, anon, authenticated;

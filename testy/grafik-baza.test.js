@@ -104,6 +104,14 @@ test('wizyta zapisana po zalogowaniu Google należy do konta, a fryzjer nie staj
   await zapis({ p_time: '16:00', p_phone: '600555556' }, ADMIN);
   assert.equal((await wiersze())[1].client_user_id, null);
 });
+test('usunięcie danych klienta usuwa też jego konto, ale nie konto fryzjera', async () => {
+  await zapis({ p_phone: '600700800' }, KLIENT); await pool.query(`update bookings set starts_at=now()-interval '2 days'`);
+  const [obcy] = (await pool.query(`insert into auth.users (phone, phone_confirmed_at) values ('48600700800', now()) returning id`)).rows;
+  await rob(ADMIN, 'admin_forget_client', { p_phone: '600700800' });
+  assert.equal((await pool.query('select count(*)::int n from auth.users where id=$1', [obcy.id])).rows[0].n, 0); assert.equal((await wiersze())[0].client_user_id, null);
+  await pool.query(`update auth.users set phone='48600700801' where id=$1`, [ADMIN]); await rob(ADMIN, 'admin_forget_client', { p_phone: '600700801' });
+  assert.equal((await pool.query('select count(*)::int n from auth.users where id=$1', [ADMIN])).rows[0].n, 1);
+});
 test('kody SMS: limit na numer i na dobę, tylko polskie komórki', async () => {
   const kod = async t => (await pool.query('select claim_sms_code($1) x', [t])).rows[0].x;
   for (let i = 0; i < 5; i++) assert.equal(await kod('48600100200'), true);
