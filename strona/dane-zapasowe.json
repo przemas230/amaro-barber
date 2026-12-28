@@ -1,0 +1,278 @@
+{
+ "staff": [
+  {
+   "id": "arek",
+   "bio": "Stylista męski, barber. Broda, fade i klasyczne cięcia.",
+   "name": "Arek",
+   "role": "Stylista męski / Barber",
+   "phone": "+48 737 308 832",
+   "schedule": {
+    "0": {
+     "end": "14:00",
+     "name": "Niedziela",
+     "open": false,
+     "start": "09:00"
+    },
+    "1": {
+     "end": "21:00",
+     "name": "Poniedziałek",
+     "open": false,
+     "start": "10:00"
+    },
+    "2": {
+     "end": "21:00",
+     "name": "Wtorek",
+     "open": true,
+     "start": "10:00"
+    },
+    "3": {
+     "end": "21:00",
+     "name": "Środa",
+     "open": true,
+     "start": "10:00"
+    },
+    "4": {
+     "end": "21:00",
+     "name": "Czwartek",
+     "open": true,
+     "start": "10:00"
+    },
+    "5": {
+     "end": "21:00",
+     "name": "Piątek",
+     "open": true,
+     "start": "10:00"
+    },
+    "6": {
+     "end": "14:00",
+     "name": "Sobota",
+     "open": true,
+     "start": "09:00"
+    }
+   }
+  },
+  {
+   "id": "agata",
+   "bio": "Koloryzacje, sombre, cięcia damskie oraz zabiegi SPA.",
+   "name": "Agata Płonkowska",
+   "role": "Fryzjer Damski & SPA",
+   "phone": "+48 736 998 192",
+   "schedule": {
+    "0": {
+     "end": "14:00",
+     "name": "Niedziela",
+     "open": false,
+     "start": "09:00"
+    },
+    "1": {
+     "end": "21:00",
+     "name": "Poniedziałek",
+     "open": false,
+     "start": "10:00"
+    },
+    "2": {
+     "end": "21:00",
+     "name": "Wtorek",
+     "open": true,
+     "start": "10:00"
+    },
+    "3": {
+     "end": "21:00",
+     "name": "Środa",
+     "open": true,
+     "start": "10:00"
+    },
+    "4": {
+     "end": "21:00",
+     "name": "Czwartek",
+     "open": true,
+     "start": "10:00"
+    },
+    "5": {
+     "end": "21:00",
+     "name": "Piątek",
+     "open": true,
+     "start": "10:00"
+    },
+    "6": {
+     "end": "14:00",
+     "name": "Sobota",
+     "open": true,
+     "start": "09:00"
+    }
+   }
+  }
+ ],
+ "services": [
+  {
+   "id": 1,
+   "desc": "Krótkie: 120 zł | Średnie: 130 zł | Długie: 140 zł.",
+   "name": "Strzyżenie damskie (Krótkie/Średnie/Długie)",
+   "priceTo": 140,
+   "category": "agata",
+   "priceFrom": 120,
+   "durationMin": 60,
+   "specialistId": "agata"
+  },
+  {
+   "id": 2,
+   "desc": "Krótkie / Średnie / Długie: 70 zł.",
+   "name": "Strzyżenie do koloryzacji",
+   "priceTo": 70,
+   "category": "agata",
+   "priceFrom": 70,
+   "durationMin": 30,
+   "specialistId": "agata"
+  },
+  {
+   "id": 3,
+   "desc": "Krótkie/Średnie: 70 zł | Długie: 80 zł.",
+   "name": "Modelowanie włosów",
+   "priceTo": 80,
+   "category": "agata",
+   "priceFrom": 70,
+   "durationMin": 45,
+   "specialistId": "agata"
+  },
+  {
+   "id": 4,
+   "desc": "Krótkie: 80 zł | Średnie: 90 zł | Długie: 100 zł.",
+   "name": "Fale / Loki",
+   "priceTo": 100,
+   "category": "agata",
+   "priceFrom": 80,
+   "durationMin": 60,
+   "specialistId": "agata"
+  },
+  {
+   "id": 5,
+   "desc": "Krótkie: 180 zł | Średnie: 210 zł | Długie: 220 zł.",
+   "name": "Koloryzacja jednolita",
+   "priceTo": 220,
+   "category": "agata",
+   "priceFrom": 180,
+   "durationMin": 120,
+   "specialistId": "agata"
+  },
+  {
+   "id": 6,
+   "desc": "Wielotonowa koloryzacja włosów.",
+   "name": "Duo-color / Trio-color",
+   "priceTo": 250,
+   "category": "agata",
+   "priceFrom": 190,
+   "durationMin": 150,
+   "specialistId": "agata"
+  },
+  {
+   "id": 7,
+   "desc": "Naturalne, wielowymiarowe rozświetlenie.",
+   "name": "Sombre",
+   "priceTo": 420,
+   "category": "agata",
+   "priceFrom": 290,
+   "durationMin": 180,
+   "specialistId": "agata"
+  },
+  {
+   "id": 8,
+   "desc": "Krótkie: 250 zł | Średnie: 290 zł | Długie: 320 zł.",
+   "name": "Pasemka",
+   "priceTo": 320,
+   "category": "agata",
+   "priceFrom": 250,
+   "durationMin": 150,
+   "specialistId": "agata"
+  },
+  {
+   "id": 9,
+   "desc": "Bezpieczne ściąganie koloru.",
+   "name": "Dekoloryzacja",
+   "priceTo": 380,
+   "category": "agata",
+   "priceFrom": 220,
+   "durationMin": 180,
+   "specialistId": "agata"
+  },
+  {
+   "id": 10,
+   "desc": "Odświeżenie odcienia i blasku.",
+   "name": "Tonowanie",
+   "priceTo": 190,
+   "category": "agata",
+   "priceFrom": 120,
+   "durationMin": 60,
+   "specialistId": "agata"
+  },
+  {
+   "id": 20,
+   "desc": "Intensywna odbudowa włosa.",
+   "name": "Fusion Complex (SPA)",
+   "priceTo": 190,
+   "category": "spa",
+   "priceFrom": 190,
+   "durationMin": 60,
+   "specialistId": "agata"
+  },
+  {
+   "id": 21,
+   "desc": "Głębokie wygładzenie i odżywienie.",
+   "name": "Keratyna kaszmirowa (SPA)",
+   "priceTo": 290,
+   "category": "spa",
+   "priceFrom": 290,
+   "durationMin": 90,
+   "specialistId": "agata"
+  },
+  {
+   "id": 22,
+   "desc": "Regeneracja ekspresowa.",
+   "name": "Zabieg S.O.S. / Clean-up + Action",
+   "priceTo": 120,
+   "category": "spa",
+   "priceFrom": 120,
+   "durationMin": 60,
+   "specialistId": "agata"
+  },
+  {
+   "id": 50,
+   "desc": "Precyzyjne strzyżenie męskie i stylizacja.",
+   "name": "Strzyżenie męskie",
+   "priceTo": 70,
+   "category": "arek",
+   "priceFrom": 65,
+   "durationMin": 45,
+   "specialistId": "arek"
+  },
+  {
+   "id": 51,
+   "desc": "Trymowanie, konturowanie i pielęgnacja zarostu.",
+   "name": "Strzyżenie brody",
+   "priceTo": 50,
+   "category": "arek",
+   "priceFrom": 50,
+   "durationMin": 30,
+   "specialistId": "arek"
+  },
+  {
+   "id": 52,
+   "desc": "Kompleksowe strzyżenie włosów oraz brody.",
+   "name": "Combo broda + włosy",
+   "priceTo": 100,
+   "category": "arek",
+   "priceFrom": 100,
+   "durationMin": 75,
+   "specialistId": "arek"
+  },
+  {
+   "id": 53,
+   "desc": "Komfortowe strzyżenie dla najmłodszych.",
+   "name": "Strzyżenie dziecięce (chłopiec)",
+   "priceTo": 50,
+   "category": "arek",
+   "priceFrom": 45,
+   "durationMin": 30,
+   "specialistId": "arek"
+  }
+ ]
+}
