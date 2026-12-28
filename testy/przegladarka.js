@@ -25,7 +25,7 @@ async function rpc(nazwa, dane, uid) {
 }
 
 let przegladarka;
-const siec = { odcieta: false, wgrane: [], logowanie: { phone: true, google: true }, wyslaneKody: [], google: [] };
+const siec = { odcieta: false, wgrane: [], logowanie: { phone: true, google: true }, wyslaneKody: [], google: [], opinie: { blad: 'brak_klucza' } };
 // Atrapa kont Supabase: kod SMS to zawsze 123456, a numer trafia do bazy dopiero po podaniu kodu.
 const KLIENT = '00000000-0000-0000-0000-00000000000d';
 const sesja = user => ({ access_token: `jwt.${user.id}.x`, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user });
@@ -43,6 +43,7 @@ async function otworz(opcje = {}) {
       if (siec.odcieta) return route.abort();
       if (z.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cors });
       const token = (z.headers().authorization || '').replace('Bearer ', ''), uid = [...Object.values(KONTA), KLIENT].find(x => token === `jwt.${x}.x`);
+      if (u.pathname === '/functions/v1/opinie-google') return json(siec.opinie.blad ? 502 : 200, siec.opinie);
       if (u.pathname.startsWith('/rest/v1/rpc/')) { const o = await rpc(u.pathname.split('/').pop(), z.postDataJSON() || {}, uid); return json(o.status, o.body); }
       if (u.pathname === '/auth/v1/token') {
         const d = z.postDataJSON(), id = KONTA[d.email];

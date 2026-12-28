@@ -112,7 +112,7 @@ zapisz('404.html', podstrona({ dane, style, baza, publiczna: false, strona: {
   adres: '/404.html', grupy: [], menu: null, tytul: 'Nie ma takiej strony | AMARO', opis: 'Ta strona nie istnieje.', h1: 'Nie ma takiej strony',
   wstep: 'Adres mógł się zmienić. Wybierz stronę z menu albo zacznij od strony głównej.', tresc: () => '' } }));
 
-for (const f of ['baza.js', 'google-opinie-config.js', 'wejscie.js', 'grafik.js', 'konto.js']) fs.copyFileSync(f, `${DIST}/${f}`);
+for (const f of ['baza.js', 'wejscie.js', 'grafik.js', 'konto.js']) fs.copyFileSync(f, `${DIST}/${f}`);
 fs.cpSync('vendor', `${DIST}/vendor`, { recursive: true });
 fs.cpSync('strona/zasoby', `${DIST}/zasoby`, { recursive: true });
 // Portrety zespołu zostają pod starym adresem, bo z niego wczytuje je aplikacja.

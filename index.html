@@ -1126,7 +1126,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                     </div>
                 </div>
 
-                <!-- 3. OPINIE GOOGLE NA ŻYWO (klucz i Place ID: plik google-opinie-config.js) -->
+                <!-- 3. OPINIE GOOGLE NA ŻYWO (klucz: sekret GOOGLE_PLACES_KEY w Supabase) -->
                 <div class="t-sub p-4 rounded-2xl border space-y-3 text-xs">
                     <h4 class="font-bold text-sm"><i class="fa-brands fa-google text-red-500 mr-1" aria-hidden="true"></i> Opinie Google na żywo</h4>
                     <p class="t-muted text-[12px]">Strona pobiera ocenę salonu i do 5 opinii prosto z Google przy każdej wizycie.</p>
@@ -1138,10 +1138,9 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                         <p>Kod strony działa. Brakuje tylko klucza, którym strona przedstawia się Google. Zakłada się go raz:</p>
                         <ol class="list-decimal pl-5 space-y-1.5">
                             <li>Włącz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/projectselector/billing">płatności w Google Cloud</a>. Do 1000 wczytań opinii miesięcznie jest za darmo.</li>
-                            <li>Włącz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/maps-backend.googleapis.com">Maps JavaScript API</a> i <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/places.googleapis.com">Places API (New)</a>.</li>
-                            <li>Utwórz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/credentials">klucz API</a>. Ogranicz go do tych dwóch API i do witryny <strong id="google-key-origin" class="break-all select-all"></strong></li>
-                            <li>Wklej klucz między apostrofy w linii „apiKey” <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://github.com/przemas230/amaro-barber/edit/main/google-opinie-config.js">w tym pliku na GitHubie</a> i kliknij „Commit changes”.</li>
-                            <li>Opinie pojawią się po opublikowaniu nowej wersji strony.</li>
+                            <li>Włącz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/places.googleapis.com">Places API (New)</a>.</li>
+                            <li>Utwórz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/credentials">klucz API</a> i ogranicz go tylko do Places API (New).</li>
+                            <li>Dodaj go <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/iiyqnonogdvhrkujvogx/functions/secrets">w sekretach Supabase</a> pod nazwą <strong class="select-all">GOOGLE_PLACES_KEY</strong>. Nie wklejaj go do żadnego pliku.</li>
                         </ol>
                     </div>
                 </div>
@@ -1243,7 +1242,6 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 <!-- WKLEJ CZĘŚĆ 4 PONIŻEJ TEJ LINII -->
 <script src="vendor/supabase-2.121.0.js"></script>
 <script src="baza.js"></script>
-<script src="google-opinie-config.js"></script>
 <script src="wejscie.js"></script>
 <script src="grafik.js"></script>
 <script src="konto.js"></script>
@@ -1254,49 +1252,24 @@ let staff = [], services = [], galleryPhotos = []; // wczytywane z bazy, patrz c
 // === OPINIE GOOGLE NA ŻYWO ===
 // Dane pochodzą wyłącznie z Google. Regulamin Google zabrania zapisywania ich
 // (także w localStorage), dlatego żyją tylko w pamięci otwartej strony.
-const GOOGLE_CFG = window.AMARO_GOOGLE || {};
-const GOOGLE_PLACE_ID = GOOGLE_CFG.placeId || 'ChIJpTh52k5ZIkcRTCjRtO-0oak';
+const GOOGLE_PLACE_ID = 'ChIJpTh52k5ZIkcRTCjRtO-0oak'; // AMARO SALON, Kryształowa 28A, Lublin
 const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=AMARO+Salon&query_place_id=${encodeURIComponent(GOOGLE_PLACE_ID)}`;
-const googleReviews = { status:'idle', error:'', rating:null, count:null, items:[] };
+const googleReviews = { status:'idle', error:'', keyMissing:false, rating:null, count:null, items:[] };
 let googleReviewsPromise = null;
 localStorage.removeItem('amaro_live_google_reviews_v18'); // stara wersja trzymała tu wymyślone opinie
 
 const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const httpsUrl = v => /^https:\/\//i.test(v || '') ? v : '';
 
-function loadGoogleMapsScript(){
-    return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Google nie odpowiedział w ciągu 15 sekund.')), 15000);
-        const fail = msg => { clearTimeout(timer); reject(new Error(msg)); };
-        // Google woła tę funkcję przy złym kluczu, blokadzie adresu strony lub braku płatności.
-        window.gm_authFailure = () => {
-            const msg = 'Google odrzucił klucz. Sprawdź klucz, dozwolony adres strony, płatności i włączone Maps JavaScript API.';
-            fail(msg);
-            googleReviewsFailed(msg);
-        };
-        window.__amaroMapsReady = () => { clearTimeout(timer); resolve(); };
-        const s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({
-            key: GOOGLE_CFG.apiKey, v:'weekly', loading:'async', libraries:'places',
-            language:'pl', region:'PL', callback:'__amaroMapsReady'
-        });
-        s.onerror = () => fail('Nie udało się połączyć z Google.');
-        document.head.appendChild(s);
-    });
-}
-
-function explainGoogleError(message){
-    const m = message || 'Nieznany błąd Google.';
-    const hint = [
-        [/API key not valid/i, 'Klucz jest nieprawidłowy. Skopiuj go jeszcze raz z Google Cloud.'],
-        [/referr?er/i, 'Klucz nie pozwala na ten adres strony. Dodaj go w ograniczeniach klucza.'],
-        [/billing/i, 'W projekcie Google Cloud brakuje włączonych płatności.'],
-        [/quota|RESOURCE_EXHAUSTED/i, 'Dzienny limit zapytań do Google został wykorzystany.'],
-        [/not been used|disabled|not activated|are blocked/i, 'Włącz Places API (New) i dopuść je w ograniczeniach klucza.']
-    ].find(([re]) => re.test(m));
-    return hint ? `${hint[1]} (${m})` : m;
-}
+// Klucz Google zna tylko funkcja opinie-google w Supabase. Stąd przychodzą gotowe opinie albo kod błędu.
+const GOOGLE_BLEDY = {
+    brak_klucza:'Opinie czekają na klucz Google.',
+    zly_klucz:'Klucz Google jest nieprawidłowy. Skopiuj go jeszcze raz do sekretów Supabase.',
+    brak_dostepu:'Google odrzucił klucz. Włącz Places API (New) i sprawdź ograniczenia klucza.',
+    platnosci:'W projekcie Google Cloud brakuje włączonych płatności.',
+    limit:'Dzienny limit zapytań do Google został wykorzystany.',
+    obca_strona:'Ten adres strony nie jest dopuszczony. Ustaw sekret ADRES_STRONY w Supabase.'
+};
 
 function googleReviewsFailed(msg){
     Object.assign(googleReviews, { status:'error', error:msg, rating:null, count:null, items:[] });
@@ -1307,33 +1280,26 @@ function googleReviewsFailed(msg){
 function loadGoogleReviews(){
     if(googleReviewsPromise) return googleReviewsPromise;
     googleReviewsPromise = (async () => {
-        if(!GOOGLE_CFG.apiKey){
-            googleReviewsFailed('Opinie czekają na klucz Google.');
-            return;
-        }
         googleReviews.status = 'loading';
         renderGoogleReviews();
         try {
-            await loadGoogleMapsScript();
-            const { Place } = await google.maps.importLibrary('places');
-            const place = new Place({ id: GOOGLE_PLACE_ID, requestedLanguage:'pl' });
-            await place.fetchFields({ fields:['rating','userRatingCount','reviews'] });
-            if(googleReviews.status === 'error') return;
+            const odp = await fetch(`${BAZA_URL}/functions/v1/opinie-google`, { signal: AbortSignal.timeout(15000) });
+            const d = await odp.json();
+            if(!odp.ok){
+                googleReviews.keyMissing = d.blad === 'brak_klucza';
+                throw new Error(GOOGLE_BLEDY[d.blad] || 'Google nie odpowiedział prawidłowo. Spróbuj za chwilę.');
+            }
             Object.assign(googleReviews, {
-                status:'ready', error:'', rating:place.rating ?? null, count:place.userRatingCount ?? null,
-                items:(place.reviews || []).map(r => ({
-                    name:r.authorAttribution?.displayName || 'Użytkownik Google',
-                    profile:httpsUrl(r.authorAttribution?.uri),
-                    photo:httpsUrl(r.authorAttribution?.photoURI),
-                    rating:Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0))),
-                    date:r.relativePublishTimeDescription || '',
-                    text:r.text || ''
+                status:'ready', error:'', rating:d.ocena, count:d.liczba,
+                items:d.opinie.map(r => ({
+                    name:r.autor || 'Użytkownik Google', profile:httpsUrl(r.profil), photo:httpsUrl(r.zdjecie),
+                    rating:Math.max(0, Math.min(5, Math.round(Number(r.ocena) || 0))), date:r.kiedy, text:r.tresc
                 }))
             });
             renderGoogleReviews();
         } catch(err){
             console.warn('Opinie Google:', err);
-            googleReviewsFailed(googleReviews.error || explainGoogleError(err.message));
+            googleReviewsFailed(Object.values(GOOGLE_BLEDY).includes(err.message) || err.message.startsWith('Google nie') ? err.message : 'Nie udało się połączyć z serwerem opinii. Sprawdź internet.');
         }
     })();
     return googleReviewsPromise;
@@ -1370,8 +1336,7 @@ function renderGoogleReviews(){
     document.getElementById('opinie-preview').innerHTML = g.items.length ? g.items.slice(0,2).map(r => reviewCardHtml(r, true)).join('') : empty;
     document.getElementById('reviews-list-container').innerHTML = g.items.length ? g.items.map(r => reviewCardHtml(r, false)).join('') : empty;
 
-    document.getElementById('google-key-steps').classList.toggle('hidden', Boolean(GOOGLE_CFG.apiKey) || g.status === 'idle');
-    document.getElementById('google-key-origin').textContent = `${location.origin}/*`;
+    document.getElementById('google-key-steps').classList.toggle('hidden', !g.keyMissing);
     if(g.status !== 'idle') document.getElementById('google-api-status').textContent =
         g.status === 'ready' ? `Połączono. Ocena ${ratingText || 'brak'}, wszystkich opinii: ${g.count ?? 'brak danych'}, pobrano: ${g.items.length}.`
         : g.status === 'error' ? g.error : 'Łączę z Google…';
