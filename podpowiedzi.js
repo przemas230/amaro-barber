@@ -222,13 +222,16 @@ function lepszaGodzina(b){
         .filter(p => p.zysk >= 30 && p.punkty > 0).sort((a, b) => b.punkty - a.punkty)[0] || null;
 }
 const propozycjeDnia = (staffId, data) => wpisyDnia(staffId, data).map(lepszaGodzina).filter(Boolean).sort((a, b) => b.punkty - a.punkty).slice(0, 3);
-// Klienci, którym minął czas do kolejnej wizyty, zgodzili się na zaproszenia i zmieszczą się w przerwie.
-function doZaproszenia(staffId, data, [od, doo]){
+// Ostatnie wizyty klientów, którzy zgodzili się na zaproszenia, nie mają nowego terminu i do podanego dnia minie im czas do kolejnej wizyty.
+function bezNastepnejWizyty(staffId, data){
     const mapa = new Map();
     [...bookings].filter(b => b.kind !== 'break' && b.clientPhone).sort((a, b) => a.date.localeCompare(b.date)).forEach(b => mapa.set(b.clientPhone, { b, zgoda: b.marketing || mapa.get(b.clientPhone)?.zgoda }));
     return [...mapa.values()].filter(({ b, zgoda }) => zgoda && b.staffId === staffId && b.status !== 'no_show' && terminMinal(b.date, b.time) && b.serviceId && services.some(s => s.id === b.serviceId)
-            && przesunDzien(b.date, b.freqWeeks * 7) <= data)
-        .map(({ b }) => { const czas = services.find(s => s.id === b.serviceId).durationMin, start = doKwadransa(od + bufferTimeMinutes), { pory } = poryKlienta(b.clientPhone);
+        && przesunDzien(b.date, b.freqWeeks * 7) <= data).map(({ b }) => b);
+}
+// Z nich ci, którzy zmieszczą się w przerwie.
+function doZaproszenia(staffId, data, [od, doo]){
+    return bezNastepnejWizyty(staffId, data).map(b => { const czas = services.find(s => s.id === b.serviceId).durationMin, start = doKwadransa(od + bufferTimeMinutes), { pory } = poryKlienta(b.clientPhone);
             return { b, time: minutesToTime(start), miesci: start + czas <= doo && !terminMinal(data, minutesToTime(start)), pasuje: !pory.length || pory.includes(poraGodziny(minutesToTime(start))) }; })
         .filter(k => k.miesci && k.pasuje).sort((a, b) => a.b.date.localeCompare(b.b.date)).slice(0, 3);
 }
@@ -237,6 +240,7 @@ function zaprosDo(phone, data, time){
     if(k) dodajWizyte({ staffId: k.staffId, serviceId: k.serviceId, date: data, time, klient: { name: k.clientName, phone: telefonTekst(k.clientPhone), email: k.clientEmail } });
 }
 function renderZageszczanie(){
+    renderPlanDnia(); renderDawno();
     const id = currentAdminUser.id, data = adminSelectedDateIso, dzis = czasSalonu();
     const luki = data < dzis.data ? [] : lukiDnia(wpisyDnia(id, data).map(zakres)).filter(([, b]) => data > dzis.data || b > dzis.minuty);
     const dni = Array.from({ length: DNI_PODPOWIEDZI }, (_, i) => przesunDzien(dzis.data, i)).filter(d => d !== data && propozycjeDnia(id, d).length);
@@ -253,6 +257,143 @@ function renderZageszczanie(){
         ${dni.length ? `<p class="font-bold">Inne dni, które można zagęścić</p><div class="flex flex-wrap gap-1.5">${dni.map(d => guzikMaly(`wybierzDzienGrafiku('${d}')`, krotkaData(d))).join('')}</div>` : ''}
     </div>`);
 }
+
+// ===== OPTYMALIZACJA DNIA =====
+// Dwa układy: wizyty rano i wieczorem z długą przerwą albo wszystkie razem w środku dnia.
+// Kolejność wizyt się nie zmienia, a każda przesuwa się najwyżej o NAJDALEJ minut.
+const UKLADY = { brzegi: ['Rano i wieczorem', 'Długa przerwa w środku dnia.'], srodek: ['Środek dnia', 'Wizyty jedna po drugiej. Rano zaczynasz później, a wieczorem kończysz wcześniej.'] };
+const PLANY = 'amaro_plany_dnia', DLUGA_PRZERWA = 60;
+let planOtwarty = '', ukladDnia = 'brzegi';
+const kluczPlanu = () => `${currentAdminUser.id}|${adminSelectedDateIso}`;
+// Rozpoczęty plan zostaje w przeglądarce (same identyfikatory i godziny), żeby po pierwszej zgodzie nie liczyć go od nowa.
+function zapisanePlany(){ try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(PLANY)) || {}).filter(([k]) => k.split('|')[1] >= czasSalonu().data)); } catch { return {}; } }
+function zapiszPlan(plan){ const p = zapisanePlany(); if(plan) p[kluczPlanu()] = plan; else delete p[kluczPlanu()]; localStorage.setItem(PLANY, JSON.stringify(p)); }
+
+const doPrzesuniecia = b => czynna(b) && b.kind !== 'break' && kontakt(b) && !terminMinal(b.date, b.time) && !otwartaDla(b.id) && !odmowilDla(b.id);
+// Zwraca { id wizyty: nowa godzina } albo null, gdy taki układ się nie mieści.
+function ulozDzien(staffId, data, uklad){
+    const g = getDayScheduleForStaff(staffId, data), dzis = czasSalonu(), najwczesniej = data === dzis.data ? dzis.minuty + 60 : 0;
+    if(!g.open) return null;
+    const otwarcie = timeToMinutes(g.start), zamkniecie = timeToMinutes(g.end);
+    const wizyty = wpisyDnia(staffId, data).map(b => {
+        const teraz = timeToMinutes(b.time), start = otwartaDla(b.id) ? timeToMinutes(otwartaDla(b.id).time) : teraz, godziny = [start];
+        if(doPrzesuniecia(b)) for(let m = Math.ceil((teraz - NAJDALEJ) / 15) * 15; m <= teraz + NAJDALEJ; m += 15)
+            if(m !== teraz && m >= Math.max(otwarcie, najwczesniej) && m + b.durationMin <= zamkniecie) godziny.push(m);
+        const { pory } = poryKlienta(b.clientPhone);
+        return { b, start, godziny: godziny.map(m => ({ m, koszt: m === start ? 0 : 15 + Math.abs(m - teraz) / 20 + (pory.length && !pory.includes(poraGodziny(minutesToTime(m))) ? 40 : 0) })) };
+    }).sort((x, y) => x.start - y.start);
+    if(wizyty.length < 2) return null;
+    const brzegi = uklad === 'brzegi';
+    // stany[i][czy była już długa przerwa] to najtańsze ułożenia wizyt od pierwszej do i-tej, po jednym dla każdej godziny i-tej wizyty.
+    let stany = [wizyty[0].godziny.map(o => ({ m: o.m, koszt: o.koszt + (brzegi ? Math.max(0, o.m - otwarcie) : 0), przed: null })), []];
+    for(let i = 1; i < wizyty.length; i++){
+        const poprz = wizyty[i - 1], czas = poprz.b.durationMin, odstep = Math.max(0, Math.min(bufferTimeMinutes, wizyty[i].start - poprz.start - czas));
+        const nowe = [[], []];
+        for(const o of wizyty[i].godziny) for(const po of [0, 1]){
+            let najlepszy = null;
+            const sprawdz = (stan, dluga) => { const luka = o.m - stan.m - czas;
+                if(luka < odstep || (dluga && luka < DLUGA_PRZERWA)) return;
+                const koszt = stan.koszt + o.koszt + (dluga ? 0 : luka + (luka >= 20 ? 30 : 0));
+                if(!najlepszy || koszt < najlepszy.koszt) najlepszy = { m: o.m, koszt, przed: stan }; };
+            stany[po].forEach(s => sprawdz(s, false));
+            if(brzegi && po) stany[0].forEach(s => sprawdz(s, true));
+            if(najlepszy) nowe[po].push(najlepszy);
+        }
+        stany = nowe;
+    }
+    const ostatnia = wizyty.at(-1), koncowy = s => s.koszt + (brzegi ? Math.max(0, zamkniecie - s.m - ostatnia.b.durationMin) : 0);
+    let stan = stany[brzegi ? 1 : 0].sort((a, b) => koncowy(a) - koncowy(b))[0];
+    if(!stan) return null;
+    const cele = {};
+    for(let i = wizyty.length - 1; i >= 0; i--, stan = stan.przed) if(stan.m !== wizyty[i].start) cele[wizyty[i].b.id] = minutesToTime(stan.m);
+    return cele;
+}
+function pokazPlanDnia(uklad){
+    if(uklad) ukladDnia = uklad;
+    planOtwarty = kluczPlanu(); renderPlanDnia();
+}
+function zamknijPlanDnia(){ planOtwarty = ''; renderPlanDnia(); }
+// Stan każdej zmiany: zrobiona, czeka na odpowiedź, odmowa, do wysłania albo zablokowana przez inną wizytę.
+function krokiPlanu(cele){
+    return Object.entries(cele).map(([id, time]) => {
+        const b = bookings.find(x => x.id === id && x.date === adminSelectedDateIso && czynna(x));
+        if(!b) return null;
+        if(b.time === time) return { b, time, stan: 'gotowe' };
+        if(otwartaDla(id)) return { b, time: otwartaDla(id).time, stan: 'czeka' };
+        if(odmowilDla(id)) return { b, time, stan: 'odmowa' };
+        if(!doPrzesuniecia(b) || terminMinal(b.date, time)) return { b, time, stan: 'nieaktualne' };
+        const blokuje = zajmuje(b.staffId, b.date, timeToMinutes(time), b.durationMin, id);
+        return { b, time, stan: blokuje.length ? 'zajete' : 'wyslij', blokuje };
+    }).filter(Boolean).sort((x, y) => x.time.localeCompare(y.time));
+}
+function renderPlanDnia(){
+    const otwarty = !!currentAdminUser && planOtwarty === kluczPlanu(), przycisk = document.getElementById('plan-dnia-przycisk');
+    przycisk.setAttribute('aria-expanded', otwarty);
+    if(!otwarty) return pokazHtml('plan-dnia', '');
+    const staffId = currentAdminUser.id, data = adminSelectedDateIso, zapisany = zapisanePlany()[kluczPlanu()], uklad = zapisany?.uklad || ukladDnia, wpisy = wpisyDnia(staffId, data);
+    const ramka = tresc => pokazHtml('plan-dnia', `<div class="t-card border border-accent rounded-2xl p-3.5 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2"><h4 class="font-bold"><i class="fa-solid fa-wand-magic-sparkles text-accent mr-1" aria-hidden="true"></i> Propozycja: ${dataTekst(data)}</h4>${guzikMaly('zamknijPlanDnia()', 'Zamknij')}</div>${tresc}</div>`);
+    if(data < czasSalonu().data) return ramka('<p>Ten dzień już minął.</p>');
+    if(wpisy.length < 2) return ramka('<p>Tego dnia są mniej niż 2 wizyty, więc nie ma czego układać.</p>');
+    const cele = zapisany?.cele || ulozDzien(staffId, data, uklad), kroki = cele ? krokiPlanu(cele) : [];
+    const przyciski = zapisany ? '' : `<div class="grid grid-cols-2 gap-1.5">${Object.entries(UKLADY).map(([k, [nazwa]]) => `<button type="button" data-f="uklad-${k}" aria-pressed="${k === uklad}" onclick="pokazPlanDnia('${k}')" class="touch-scale min-h-[44px] px-2 rounded-xl border font-bold ${k === uklad ? 'btn-accent' : 't-card'}">${nazwa}</button>`).join('')}</div>`;
+    const naglowek = `${przyciski}<p class="t-muted">${zapisany ? `Układ: ${UKLADY[uklad][0].toLowerCase()}. ` : ''}${UKLADY[uklad][1]}</p>`;
+    if(!cele) return ramka(`${naglowek}<p>Tego układu nie da się zrobić, gdy wizyty zmieniają się najwyżej o 2 godziny.</p>`);
+    if(!kroki.length) return ramka(`${naglowek}<p>${zapisany ? 'Wizyty z tego planu są już odwołane albo przeniesione.' : 'Przy zmianach do 2 godzin lepiej się nie da. Wizyty mogą zostać tak, jak są.'}</p>${zapisany ? guzikMaly('zapiszPlan(null);renderPlanDnia()', 'Ułóż od nowa') : ''}`);
+
+    const godzinaPo = b => kroki.find(k => k.b.id === b.id && !['odmowa', 'nieaktualne'].includes(k.stan))?.time || otwartaDla(b.id)?.time || b.time;
+    const teraz = wpisy.map(b => [b, ...zakres(b)]), potem = wpisy.map(b => { const od = timeToMinutes(godzinaPo(b)); return [b, od, od + b.durationMin]; });
+    const g = getDayScheduleForStaff(staffId, data), wszystkie = [...teraz, ...potem], od = Math.min(timeToMinutes(g.start || '10:00'), ...wszystkie.map(x => x[1])), doo = Math.max(timeToMinutes(g.end || '18:00'), ...wszystkie.map(x => x[2]));
+    const pasek = (nazwa, lista) => `<div class="flex items-center gap-2"><span class="w-12 shrink-0 font-semibold">${nazwa}</span><div class="relative h-6 flex-1 t-sub border rounded-md overflow-hidden">${lista.map(([b, a, k]) =>
+        `<i class="absolute inset-y-0.5 rounded-sm" style="background:${b.kind === 'break' ? '#9ca3af' : 'var(--accent)'};left:${(a - od) / (doo - od) * 100}%;width:calc(${(k - a) / (doo - od) * 100}% - 1px)"></i>`).join('')}</div></div>`;
+    const opisLuk = lista => { const l = lukiDnia(lista.map(x => x.slice(1))); return l.length ? l.map(([a, b]) => `${minutesToTime(a)}–${minutesToTime(b)}`).join(', ') : 'brak'; };
+    const wiersz = k => { const { pory } = poryKlienta(k.b.clientPhone), poza = pory.length && !pory.includes(poraGodziny(k.time));
+        const stan = { gotowe: '<span class="text-zielony font-bold">Zmienione</span>', czeka: '<span class="font-bold">Czeka na odpowiedź</span>', odmowa: '<span class="text-czerwony font-bold">Nie pasuje, zostaje</span>', nieaktualne: '<span class="t-muted">Nie można już zmienić</span>',
+            zajete: `<span class="t-muted">Najpierw: ${k.blokuje?.map(x => escHtml(x.kind === 'break' ? x.serviceName : x.clientName)).join(', ')}</span>`, wyslij: guzikMaly(`wyslijPlan('${k.b.id}')`, 'Poproś') }[k.stan];
+        return `<li class="t-sub border rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2"><span class="min-w-0"><strong>${escHtml(k.b.clientName)}</strong><br>${k.stan === 'gotowe' ? k.time : `${k.b.time} <i class="fa-solid fa-arrow-right mx-0.5" aria-hidden="true"></i><span class="sr-only">na</span> <strong class="text-accent">${k.time}</strong>`}${poza ? `<br><span class="t-muted">Uwaga, ${opisPor(k.b.clientPhone).toLowerCase()}</span>` : ''}</span>${stan}</li>`; };
+    const doWyslania = kroki.filter(k => k.stan === 'wyslij').length, zajete = kroki.some(k => k.stan === 'zajete');
+    ramka(`${naglowek}
+        <div class="space-y-1.5" aria-hidden="true">${pasek('Teraz', teraz)}${pasek('Potem', potem)}<div class="flex justify-between t-muted pl-14"><span>${minutesToTime(od)}</span><span>${minutesToTime(doo)}</span></div></div>
+        <p>Przerwy teraz: ${opisLuk(teraz)}.<br><strong>Przerwy potem: ${opisLuk(potem)}.</strong></p>
+        <ul class="space-y-1.5">${kroki.map(wiersz).join('')}</ul>
+        ${zajete ? '<p class="t-muted">Część osób poprosisz dopiero wtedy, gdy ktoś inny zwolni ich nową godzinę. Plan poczeka tutaj.</p>' : ''}
+        <div class="flex flex-wrap gap-1.5">${doWyslania > 1 ? guzikMaly('wyslijPlan()', `Przygotuj prośby (${doWyslania})`, 'btn-accent') : ''}${zapisany ? guzikMaly('zapiszPlan(null);renderPlanDnia()', 'Ułóż od nowa') : ''}</div>`);
+}
+async function wyslijPlan(id){
+    const plan = zapisanePlany()[kluczPlanu()] || { uklad: ukladDnia, cele: ulozDzien(currentAdminUser.id, adminSelectedDateIso, ukladDnia) };
+    const kroki = krokiPlanu(plan.cele || {}).filter(k => k.stan === 'wyslij' && (!id || k.b.id === id)), ile = kroki.length;
+    if(!ile || !confirm(`Poprosić o inną godzinę (${dataTekst(adminSelectedDateIso)})?\n\n${kroki.map(k => `${k.b.clientName}: ${k.time} zamiast ${k.b.time}`).join('\n')}\n\nWizyty zmienią się dopiero po zgodzie.`)) return;
+    zapiszPlan(plan);
+    const bezMaila = kroki.filter(k => !k.b.clientEmail).length;
+    if(await zapisz('plan-dnia', async () => {
+        const bledy = [];
+        for(const k of kroki) await bazaRpc('staff_ask_move', { p_id: k.b.id, p_date: k.b.date, p_time: k.time }).catch(e => bledy.push(`${k.b.clientName}: ${e.message}`));
+        if(bledy.length) throw new Error(`Przygotowane prośby: ${ile - bledy.length} z ${ile}. ${bledy.join(' ')}`);
+    }, bezMaila ? bezMaila === ile ? 'Prośby są gotowe. Wyślij je SMS-em z listy nad grafikiem.' : 'Część próśb pójdzie e-mailem. Pozostałe wyślij SMS-em z listy nad grafikiem.' : 'Prośby pójdą e-mailem.')) document.getElementById('prosby-klientow').scrollIntoView({ block: 'nearest' });
+}
+
+// ===== KLIENCI, KTÓRZY DAWNO NIE BYLI =====
+const CISZA_PO_ZAPROSZENIU = 30; // dni, przez które nie zapraszamy tej samej osoby ponownie
+let zaproszeni = {}, wszyscyDawno = false; // zaproszeni: telefon i dzień, z bazy
+function dawnoNieBylo(staffId){
+    const dzis = czasSalonu().data;
+    return bezNastepnejWizyty(staffId, przesunDzien(dzis, -7)).filter(b => !zaproszeni[b.clientPhone] || zaproszeni[b.clientPhone] === dzis || przesunDzien(zaproszeni[b.clientPhone], CISZA_PO_ZAPROSZENIU) <= dzis)
+        .sort((a, b) => b.date.localeCompare(a.date));
+}
+const tygodniTemu = data => Math.round((new Date(czasSalonu().data) - new Date(data)) / 604800000);
+function renderDawno(){
+    const id = currentAdminUser.id, lista = mozeZarzadzac(id) ? dawnoNieBylo(id) : [], dzis = czasSalonu().data;
+    pokazHtml('dawno-nie-byli', !lista.length ? '' : `<div class="t-sub border rounded-2xl p-3.5 space-y-2.5 text-xs">
+        <h4 class="font-bold"><i class="fa-solid fa-comment-sms text-accent mr-1" aria-hidden="true"></i> Dawno nie byli (${lista.length})</h4>
+        <p class="t-muted">Klienci ze zgodą na zaproszenia, bez nowej wizyty. Po wysłaniu SMS-a znikną stąd na ${CISZA_PO_ZAPROSZENIU} dni.</p>
+        ${lista.slice(0, wszyscyDawno ? 200 : 5).map(b => { const tyg = tygodniTemu(b.date), tel = escHtml(b.clientPhone);
+            const tekst = `Cześć ${imie(b)}! Tu salon AMARO. Ostatnia wizyta była ${tyg} tyg. temu. Chcesz się umówić na kolejną? Wolne terminy: ${location.origin}${location.pathname} Nie chcesz takich wiadomości? Odpisz NIE.`;
+            return `<div class="t-card border rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2" data-dawno="${tel}"><p class="min-w-0 flex-1 basis-52"><strong>${escHtml(b.clientName)}</strong>, ${tyg} tyg. temu<br><span class="t-muted">${escHtml(b.serviceName)}, zalecany cykl: co ${b.freqWeeks} tyg. ${opisPor(b.clientPhone, '')}</span></p>
+                <div class="flex flex-wrap gap-1.5">${zaproszeni[b.clientPhone] === dzis ? `<span class="self-center text-zielony font-bold">Zaproszenie: dziś</span>${guzikMaly(`oznaczZaproszenie('${tel}',false)`, 'Nie wysłano')}`
+                    : `<a href="${escHtml(`sms:${b.clientPhone}?body=${encodeURIComponent(tekst)}`)}" onclick="oznaczZaproszenie('${tel}',true)" class="touch-scale min-h-[40px] px-3 rounded-lg btn-accent font-bold inline-flex items-center">Wyślij SMS</a>`}${guzikMaly(`umowKlienta('${tel}')`, 'Umów')}</div></div>`; }).join('')}
+        ${lista.length > 5 ? guzikMaly('wszyscyDawno=!wszyscyDawno;renderDawno()', wszyscyDawno ? 'Pokaż mniej' : `Pokaż wszystkich (${lista.length})`) : ''}</div>`);
+}
+const oznaczZaproszenie = (phone, wyslane) => zapisz(`klient-${phone}`, () => bazaRpc('staff_mark_reminded', { p_phone: phone, p_sent: wyslane }), wyslane ? 'Otwieram SMS. Zapisano datę zaproszenia.' : 'Cofnięto. Klient wraca na listę.');
 
 // Link z wiadomości kliknięty, gdy strona jest już otwarta.
 function prosbaZAdresu(){
