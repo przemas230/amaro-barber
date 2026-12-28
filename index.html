@@ -5,7 +5,7 @@
 <title>Fryzjer Lublin, ul. Kryształowa 28a | Salon i barber AMARO</title>
 <meta name="description" content="Salon fryzjerski i barber AMARO w Lublinie: strzyżenie damskie i męskie, broda, koloryzacja, sombre i keratyna. Sprawdź cennik i zarezerwuj termin online.">
 <!-- Znaczniki BUDOWANIE wypełnia zbuduj.mjs przy publikacji. Bez budowania strona działa z zewnętrznymi stylami. -->
-<!-- BUDOWANIE:META --><!-- /BUDOWANIE:META -->
+<!-- BUDOWANIE:META --><meta name="robots" content="noindex"><!-- /BUDOWANIE:META -->
 <!-- BUDOWANIE:STYLE -->
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -50,6 +50,26 @@ tailwind.config = {
     --czerwony-tekst: #b91c1c;
     --fluent-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
 }
+
+/* === GRAFIK FRYZJERA === */
+#grafik-siatka { overflow: auto; max-height: 68vh; border: 1px solid var(--border-col); border-radius: 14px; background: var(--bg-card); overscroll-behavior: contain; }
+.grafik-tabela { display: grid; min-width: 100%; width: max-content; }
+.grafik-naglowek { position: sticky; top: 0; z-index: 4; background: var(--bg-card); border-bottom: 1px solid var(--border-col); padding: 6px 4px; min-height: 46px; font-size: 12px; font-weight: 700; text-align: center; }
+.grafik-naglowek small { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.grafik-rog { left: 0; z-index: 5; }
+.grafik-skala { position: sticky; left: 0; z-index: 3; background: var(--bg-card); }
+.grafik-skala span { position: absolute; right: 6px; font-size: 12px; color: var(--text-muted); }
+.grafik-kolumna { position: relative; border-left: 1px solid var(--border-col); cursor: pointer; background-image: linear-gradient(to bottom, var(--border-col) 1px, transparent 1px); background-size: 100% 32px; }
+.grafik-zamkniete { position: absolute; left: 0; right: 0; background: rgba(128,128,128,.16); pointer-events: none; }
+.grafik-teraz { position: absolute; left: 0; right: 0; height: 2px; background: #dc2626; z-index: 2; pointer-events: none; }
+.grafik-wizyta { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; position: absolute; left: 2px; right: 2px; z-index: 1; overflow: hidden; text-align: left; font-size: 12px; line-height: 15px; padding: 0 5px; border-radius: 7px; border-left: 4px solid #047857; background: #d1fae5; color: #064e3b; }
+/* Bez tego ukryte napisy z kalendarza rozpychają całe okno i na telefonie znika górny pasek. */
+.modal-scroll { position: relative; }
+.grafik-wizyta span { display: block; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grafik-pending { border-left-color: #d97706; background: #fef3c7; color: #78350f; }
+.grafik-completed, .grafik-no_show { border-left-color: #6b7280; background: #e5e7eb; color: #374151; }
+.grafik-przerwa { border-left-color: #4b5563; color: #1f2937; background: repeating-linear-gradient(135deg, #e5e7eb 0 8px, #f3f4f6 8px 16px); }
+.grafik-przesuwana { opacity: .85; z-index: 3; cursor: grabbing; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 
 /* MOTYW JASNY (AGATA) */
 body.theme-light {
@@ -358,13 +378,13 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 
             <!-- Pasek zaufania (Booksy + ocena Google pobierana na żywo) -->
             <div class="pt-3 grid grid-cols-3 gap-2.5 max-w-lg mx-auto lg:mx-0 text-left">
-                <div class="p-2.5 rounded-2xl border t-card flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5">
+                <a href="https://booksy.com/pl-pl/88472_amaro-salon_fryzjer_6832_lublin" target="_blank" rel="noopener" class="p-2.5 rounded-2xl border t-card hover:border-accent flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0">5.0</div>
                     <div class="min-w-0">
                         <span class="text-[12px] font-bold block">Ocena Booksy</span>
                         <span class="text-[12px] text-accent block" aria-hidden="true">★★★★★</span>
                     </div>
-                </div>
+                </a>
                 <button type="button" onclick="openReviewsModal()" class="p-2.5 rounded-2xl border t-card flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 hover:border-accent">
                     <div id="hero-google-rating" class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-star" aria-hidden="true"></i></div>
                     <div class="min-w-0">
@@ -692,30 +712,80 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
     </div>
 </div>
 
-<!-- MODAL 2: OKIENKO "EDYTUJ I ZATWIERDŹ" -->
-<div id="edit-approve-modal" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="t-card border rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl relative">
-        <button aria-label="Zamknij" onclick="closeModal('edit-approve-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        <h3 class="font-brand text-base font-bold text-accent pr-8"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i> Edytuj i zatwierdź wizytę</h3>
-        <div id="edit-approve-details" class="text-xs space-y-1.5 t-sub p-3 rounded-2xl border"></div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-            <div>
-                <label class="block font-bold mb-1">Godzina rozpoczęcia:</label>
-                <input type="time" id="edit-approve-time" aria-label="Godzina rozpoczęcia" class="w-full t-card border rounded-xl p-2 font-bold">
+<!-- WIZYTA I PRZERWA W GRAFIKU (plik grafik.js) -->
+<div id="wizyta-modal" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="t-card border rounded-3xl max-w-lg w-full shadow-2xl flex flex-col max-h-[94vh] max-h-[94dvh] relative overflow-hidden">
+        <button aria-label="Zamknij" onclick="closeModal('wizyta-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center z-10"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <div class="p-4 t-sub border-b shrink-0 pr-16"><h3 id="w-tytul" class="font-brand text-base font-bold">Wizyta</h3></div>
+        <div class="modal-scroll overflow-y-auto p-4 space-y-3 flex-grow">
+            <div id="w-podsumowanie"></div>
+            <div id="w-rodzaj" class="grid grid-cols-2 gap-2">
+                <button type="button" id="w-rodzaj-visit" onclick="ustawRodzaj('visit')">Wizyta</button>
+                <button type="button" id="w-rodzaj-break" onclick="ustawRodzaj('break')">Przerwa</button>
             </div>
-            <div>
-                <label class="block font-bold mb-1">Czas trwania:</label>
-                <select id="edit-approve-duration" aria-label="Czas trwania" class="w-full t-card border rounded-xl p-2 font-bold"></select>
-            </div>
+            <fieldset id="w-pola" class="space-y-3 min-w-0">
+                <div class="tylko-wizyta space-y-3">
+                    <div><label for="w-klient" class="block text-xs font-bold mb-1">Klient</label>
+                        <input type="text" id="w-klient" list="w-podpowiedzi" maxlength="100" autocomplete="off" oninput="wybierzKlienta()" placeholder="Imię i nazwisko" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"><datalist id="w-podpowiedzi"></datalist></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label for="w-telefon" class="block text-xs font-bold mb-1">Telefon (nieobowiązkowo)</label><input type="tel" id="w-telefon" autocomplete="off" oninput="maskPhoneInput(this)" maxlength="16" placeholder="600 100 200" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                        <div><label for="w-email" class="block text-xs font-bold mb-1">E-mail (nieobowiązkowo)</label><input type="email" id="w-email" autocomplete="off" maxlength="160" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                    </div>
+                    <div><label for="w-usluga" class="block text-xs font-bold mb-1">Usługa</label><select id="w-usluga" onchange="zmienUslugeWizyty()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></select></div>
+                </div>
+                <div class="tylko-przerwa grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label for="w-opis" class="block text-xs font-bold mb-1">Opis (widzi go tylko salon)</label><input type="text" id="w-opis" maxlength="80" placeholder="Przerwa" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                    <div><label for="w-osoba" class="block text-xs font-bold mb-1">Osoba</label><select id="w-osoba" onchange="sprawdzTermin()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></select></div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="col-span-2 sm:col-span-1"><label for="w-data" class="block text-xs font-bold mb-1">Dzień</label><input type="date" id="w-data" onchange="sprawdzTermin()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                    <div><label for="w-godzina" class="block text-xs font-bold mb-1">Godzina</label><input type="time" id="w-godzina" onchange="sprawdzTermin()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                    <div><label for="w-czas" class="block text-xs font-bold mb-1">Czas</label><select id="w-czas" onchange="sprawdzTermin()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></select></div>
+                </div>
+                <p id="w-termin" role="status" class="hidden"></p>
+                <div id="w-wolne" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+                <div class="tylko-wizyta grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div><label for="w-cena" class="block text-xs font-bold mb-1">Cena</label><input type="text" id="w-cena" autocomplete="off" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                    <div class="sm:col-span-2"><label for="w-uwagi" class="block text-xs font-bold mb-1">Uwagi</label><input type="text" id="w-uwagi" maxlength="500" autocomplete="off" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                </div>
+            </fieldset>
+            <div id="w-akcje" class="flex flex-wrap gap-2"></div>
         </div>
-        <div class="text-xs">
-            <label class="block font-bold mb-1">Cena wizyty:</label>
-            <input type="text" id="edit-approve-price" aria-label="Cena wizyty" class="w-full t-card border rounded-xl p-2 font-bold">
+        <div class="p-3.5 t-sub border-t flex gap-2 shrink-0">
+            <button id="w-zapisz" onclick="zapiszWizyte()" class="touch-scale flex-1 py-3 rounded-xl btn-accent font-bold text-sm">Zapisz</button>
+            <button onclick="closeModal('wizyta-modal')" class="touch-scale px-5 py-3 rounded-xl t-card border font-bold text-sm">Zamknij</button>
         </div>
-        <div class="flex gap-2 pt-2">
-            <button onclick="saveAndApproveModal()" class="touch-scale flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow">Zatwierdź ze zmianami</button>
-            <button onclick="closeModal('edit-approve-modal')" class="touch-scale px-4 py-2.5 rounded-xl t-sub border font-bold text-xs">Anuluj</button>
+    </div>
+</div>
+
+<!-- KONTO KLIENTA (plik konto.js) -->
+<div id="konto-modal" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="t-card border rounded-3xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl relative">
+        <button aria-label="Zamknij" onclick="closeModal('konto-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <h3 id="konto-tytul" class="font-brand text-base font-bold pr-10">Zaloguj się numerem</h3>
+        <div id="konto-krok-telefon" class="space-y-3">
+            <div><label for="konto-telefon" class="block text-xs font-bold mb-1">Numer telefonu</label>
+                <input type="tel" id="konto-telefon" autocomplete="tel-national" oninput="maskPhoneInput(this)" onkeydown="if(event.key==='Enter') wyslijKod()" maxlength="16" placeholder="600 100 200" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+            <p class="text-xs t-muted">Wyślemy SMS z 6-cyfrowym kodem. Hasło nie jest potrzebne.</p>
+            <button id="konto-wyslij" onclick="wyslijKod()" class="touch-scale w-full py-3 rounded-xl btn-accent font-bold text-sm">Wyślij kod</button>
         </div>
+        <div id="konto-krok-kod" class="space-y-3 hidden">
+            <div><label for="konto-kod" class="block text-xs font-bold mb-1">Kod z SMS-a wysłanego na <span id="konto-numer"></span></label>
+                <input type="text" id="konto-kod" inputmode="numeric" autocomplete="one-time-code" onkeydown="if(event.key==='Enter') potwierdzKod()" maxlength="6" class="w-full t-card border rounded-xl px-3 py-2.5 text-xl text-center font-bold tracking-widest"></div>
+            <button id="konto-potwierdz" onclick="potwierdzKod()" class="touch-scale w-full py-3 rounded-xl btn-accent font-bold text-sm">Potwierdź</button>
+            <div class="flex justify-between gap-2 text-xs font-bold"><button onclick="krokKodu(false)" class="py-3 text-accent">Zmień numer</button><button id="konto-ponow" onclick="wyslijKod()" class="py-3 text-accent disabled:opacity-60">Wyślij kod ponownie</button></div>
+        </div>
+        <p id="konto-blad" role="alert" class="hidden text-sm font-semibold text-czerwony"></p>
+    </div>
+</div>
+<div id="zmiana-modal" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="t-card border rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl relative modal-scroll overflow-y-auto max-h-[94vh]">
+        <button aria-label="Zamknij" onclick="closeModal('zmiana-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <h3 class="font-brand text-base font-bold pr-10">Zmień termin</h3>
+        <p id="zmiana-opis" class="text-sm t-muted"></p>
+        <div><label for="zmiana-data" class="block text-xs font-bold mb-1">Nowy dzień</label><input type="date" id="zmiana-data" onchange="renderZmiana()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+        <div id="zmiana-godziny"></div>
+        <button id="zmiana-zapisz" onclick="zapiszZmiane()" class="touch-scale w-full py-3 rounded-xl btn-accent font-bold text-sm disabled:opacity-50">Zapisz nowy termin</button>
     </div>
 </div>
 
@@ -751,7 +821,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
             <div class="flex items-center gap-2 min-w-0">
                 <div class="w-8 h-8 rounded-full btn-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></div>
                 <div class="flex items-center gap-1.5">
-                    <span class="text-[12px] uppercase font-bold text-accent">Zalogowany:</span>
+                    <span class="text-[12px] uppercase font-bold text-accent">Profil:</span>
                     <select id="admin-profile-switcher" aria-label="Osoba" onchange="switchAdminProfile(this.value)" class="text-xs font-bold t-card border border-accent px-2.5 py-1 rounded-lg min-w-0 max-w-[40vw] sm:max-w-none"></select>
                 </div>
             </div>
@@ -795,6 +865,8 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
         <!-- ZAWARTOŚĆ ZAKŁADEK ADMINA -->
         <div class="modal-scroll p-3 sm:p-5 overflow-y-auto space-y-5 flex-grow">
             
+            <p id="cudzy-profil" role="status" class="hidden bg-accent-soft border border-accent rounded-2xl p-3 text-xs">Zmieniasz profil innej osoby: <strong id="cudzy-profil-osoba"></strong>. Możesz ustawić godziny, urlop, wygląd i cennik. Wizyty i klientów widzi tylko ta osoba i administrator.</p>
+
             <!-- ZAKŁADKA 1: KALENDARZ I ZATWIERDZANIE -->
             <div id="admin-section-calendar" class="admin-sec space-y-4">
                 <div id="admin-pending-alert-box" class="bg-amber-500/10 border-2 border-amber-400 rounded-2xl p-3.5 space-y-2.5 hidden">
@@ -802,7 +874,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                         <h4 class="text-xs font-bold text-bursztyn"><i class="fa-solid fa-bell mr-1" aria-hidden="true"></i> Nowe wizyty oczekujące na zatwierdzenie:</h4>
                         <button onclick="approveAllPending()" class="touch-scale px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-bold shadow-sm">Zatwierdź wszystkie</button>
                     </div>
-                    <div id="admin-pending-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+                    <div id="admin-pending-list" class="max-h-72 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <div id="admin-collision-alert" class="hidden bg-red-500/10 border-2 border-red-400 rounded-2xl p-3.5 space-y-2">
@@ -812,6 +884,19 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                         <button onclick="autoResolveCollision()" class="touch-scale px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Przesuń kolejnego klienta automatycznie</button>
                         <button onclick="anulujKolizje()" class="touch-scale px-3 py-1.5 rounded-lg t-sub border text-xs font-bold">Anuluj zmianę</button>
                     </div>
+                </div>
+
+                <div class="tylko-swoje t-sub border rounded-2xl p-3 space-y-3 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="przesunGrafik(-1)" aria-label="Wcześniej" class="touch-scale w-10 h-10 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                        <button onclick="wybierzDzienGrafiku(czasSalonu().data)" class="touch-scale min-h-[40px] px-3 rounded-lg t-card border text-xs font-bold">Dziś</button>
+                        <button onclick="przesunGrafik(1)" aria-label="Później" class="touch-scale w-10 h-10 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                        <h4 id="grafik-tytul" aria-live="polite" class="font-brand font-bold text-sm flex-1 min-w-[150px]"></h4>
+                        <div class="flex gap-1"><button id="grafik-widok-dzien" onclick="ustawWidokGrafiku('dzien')">Dzień</button><button id="grafik-widok-tydzien" onclick="ustawWidokGrafiku('tydzien')">Tydzień</button></div>
+                        <button onclick="dodajWizyte()" class="touch-scale min-h-[40px] px-4 rounded-lg btn-accent text-xs font-bold"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Dodaj wizytę</button>
+                    </div>
+                    <div id="grafik-siatka" tabindex="0" role="region" aria-label="Grafik wizyt"></div>
+                    <p class="text-[12px] t-muted">Kliknij wolne miejsce, żeby dodać wizytę lub przerwę. Kliknij wizytę, żeby ją zmienić. Myszą możesz ją też przeciągnąć.</p>
                 </div>
 
                 <div class="tylko-admin t-sub p-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -864,29 +949,20 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                                         <span id="admin-day-custom-badge" class="text-[12px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded hidden">Wyjątek</span>
                                     </div>
                                     <div class="flex items-center gap-1">
-                                        <input type="time" id="admin-day-start" aria-label="Początek pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full">
+                                        <input type="time" id="admin-day-start" aria-label="Początek pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full min-w-0">
                                         <span>–</span>
-                                        <input type="time" id="admin-day-end" aria-label="Koniec pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full">
+                                        <input type="time" id="admin-day-end" aria-label="Koniec pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full min-w-0">
                                         <button onclick="saveCustomDayHours()" class="touch-scale px-2.5 py-1 rounded btn-accent font-bold text-[12px] shrink-0">Zapisz</button>
                                     </div>
                                 </div>
                             </div>
-                            <div>
+                            <div class="tylko-swoje">
                                 <h5 class="text-[12px] font-bold t-muted mb-1.5">Zaplanowane wizyty:</h5>
                                 <div id="admin-day-bookings-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
                             </div>
                         </div>
 
-                        <div class="pt-2.5 border-t space-y-1.5" style="border-color: var(--border-col);">
-                            <span class="text-[12px] font-bold block"><i class="fa-solid fa-phone-volume text-accent mr-1" aria-hidden="true"></i> Dodaj wizytę telefoniczną:</span>
-                            <select id="admin-quick-service" aria-label="Usługa" onchange="renderQuickTimes()" class="w-full t-card border rounded-lg p-1.5 text-xs"></select>
-                            <div class="grid grid-cols-3 gap-1">
-                                <select id="admin-quick-time" aria-label="Godzina" class="t-card border rounded-lg p-1.5 text-xs"></select>
-                                <input type="text" id="admin-quick-client" aria-label="Imię i nazwisko klienta" placeholder="Imię i nazwisko" class="t-card border rounded-lg p-1.5 text-xs">
-                                <input type="tel" id="admin-quick-phone" aria-label="Telefon klienta" oninput="maskPhoneInput(this)" maxlength="11" placeholder="500 100 200" class="t-card border rounded-lg p-1.5 text-xs">
-                            </div>
-                            <button onclick="addManualAdminBooking()" class="touch-scale w-full py-1.5 rounded-xl btn-accent font-bold text-xs shadow-sm">+ Dodaj do kalendarza</button>
-                        </div>
+                        <button onclick="dodajWizyte()" class="tylko-swoje touch-scale w-full py-2.5 rounded-xl btn-accent font-bold text-xs">Dodaj wizytę w tym dniu</button>
                     </div>
                 </div>
             </div>
@@ -1039,10 +1115,20 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                 <!-- 3. OPINIE GOOGLE NA ŻYWO (klucz i Place ID: plik google-opinie-config.js) -->
                 <div class="t-sub p-4 rounded-2xl border space-y-3 text-xs">
                     <h4 class="font-bold text-sm"><i class="fa-brands fa-google text-red-500 mr-1" aria-hidden="true"></i> Opinie Google na żywo</h4>
-                    <p class="t-muted text-[12px]">Strona pobiera ocenę salonu i do 5 opinii prosto z Google przy każdej wizycie. Klucz wpisuje się raz, w pliku <strong>google-opinie-config.js</strong>, i działa u wszystkich klientów.</p>
+                    <p class="t-muted text-[12px]">Strona pobiera ocenę salonu i do 5 opinii prosto z Google przy każdej wizycie.</p>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="checkGoogleReviews()" class="touch-scale py-2 px-3 rounded-xl btn-accent font-bold"><i class="fa-solid fa-rotate mr-1" aria-hidden="true"></i> Sprawdź połączenie</button>
                         <span id="google-api-status" role="status" class="font-bold">Jeszcze nie sprawdzono</span>
+                    </div>
+                    <div id="google-key-steps" class="hidden space-y-2">
+                        <p>Kod strony działa. Brakuje tylko klucza, którym strona przedstawia się Google. Zakłada się go raz:</p>
+                        <ol class="list-decimal pl-5 space-y-1.5">
+                            <li>Włącz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/projectselector/billing">płatności w Google Cloud</a>. Do 1000 wczytań opinii miesięcznie jest za darmo.</li>
+                            <li>Włącz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/maps-backend.googleapis.com">Maps JavaScript API</a> i <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/places.googleapis.com">Places API (New)</a>.</li>
+                            <li>Utwórz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/credentials">klucz API</a>. Ogranicz go do tych dwóch API i do witryny <strong id="google-key-origin" class="break-all select-all"></strong></li>
+                            <li>Wklej klucz między apostrofy w linii „apiKey” <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://github.com/przemas230/amaro-barber/edit/main/google-opinie-config.js">w tym pliku na GitHubie</a> i kliknij „Commit changes”.</li>
+                            <li>Opinie pojawią się po opublikowaniu nowej wersji strony.</li>
+                        </ol>
                     </div>
                 </div>
 
@@ -1062,7 +1148,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                 </div>
 
                 <!-- 5. ZMIANA HASŁA -->
-                <div class="t-sub p-4 rounded-2xl border space-y-2.5 text-xs">
+                <div class="tylko-swoje t-sub p-4 rounded-2xl border space-y-2.5 text-xs">
                     <h4 class="font-bold text-sm"><i class="fa-solid fa-key text-accent mr-1" aria-hidden="true"></i> Zmień hasło do swojego profilu</h4>
                     <div class="flex gap-2">
                         <input type="password" id="admin-new-pass" aria-label="Nowe hasło" autocomplete="new-password" placeholder="Nowe hasło (min. 10 znaków)" class="flex-1 t-card border rounded-xl p-2 text-xs">
@@ -1128,6 +1214,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
             </div>
             <button aria-label="Zamknij" onclick="closeModal('my-bookings-drawer')" class="touch-scale w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
+        <div id="konto-klienta" class="hidden t-sub border rounded-2xl p-3 mt-3 space-y-2 shrink-0"></div>
         <div id="my-bookings-list" class="modal-scroll overflow-y-auto space-y-4 py-4 flex-grow pr-1"></div>
     </div>
 </div>
@@ -1144,6 +1231,8 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 <script src="baza.js"></script>
 <script src="google-opinie-config.js"></script>
 <script src="wejscie.js"></script>
+<script src="grafik.js"></script>
+<script src="konto.js"></script>
 <script>
 // === CZĘŚĆ 4: DANE BAZOWE, OPINIE GOOGLE ORAZ SILNIK ANIMOWANYCH NOŻYCZEK SVG ===
 let staff = [], services = [], galleryPhotos = []; // wczytywane z bazy, patrz część 5
@@ -1205,7 +1294,7 @@ function loadGoogleReviews(){
     if(googleReviewsPromise) return googleReviewsPromise;
     googleReviewsPromise = (async () => {
         if(!GOOGLE_CFG.apiKey){
-            googleReviewsFailed('Brak klucza Google w pliku google-opinie-config.js.');
+            googleReviewsFailed('Opinie czekają na klucz Google.');
             return;
         }
         googleReviews.status = 'loading';
@@ -1267,6 +1356,8 @@ function renderGoogleReviews(){
     document.getElementById('opinie-preview').innerHTML = g.items.length ? g.items.slice(0,2).map(r => reviewCardHtml(r, true)).join('') : empty;
     document.getElementById('reviews-list-container').innerHTML = g.items.length ? g.items.map(r => reviewCardHtml(r, false)).join('') : empty;
 
+    document.getElementById('google-key-steps').classList.toggle('hidden', Boolean(GOOGLE_CFG.apiKey) || g.status === 'idle');
+    document.getElementById('google-key-origin').textContent = `${location.origin}/*`;
     if(g.status !== 'idle') document.getElementById('google-api-status').textContent =
         g.status === 'ready' ? `Połączono. Ocena ${ratingText || 'brak'}, wszystkich opinii: ${g.count ?? 'brak danych'}, pobrano: ${g.items.length}.`
         : g.status === 'error' ? g.error : 'Łączę z Google…';
@@ -1406,10 +1497,15 @@ let daneWczytane = false;
 
 const mozeZarzadzac = staffId => !!kontoPersonelu && (kontoPersonelu.isAdmin || kontoPersonelu.staffId === staffId);
 const czynna = b => b.status === 'pending' || b.status === 'confirmed';
-const wizytyWPanelu = () => bookings.filter(b => collabModeActive || b.staffId === currentAdminUser.id);
+// Przerwy fryzjera zajmują czas, ale nie są wizytami, więc widać je tylko w grafiku.
+const wizytyWPanelu = () => bookings.filter(b => b.kind !== 'break' && (collabModeActive || b.staffId === currentAdminUser.id));
 // Personel zna swoje wizyty dokładnie, pozostali widzą tylko zajęte godziny bez danych klientów.
-const zajeteTerminy = (staffId, dateIso, excludeId=null) => (mozeZarzadzac(staffId) ? bookings.filter(czynna) : busySlots)
-    .filter(b => b.staffId === staffId && b.date === dateIso && (excludeId === null || b.id !== excludeId));
+const zajeteTerminy = (staffId, dateIso, excludeId=null) => {
+    // Zajęte godziny nie mają identyfikatora, więc własną wizytę klienta rozpoznajemy po godzinie.
+    const wlasna = excludeId && bookings.find(b => b.id === excludeId), pelne = mozeZarzadzac(staffId);
+    return (pelne ? bookings.filter(czynna) : busySlots).filter(b => b.staffId === staffId && b.date === dateIso
+        && !(wlasna && (pelne ? b.id === excludeId : wlasna.staffId === staffId && wlasna.date === dateIso && wlasna.time === b.time)));
+};
 const zCena = x => ({ ...x, price: cenaTekst(x.priceFrom, x.priceTo) });
 const STATUSY = { pending:['Oczekuje','bg-amber-100 text-amber-800'], confirmed:['Potwierdzona','bg-emerald-100 text-emerald-800'],
     completed:['Odbyta','bg-gray-200 text-gray-800'], no_show:['Nieobecność','bg-red-100 text-red-800'], cancelled:['Odwołana','bg-gray-200 text-gray-800'] };
@@ -1420,14 +1516,16 @@ const zdjecieOsoby = s => escHtml(httpsUrl(s.photo) || 'data:image/svg+xml,' + e
 async function wczytajKontoPersonelu(){
     const sesja = baza ? (await baza.auth.getSession()).data.session : null;
     kontoPersonelu = sesja ? await bazaRpc('staff_me') : null;
+    kontoKlienta = sesja && !kontoPersonelu ? opiszKonto(sesja.user) : null;
 }
 function wyczyscPanel(){
     kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {};
-    pendingCollisionBookingId = null; editingBookingId = null;
+    pendingCollisionBookingId = null;
     document.getElementById('admin-collab-mode').checked = false;
     // Dane klientów nie mogą zostać w stronie po wylogowaniu.
-    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','edit-approve-details','my-bookings-list','admin-collision-msg'].forEach(id => document.getElementById(id).textContent = '');
-    ['edit-approve-modal','admin-dashboard-modal','my-bookings-drawer'].forEach(closeModal);
+    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','my-bookings-list','admin-collision-msg'].forEach(id => document.getElementById(id).textContent = '');
+    ['klient','telefon','email','uwagi','opis'].forEach(id => { document.getElementById(`w-${id}`).value = ''; }); formularz = null;
+    ['wizyta-modal','admin-dashboard-modal','my-bookings-drawer'].forEach(closeModal);
     resetToDefaultTheme(); updateBookingBadge();
     odswiezDane().catch(()=>{});
 }
@@ -1440,18 +1538,17 @@ function odswiezDane(){
     return wynik;
 }
 async function pobierzIDaneIPokaz(){
-    const konto = kontoPersonelu, tokeny = mojeTokeny();
+    const konto = kontoPersonelu, klient = kontoKlienta, tokeny = mojeTokeny();
     const [pub, moje] = await Promise.all([ bazaRpc('public_data'),
-        konto ? bazaRpc('staff_data') : tokeny.length ? bazaRpc('my_bookings', {p_tokens:tokeny}) : [] ]);
-    if(konto !== kontoPersonelu) return; // w trakcie pobierania ktoś się zalogował albo wylogował
+        konto ? bazaRpc('staff_data') : tokeny.length || klient ? bazaRpc('my_bookings', {p_tokens:tokeny}) : [] ]);
+    if(konto !== kontoPersonelu || klient !== kontoKlienta) return; // w trakcie pobierania ktoś się zalogował albo wylogował
     staff = pub.staff; services = pub.services.map(zCena); galleryPhotos = pub.gallery; holidays = pub.holidays; busySlots = pub.busy;
     bufferTimeMinutes = pub.settings.bufferMin; bookingHorizonDays = pub.settings.horizonDays;
     bookings = (konto ? moje.bookings : moje).map(zCena);
     clientPrivateNotes = konto ? Object.fromEntries(moje.notes.map(n => [`${n.staffId}|${n.phone}`, n.note])) : {};
     if(!staff.some(s => s.id === selectedStaff)) selectedStaff = staff[0]?.id;
     if(konto){
-        const id = currentAdminUser && mozeZarzadzac(currentAdminUser.id) ? currentAdminUser.id : konto.staffId;
-        currentAdminUser = staff.find(s => s.id === id) || staff.find(s => mozeZarzadzac(s.id)) || null;
+        currentAdminUser = staff.find(s => s.id === currentAdminUser?.id) || staff.find(s => s.id === konto.staffId) || staff.find(s => mozeZarzadzac(s.id)) || null;
     }
     daneWczytane = true;
     pokazDane();
@@ -1471,9 +1568,10 @@ function pokazDane(){
     }
     if(otwarte('my-bookings-drawer')) renderMyBookings();
     if(currentAdminUser && otwarte('admin-dashboard-modal')){
-        renderAdminPendingBox(); renderAdminCalendar(); renderAdminCrmList();
+        renderAdminPendingBox(); renderAdminCalendar(); renderGrafik(); renderAdminCrmList();
         // Nie podmieniamy pól, w których ktoś właśnie pisze.
         if(!piszeW('admin-day-panel')) renderAdminSelectedDayDetails();
+        if(otwarte('wizyta-modal') && formularz) sprawdzTermin();
     }
 }
 // Zapisuje zmianę i pokazuje wynik z bazy. Drugie kliknięcie tego samego przycisku w trakcie zapisu jest pomijane.
@@ -1505,7 +1603,7 @@ function formatDuration(min){ const h=Math.floor(min/60), m=min%60; return h>0?(
 let activeZone = null;
 let currentCategory = 'all', selectedService = null, selectedStaff = '', selectedDate = '', selectedTime = '', clientExtraMinutes = 0;
 let clientCalDate = dzisWSalonie(), adminCalDate = dzisWSalonie(), adminWeekPlanStart = getMonday(dzisWSalonie()), currentAdminUser = null, adminSelectedDateIso = czasSalonu().data;
-let collabModeActive = false, pendingCollisionBookingId = null, editingBookingId = null;
+let collabModeActive = false, pendingCollisionBookingId = null;
 let stagedBeforeDataUrl = '', stagedAfterDataUrl = '';
 
 // OKNA: blokada tła, klawisz Esc, przycisk Wstecz w telefonie i powrót do miejsca, z którego okno otwarto
@@ -1552,6 +1650,7 @@ function closeModal(id){
     const [{ powrot }] = otwarteOkna.splice(nr, 1);
     document.getElementById(id).classList.add('hidden');
     pilnujOkien();
+    if(id === 'admin-dashboard-modal') wrocDoSwojegoProfilu();
     setTimeout(pilnujHistorii); // drugie okno mogło się otworzyć zaraz po tym
     const cel = powrot?.isConnected ? powrot : powrot?.dataset?.f && document.querySelector(`[data-f="${CSS.escape(powrot.dataset.f)}"]`);
     if(cel) cel.focus({ preventScroll:true });
@@ -1653,12 +1752,12 @@ function isSlotAvailable(staffId, dateIso, startTime, durationMin, excludeId=nul
     });
 }
 
-function getAvailableSlotsForService(staffId, dateIso, durationMin, dlaPersonelu=false){
+function getAvailableSlotsForService(staffId, dateIso, durationMin, dlaPersonelu=false, excludeId=null){
     if(!dlaPersonelu){
         const max = dzisWSalonie(); max.setDate(max.getDate()+bookingHorizonDays);
         if(dateIso > toIsoDate(max)) return [];
     }
-    return getAllBaseSlotsForDay(staffId, dateIso).filter(t=>(dlaPersonelu || !terminMinal(dateIso, t)) && isSlotAvailable(staffId, dateIso, t, durationMin));
+    return getAllBaseSlotsForDay(staffId, dateIso).filter(t=>(dlaPersonelu || !terminMinal(dateIso, t)) && isSlotAvailable(staffId, dateIso, t, durationMin, excludeId));
 }
 
 function getNextFreeText(stId){
@@ -2116,18 +2215,30 @@ async function handleAdminLogout(){
 }
 
 function switchAdminProfile(id){
-    if(!mozeZarzadzac(id)) return;
     currentAdminUser = staff.find(s=>s.id===id) || currentAdminUser;
     applyTheme(currentAdminUser.id);
     openAdminDashboard();
 }
 
+// Po zamknięciu panelu pasek strony i lista „Wizyty” znowu pokazują zalogowaną osobę, a nie tę, której profil zmieniała.
+function wrocDoSwojegoProfilu(){
+    if(!currentAdminUser || mozeZarzadzac(currentAdminUser.id)) return;
+    currentAdminUser = staff.find(s=>s.id===kontoPersonelu.staffId) || currentAdminUser;
+    applyTheme(currentAdminUser.id); updateBookingBadge();
+}
+
 function openAdminDashboard(){
     if(!currentAdminUser) return;
-    const dostepni = staff.filter(s=>mozeZarzadzac(s.id)), opcje = dostepni.map(s=>`<option value="${escHtml(s.id)}" ${s.id===currentAdminUser.id?'selected':''}>${escHtml(s.name)} (${escHtml(s.role)})</option>`).join('');
+    // Profil (godziny, urlop, wygląd, cennik) zmienia każdy fryzjer. Wizyty i klientów widzi tylko właściciel profilu i administrator.
+    const pelne = mozeZarzadzac(currentAdminUser.id), opcje = staff.map(s=>`<option value="${escHtml(s.id)}" ${s.id===currentAdminUser.id?'selected':''}>${escHtml(s.name)} (${escHtml(s.role)})</option>`).join('');
     document.getElementById('admin-profile-switcher').innerHTML = opcje;
-    document.getElementById('admin-profile-switcher').disabled = dostepni.length < 2;
+    document.getElementById('admin-profile-switcher').disabled = staff.length < 2;
     document.querySelectorAll('.tylko-admin').forEach(el=>el.classList.toggle('hidden', !kontoPersonelu.isAdmin));
+    document.querySelectorAll('.tylko-swoje').forEach(el=>el.classList.toggle('hidden', !pelne));
+    document.getElementById('cudzy-profil').classList.toggle('hidden', pelne);
+    document.getElementById('cudzy-profil-osoba').textContent = currentAdminUser.name;
+    if(!pelne && otwarte('admin-section-crm')) switchAdminTab('calendar');
+    document.getElementById('admin-tab-crm').classList.toggle('hidden', !pelne);
     document.getElementById('theme-staff-name').textContent = currentAdminUser.name;
     document.getElementById('admin-theme-selector').value = currentAdminUser.theme || 'light';
     document.getElementById('admin-color-picker').value = currentAdminUser.accent || '#c5a059';
@@ -2137,13 +2248,13 @@ function openAdminDashboard(){
     document.getElementById('admin-buffer-input').value = String(bufferTimeMinutes);
     document.getElementById('new-srv-cat').innerHTML = opcje;
     renderAdminGalleryManager();
-    renderAdminPendingBox(); renderAdminCalendar(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
+    renderAdminPendingBox(); renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
     openModal('admin-dashboard-modal');
 }
 
 function toggleCollabMode(active){
     collabModeActive = active;
-    renderAdminCalendar(); renderAdminSelectedDayDetails(); renderAdminPendingBox(); renderAdminServices(); renderAdminCrmList(); updateBookingBadge();
+    renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminPendingBox(); renderAdminServices(); renderAdminCrmList(); updateBookingBadge();
 }
 
 function switchAdminTab(tab){
@@ -2152,13 +2263,14 @@ function switchAdminTab(tab){
     document.querySelectorAll('.admin-tab').forEach(t=>t.setAttribute('aria-pressed', t.id===`admin-tab-${tab}`));
     const zakladka=document.getElementById(`admin-tab-${tab}`);
     zakladka.className="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold btn-accent whitespace-nowrap shrink-0";
+    document.getElementById('admin-tab-crm').classList.toggle('hidden', !mozeZarzadzac(currentAdminUser?.id));
     zakladka.scrollIntoView({ block:'nearest', inline:'center' });
     document.getElementById(`admin-section-${tab}`).classList.remove('hidden');
 }
 
-// ZATWIERDZANIE WIZYT ORAZ OKNO "EDYTUJ I ZATWIERDŹ" OBOK "ZATWIERDŹ"
+// ZATWIERDZANIE WIZYT. Formularz wizyty jest w pliku grafik.js.
 function renderAdminPendingBox(){
-    const pend = wizytyWPanelu().filter(b=>b.status==='pending');
+    const pend = wizytyWPanelu().filter(b=>b.status==='pending').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)); // najbliższe na górze
     const box=document.getElementById('admin-pending-alert-box'), badge=document.getElementById('tab-pending-count');
     if(pend.length===0){ box.classList.add('hidden'); badge.classList.add('hidden'); return; }
     box.classList.remove('hidden'); badge.textContent=pend.length; badge.classList.remove('hidden');
@@ -2172,41 +2284,12 @@ function renderAdminPendingBox(){
                     ${b.note ? `<span class="text-[12px] italic text-bursztyn block">„${escHtml(b.note)}”</span>` : ''}
                 </div>
                 <div class="flex gap-1 shrink-0">
-                    <button onclick="openEditApproveModal('${b.id}')" class="touch-scale px-2.5 py-1.5 rounded-lg btn-accent font-bold text-[12px]">Edytuj i zatwierdź</button>
+                    <button onclick="edytujWizyte('${b.id}')" class="touch-scale px-2.5 py-1.5 rounded-lg btn-accent font-bold text-[12px]">Edytuj i zatwierdź</button>
                     <button onclick="approveBooking('${b.id}')" class="touch-scale px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-[12px]">Zatwierdź</button>
                 </div>
             </div>
             ${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}
         </div>`).join('');
-}
-
-function openEditApproveModal(id){
-    const b = bookings.find(x => x.id === id);
-    if(!b) return;
-    editingBookingId = id;
-    document.getElementById('edit-approve-details').innerHTML = `
-        <div><strong>Klient:</strong> ${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</div>
-        <div><strong>Usługa:</strong> ${escHtml(b.serviceName)} (${b.date})</div>
-        <div><strong>Uwagi klienta:</strong> ${b.note ? `<span class="text-bursztyn font-semibold">„${escHtml(b.note)}”</span>` : 'Brak uwag'}</div>
-        ${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}
-    `;
-    document.getElementById('edit-approve-time').value = b.time || '12:00';
-    document.getElementById('edit-approve-duration').innerHTML = opcjeCzasu([15,30,45,60,75,90,105,120,150,180,210],b.durationMin).map(m => `<option value="${m}" ${m===(b.durationMin||60)?'selected':''}>${formatDuration(m)} (${m} min)</option>`).join('');
-    document.getElementById('edit-approve-price').value = b.price;
-    openModal('edit-approve-modal');
-}
-
-function saveAndApproveModal(){
-    const b = bookings.find(x => x.id === editingBookingId);
-    if(!b) return;
-    const cena = cenaZTekstu(document.getElementById('edit-approve-price').value);
-    if(!cena){ showToast('Wpisz cenę liczbą, na przykład 120 albo 120 – 140.', true); return; }
-    const godzina = document.getElementById('edit-approve-time').value;
-    zapisz(`wizyta-${b.id}`, async () => {
-        await bazaRpc('staff_update_booking', {p_id:b.id, p_time:godzina && godzina!==b.time ? godzina : null, p_duration:parseInt(document.getElementById('edit-approve-duration').value),
-            p_price_from:cena.od, p_price_to:cena.do, p_status:b.status==='pending' ? 'confirmed' : null});
-        closeModal('edit-approve-modal');
-    }, b.status==='pending' ? 'Wizyta zatwierdzona!' : 'Zapisano zmiany wizyty.');
 }
 
 function approveBooking(id){ zapisz(`wizyta-${id}`, () => bazaRpc('staff_approve', {p_ids:[id]}), 'Wizyta zatwierdzona!'); }
@@ -2244,7 +2327,7 @@ function renderAdminCalendar(){
     }
     pokazHtml('admin-calendar-grid', html);
 }
-function selectAdminDay(iso){ adminSelectedDateIso=iso; renderAdminCalendar(); renderAdminSelectedDayDetails(); }
+function selectAdminDay(iso){ adminSelectedDateIso=iso; renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); }
 
 function renderAdminSelectedDayDetails(){
     document.getElementById('admin-selected-day-title').textContent=dataTekst(adminSelectedDateIso);
@@ -2289,7 +2372,7 @@ function renderAdminSelectedDayDetails(){
                                 ${opcjeCzasu([30,45,60,75,90,120,150,180],dur).map(m=>`<option value="${m}" ${dur===m?'selected':''}>Czas: ${formatDuration(m)}</option>`).join('')}
                             </select>
                             <div class="flex gap-1 flex-wrap">
-                                ${czynna(b)?`<button onclick="openEditApproveModal('${b.id}')" class="px-2.5 py-1.5 rounded btn-accent font-bold text-[12px]">${pend?'Edytuj i zatwierdź':'Edytuj'}</button>`:''}
+                                ${czynna(b)?`<button onclick="edytujWizyte('${b.id}')" class="px-2.5 py-1.5 rounded btn-accent font-bold text-[12px]">${pend?'Edytuj i zatwierdź':'Edytuj'}</button>`:''}
                                 ${pend?`<button onclick="approveBooking('${b.id}')" class="px-2.5 py-1.5 rounded bg-emerald-700 text-white font-bold text-[12px]">Zatwierdź</button>`:''}
                                 ${minela?`<button onclick="oznaczWizyte('${b.id}','completed')" class="px-2.5 py-1.5 rounded t-sub border font-bold text-[12px]">Odbyta</button><button onclick="oznaczWizyte('${b.id}','no_show')" class="px-2.5 py-1.5 rounded t-sub border font-bold text-[12px]">Nie było</button>`:''}
                                 ${czynna(b)?`<button onclick="cancelBooking('${b.id}')" class="px-2.5 py-1.5 rounded bg-red-500/10 text-czerwony font-bold text-[12px]">Odwołaj</button>`:''}
@@ -2302,18 +2385,6 @@ function renderAdminSelectedDayDetails(){
         container.innerHTML = renderGroup('Rano (do 12:00)', 'fa-sun', morning) + renderGroup('Popołudnie (12:00 – 17:00)', 'fa-clock', afternoon) + renderGroup('Wieczór (po 17:00)', 'fa-moon', evening);
     }
 
-    const myS=services.filter(s=>collabModeActive || s.specialistId===currentAdminUser.id);
-    const pole=document.getElementById('admin-quick-service'), wybrana=pole.value;
-    pole.innerHTML=myS.map(s=>`<option value="${s.id}">${escHtml(s.name)}</option>`).join('');
-    if(myS.some(s=>String(s.id)===wybrana)) pole.value=wybrana;
-    renderQuickTimes();
-}
-// Godziny do ręcznego dodania wizyty, dopasowane do długości wybranej usługi.
-function renderQuickTimes(){
-    const srv=services.find(s=>s.id===parseInt(document.getElementById('admin-quick-service').value)), pole=document.getElementById('admin-quick-time'), wybrana=pole.value;
-    const free=srv?getAvailableSlotsForService(srv.specialistId,adminSelectedDateIso,srv.durationMin,true):[];
-    pole.innerHTML=free.length>0?free.map(t=>`<option value="${t}">${t}</option>`).join(''):`<option value="">Brak</option>`;
-    if(free.includes(wybrana)) pole.value=wybrana;
 }
 
 function changeBookingDuration(id, val){
@@ -2372,17 +2443,6 @@ function toggleBlockSelectedDay(){
     zapiszProfil({blockedDates: jest ? dni.filter(d=>d!==adminSelectedDateIso) : [...dni,adminSelectedDateIso]}, jest ? 'Odblokowano dzień.' : 'Zablokowano dzień.');
 }
 
-function addManualAdminBooking(){
-    const srvId=parseInt(document.getElementById('admin-quick-service').value), time=document.getElementById('admin-quick-time').value;
-    const cl=document.getElementById('admin-quick-client'), ph=document.getElementById('admin-quick-phone');
-    if(!srvId||!time){ showToast('Brak wolnej godziny na tę usługę w wybranym dniu.', true); return; }
-    if(ph.value && ph.value.replace(/\D/g,'').length!==9){ showToast('Numer telefonu musi mieć 9 cyfr. Możesz też zostawić to pole puste.', true); return; }
-    zapisz('nowa-wizyta', async () => {
-        await bazaRpc('staff_add_booking', {p_service:srvId,p_date:adminSelectedDateIso,p_time:time,p_name:cl.value.trim(),p_phone:ph.value.trim()});
-        cl.value=''; ph.value=''; ph.style.borderColor='';
-    }, 'Dodano wizytę telefoniczną!');
-}
-
 // ZAKŁADKA 2: CRM KLIENCI
 function renderAdminCrmList(){
     const relevantB = wizytyWPanelu().filter(b => b.clientPhone);
@@ -2394,6 +2454,7 @@ function renderAdminCrmList(){
         }
     });
     let clients = Object.values(clientMap);
+    clients.forEach(c => { c.zgoda = relevantB.some(b => b.clientPhone === c.phone && b.marketing); });
     if(searchQ) clients = clients.filter(c => c.name.toLowerCase().includes(searchQ) || telefonTekst(c.phone).replace(/ /g,'').includes(searchQ.replace(/ /g,'')));
     const today = new Date();
     const container = document.getElementById('admin-crm-clients-list');
@@ -2410,10 +2471,23 @@ function renderAdminCrmList(){
                     <span class="px-2 py-0.5 rounded-full text-[12px] font-bold ${isOverdue?'bg-red-100 text-red-800':'bg-emerald-100 text-emerald-800'}">${isOverdue?`Przekroczono cykl o ${diffDays-maxDays} dni`:`W cyklu`}</span>
                 </div>
                 ${buildOneLineClientSummary(c.phone, null, c.freqWeeks)}
+                ${kontoPersonelu.isAdmin || c.zgoda ? `<div class="flex flex-wrap gap-x-4">
+                    ${c.zgoda ? `<button onclick="wycofajZgode('${escHtml(c.phone)}')" class="py-2 text-[12px] font-semibold underline">Wycofaj zgodę na zaproszenia</button>` : ''}
+                    ${kontoPersonelu.isAdmin ? `<button onclick="usunDaneKlienta('${escHtml(c.phone)}')" class="py-2 text-[12px] font-semibold underline text-czerwony">Usuń dane klienta</button>` : ''}
+                </div>` : ''}
             </div>
-            ${c.marketing ? `<a href="sms:${escHtml(c.phone)}?body=${smsText}" class="touch-scale px-3 py-1.5 rounded-xl btn-accent font-bold shrink-0"><i class="fa-solid fa-paper-plane mr-1" aria-hidden="true"></i> Wyślij SMS</a>` : `<span class="text-[12px] t-muted shrink-0">Brak zgody na zaproszenia</span>`}
+            <div class="flex flex-wrap items-center gap-2 shrink-0"><button type="button" onclick="umowKlienta('${escHtml(c.phone)}')" class="touch-scale px-3 py-1.5 rounded-xl t-sub border font-bold">Umów wizytę</button>
+            ${c.marketing ? `<a href="sms:${escHtml(c.phone)}?body=${smsText}" class="touch-scale px-3 py-1.5 rounded-xl btn-accent font-bold shrink-0"><i class="fa-solid fa-paper-plane mr-1" aria-hidden="true"></i> Wyślij SMS</a>` : `<span class="text-[12px] t-muted shrink-0">Brak zgody na zaproszenia</span>`}</div>
         </div>`;
     }).join('');
+}
+
+function wycofajZgode(phone){
+    if(confirm(`Klient ${telefonTekst(phone)} nie chce już zaproszeń na wizyty?`)) zapisz(`klient-${phone}`, () => bazaRpc('staff_withdraw_consent', {p_phone:phone}), 'Zgoda wycofana.');
+}
+function usunDaneKlienta(phone){
+    if(confirm(`Usunąć na zawsze imię, telefon, e-mail, uwagi i notatki klienta ${telefonTekst(phone)}? Same wizyty zostaną w historii bez danych. Tego nie da się cofnąć.`))
+        zapisz(`klient-${phone}`, () => bazaRpc('admin_forget_client', {p_phone:phone}), 'Dane klienta zostały usunięte.');
 }
 
 // ZAKŁADKA 3: GRAFIK & PRZERWY
@@ -2638,7 +2712,8 @@ function renderMyBookings(){
     const mNames = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
     const list = currentAdminUser ? wizytyWPanelu() : bookings;
     document.getElementById('drawer-title').textContent = currentAdminUser ? `Wizyty (${collabModeActive ? 'Cały Salon' : currentAdminUser.name})` : 'Moje wizyty';
-    document.getElementById('drawer-subtitle').textContent = currentAdminUser ? 'Podział na miesiące i tygodnie' : 'Wizyty zapisane na tym urządzeniu';
+    document.getElementById('drawer-subtitle').textContent = currentAdminUser ? 'Podział na miesiące i tygodnie' : kontoKlienta ? 'Wizyty z Twojego konta i tego urządzenia' : 'Wizyty zapisane na tym urządzeniu';
+    renderKonto();
 
     const sorted = [...list].sort((a,b) => (b.date + b.time).localeCompare(a.date + a.time));
     if(sorted.length === 0){
@@ -2680,7 +2755,8 @@ function renderMyBookings(){
                             ${currentAdminUser ? `<div class="text-[12px] font-semibold">Klient: ${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</div>${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}` : ''}
 ${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="pt-2 border-t space-y-2" style="border-color: var(--border-col);">
                                 ${currentAdminUser ? '' : `<div class="grid grid-cols-2 gap-2">${linkiKalendarza(b)}</div>`}
-                                <button onclick="cancelBooking('${b.id}')" class="w-full py-2.5 rounded-xl border text-czerwony font-bold">Odwołaj</button>
+                                <div class="grid grid-cols-2 gap-2"><button onclick="${currentAdminUser ? 'edytujWizyte' : 'zmienTermin'}('${b.id}')" class="py-2.5 rounded-xl border t-card font-bold">Zmień termin</button>
+                                <button onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl border text-czerwony font-bold">Odwołaj</button></div>
                             </div>` : ''}
                         </div>`;
                     }).join('')}
@@ -2694,10 +2770,11 @@ ${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="pt-2 border-t space-y-
 
 function cancelBooking(id){
     const b=bookings.find(x=>x.id===id);
-    if(!b || !confirm(`Odwołać wizytę: ${dataTekst(b.date)}, ${b.time} (${b.serviceName})?`)) return;
+    const przerwa=b?.kind==='break';
+    if(!b || !confirm(przerwa ? `Usunąć przerwę: ${dataTekst(b.date)}, ${b.time}?` : `Odwołać wizytę: ${dataTekst(b.date)}, ${b.time} (${b.serviceName})?`)) return;
     zapisz(`wizyta-${id}`, () => kontoPersonelu
         ? bazaRpc('staff_update_booking', {p_id:id,p_time:null,p_duration:null,p_price_from:null,p_price_to:null,p_status:'cancelled'})
-        : bazaRpc('cancel_my_booking', {p_token:b.token}), 'Wizyta została odwołana.');
+        : bazaRpc('cancel_my_booking', {p_token:b.token}), przerwa ? 'Usunięto przerwę.' : 'Wizyta została odwołana.');
 }
 function oznaczWizyte(id, status){
     zapisz(`wizyta-${id}`, () => bazaRpc('staff_update_booking', {p_id:id,p_time:null,p_duration:null,p_price_from:null,p_price_to:null,p_status:status}),
@@ -2744,11 +2821,16 @@ async function uruchomAplikacje(){
     if(history.state?.okno) history.replaceState(null, ''); // odświeżenie przy otwartym oknie
     applyTheme(null); updateBookingBadge();
     initGoogleReviews(); initScissorsAndScrollEngine();
-    if(baza) baza.auth.onAuthStateChange(zdarzenie => { if(zdarzenie === 'SIGNED_OUT' && kontoPersonelu) setTimeout(wyczyscPanel, 0); });
+    if(baza) baza.auth.onAuthStateChange(zdarzenie => { if(zdarzenie !== 'SIGNED_OUT') return;
+        if(kontoPersonelu) setTimeout(wyczyscPanel, 0);
+        else if(kontoKlienta) setTimeout(() => { kontoKlienta = null; bookings = []; sprobujOdswiezyc(); }, 0);
+    });
     try { await wczytajKontoPersonelu(); } catch { kontoPersonelu = null; }
+    uzupelnijZKonta(); wczytajSposobyLogowania();
     await sprobujOdswiezyc();
     if(currentAdminUser) applyTheme(currentAdminUser.id);
     if(zLinku && daneWczytane && !kontoPersonelu) toggleMyBookings();
+    dokonczGoogle();
     setInterval(() => { if(!document.hidden && (kontoPersonelu || ++uruchomAplikacje.takt % 2 === 0)) sprobujOdswiezyc(); }, 30000);
     document.addEventListener('visibilitychange', () => { if(!document.hidden) sprobujOdswiezyc(); });
 }

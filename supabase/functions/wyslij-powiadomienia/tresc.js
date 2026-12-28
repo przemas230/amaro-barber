@@ -6,11 +6,15 @@ const SALON = "AMARO Salon & Barber, ul. Kryształowa 28a, Lublin";
 const KLIENT = {
   received: ["Przyjęliśmy Twoją rezerwację", "Salon potwierdzi ją w osobnej wiadomości."],
   confirmed: ["Wizyta potwierdzona", "Do zobaczenia w salonie."],
-  changed: ["Zmiana godziny wizyty", "Poniżej jest nowy termin. Jeśli Ci nie pasuje, odwołaj wizytę albo zadzwoń do salonu."],
+  changed: ["Zmiana terminu wizyty", "Poniżej jest nowy termin. Jeśli Ci nie pasuje, odwołaj wizytę albo zadzwoń do salonu."],
   cancelled: ["Wizyta odwołana", "Salon odwołał tę wizytę. Zadzwoń albo wybierz nowy termin na stronie."],
   reminder: ["Przypomnienie o wizycie", "Jeśli nie możesz przyjść, odwołaj wizytę, żeby zwolnić termin."],
 };
-const PERSONEL = { received: ["Nowa rezerwacja", "Zatwierdź ją w panelu."], cancelled: ["Klient odwołał wizytę", "Termin jest znowu wolny."] };
+const PERSONEL = {
+  received: ["Nowa rezerwacja", "Zatwierdź ją w panelu."],
+  changed: ["Klient przełożył wizytę", "Poniżej jest nowy termin. Zatwierdź go w panelu."],
+  cancelled: ["Klient odwołał wizytę", "Termin jest znowu wolny."],
+};
 
 export function trescWiadomosci(w, strona) {
   const [tytul, opis] = (w.recipient === "staff" ? PERSONEL : KLIENT)[w.kind];

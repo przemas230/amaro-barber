@@ -110,3 +110,22 @@ test('plakietka hostingu nie zasłania przycisków zapisu na telefonie', async (
   assert.ok(await wolny('#mobile-sticky-bar button'));
   await s.evaluate(() => openBookingModal(52)); assert.ok(await wolny('#confirm-booking-btn'));
 });
+
+test('bez klucza Google panel pokazuje kroki z adresem tej strony, a z kluczem nie', async () => {
+  for (const [klucz, widac] of [['', true], ['TEST', false]]) {
+    const s = await otworz({ viewport: { width: 390, height: 844 } });
+    await s.evaluate(k => { GOOGLE_CFG.apiKey = k; }, klucz);
+    await zaloguj(s, 'admin@example.com'); await s.waitForFunction(() => currentAdminUser);
+    await s.evaluate(() => { switchAdminTab('gallery'); googleReviewsPromise = null; });
+    await s.click('text=Sprawdź połączenie');
+    await s.waitForTimeout(300);
+    assert.equal(await s.locator('#google-key-steps').isVisible(), widac);
+    if (widac) {
+      assert.equal(await s.locator('#google-key-origin').textContent(), 'https://amaro.test/*');
+      assert.ok(await s.locator('#google-key-steps').evaluate(e => e.scrollWidth <= e.clientWidth), 'nic nie wystaje');
+      if (process.env.ZRZUT) await s.locator('#google-key-steps').locator('..').screenshot({ path: process.env.ZRZUT });
+    }
+    assert.deepEqual(s.bledy, []);
+    await s.context().close();
+  }
+});

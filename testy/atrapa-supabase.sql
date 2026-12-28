@@ -4,7 +4,7 @@ do $$ begin
 end $$;
 create schema extensions; grant usage on schema extensions to public;
 create schema auth; grant usage on schema auth to public;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+create table auth.users (id uuid primary key default gen_random_uuid(), email text, phone text unique, phone_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
 create schema storage; grant usage on schema storage to public;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);

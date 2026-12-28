@@ -76,7 +76,7 @@ test('kod wpisany w imię i uwagi nie wykonuje się w panelu', async () => {
   const zly = `<img src=x onerror="window.wlam=1">'"`;
   const s = await otworz(); await rezerwuj(s, { imie: zly, uwagi: zly }); await toast(s, /Zarezerwowano/);
   const f = await otworz(); await panel(f);
-  await f.evaluate(() => { openEditApproveModal(bookings[0].id); closeModal('edit-approve-modal'); closeModal('admin-dashboard-modal'); toggleMyBookings(); });
+  await f.evaluate(() => { edytujWizyte(bookings[0].id); closeModal('wizyta-modal'); closeModal('admin-dashboard-modal'); toggleMyBookings(); });
   await f.waitForTimeout(200);
   assert.equal(await f.evaluate(() => window.wlam), undefined);
   assert.ok((await f.locator('#my-bookings-list').textContent()).includes('<img src=x'));
@@ -103,15 +103,29 @@ test('Agata widzi tylko swoje wizyty i nie ma ustawień administratora', async (
   await k.waitForFunction('bookings.length===2');
   const s = await otworz(); await panel(s, 'agata@example.com');
   assert.deepEqual(await s.evaluate(() => [bookings.map(b => b.staffId), currentAdminUser.id, document.getElementById('admin-profile-switcher').disabled,
-    [...document.querySelectorAll('.tylko-admin')].every(e => e.classList.contains('hidden')), document.querySelectorAll('.tylko-admin').length]), [['agata'], 'agata', true, true, 4]);
+    [...document.querySelectorAll('.tylko-admin')].every(e => e.classList.contains('hidden')), document.querySelectorAll('.tylko-admin').length]), [['agata'], 'agata', false, true, 4]);
+});
+test('Agata ustawia Arkowi urlop pod jego nieobecność, ale nie widzi jego klientów', async () => {
+  const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/);
+  const s = await otworz(); await panel(s, 'agata@example.com');
+  await s.click('#admin-tab-crm'); await s.selectOption('#admin-profile-switcher', 'arek');
+  assert.ok(await s.isVisible('#cudzy-profil')); assert.ok(await s.isVisible('#admin-section-calendar'));
+  for (const co of ['#admin-tab-crm', '#grafik-siatka', '#admin-day-bookings-list']) assert.equal(await s.isVisible(co), false, co);
+  await s.click('#admin-tab-gallery'); assert.equal(await s.isVisible('#admin-new-pass'), false); await s.click('#admin-tab-calendar');
+  assert.doesNotMatch(await s.locator('#admin-dashboard-modal').innerText(), /Jan Testowy|600 ?100 ?200/);
+  await s.click('#admin-block-day-btn'); await toast(s, /Zablokowano dzień/);
+  assert.deepEqual((await pool.query("select id from staff where blocked_dates ? $1", [dzien])).rows, [{ id: 'arek' }]);
+  await s.evaluate(() => closeModal('admin-dashboard-modal'));
+  assert.equal(await s.evaluate(() => currentAdminUser.id), 'agata'); assert.deepEqual(s.bledy, []);
+  await s.evaluate(() => openAdminDashboard()); assert.ok(await s.isVisible('#grafik-siatka')); assert.ok(await s.isVisible('#admin-tab-crm'));
 });
 test('fryzjer zatwierdza, edytuje, wydłuża z przesunięciem i odwołuje', async () => {
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/); await rezerwuj(k, { godzina: '14:00' }); await k.waitForFunction('bookings.length===2');
   const s = await otworz(); await panel(s);
   await s.locator('#admin-pending-list button', { hasText: /^Zatwierdź$/ }).last().click(); await toast(s, /zatwierdzona/);
-  await s.evaluate(() => openEditApproveModal(bookings.find(b => b.time === '12:00').id));
-  await s.fill('#edit-approve-price', '110 zł'); await s.selectOption('#edit-approve-duration', '90');
-  await s.locator('#edit-approve-modal button', { hasText: 'Zatwierdź ze zmianami' }).click();
+  await s.evaluate(() => edytujWizyte(bookings.find(b => b.time === '12:00').id));
+  await s.fill('#w-cena', '110 zł'); await s.selectOption('#w-czas', '90');
+  await s.click('#w-zapisz');
   await s.waitForFunction(() => bookings.find(b => b.time === '12:00')?.price === '110 zł');
   await s.evaluate(() => changeBookingDuration(bookings.find(b => b.time === '12:00').id, '180'));
   await s.locator('#admin-collision-alert button', { hasText: 'Przesuń' }).click(); await toast(s, /przesunięto/);
@@ -121,15 +135,18 @@ test('fryzjer zatwierdza, edytuje, wydłuża z przesunięciem i odwołuje', asyn
   await k.evaluate(() => odswiezDane()); assert.equal(await k.evaluate(() => bookings.length), 1);
   assert.deepEqual(s.bledy, []);
 });
-test('wizyta telefoniczna: tylko godziny, w których usługa się mieści', async () => {
+test('wizyta telefoniczna: wolne godziny zależą od długości usługi, a zajętej nie da się zapisać', async () => {
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/);
   const s = await otworz(); await panel(s);
-  await s.selectOption('#admin-quick-service', '52');
-  const g = await s.locator('#admin-quick-time option').allTextContents();
+  await s.getByRole('button', { name: 'Dodaj wizytę w tym dniu' }).click();
+  await s.selectOption('#w-usluga', '52');
+  const g = await s.locator('#w-wolne button').allTextContents();
   assert.ok(!g.includes('11:00') && !g.includes('13:00') && g.includes('10:30'), g.join());
-  await s.selectOption('#admin-quick-time', '10:30'); await s.fill('#admin-quick-client', 'Z telefonu');
-  await s.locator('button', { hasText: '+ Dodaj do kalendarza' }).click(); await toast(s, /telefoniczną/);
+  await s.fill('#w-klient', 'Z telefonu'); await s.fill('#w-godzina', '11:30'); await s.click('#w-zapisz');
+  assert.match(await s.locator('#w-termin').textContent(), /nachodzi na: 12:00.*Jan Testowy/); assert.equal((await wizyty()).length, 1);
+  await s.locator('#w-wolne button', { hasText: '10:30' }).click(); await s.click('#w-zapisz'); await toast(s, /Dodano wizytę/);
   assert.deepEqual((await wizyty()).map(b => [b.godz, b.client_name, b.status]), [['10:30', 'Z telefonu', 'confirmed'], ['12:00', 'Jan Testowy', 'pending']]);
+  assert.deepEqual(s.bledy, []);
 });
 test('notatka, urlop, godziny, cennik i przerwa zapisują się dla wszystkich', async () => {
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/);
@@ -174,4 +191,16 @@ test('na telefonie nic nie wystaje poza ekran', async () => {
   const szer = () => s.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(await szer() <= 360, String(await szer()));
   await rezerwuj(s); await toast(s, /Zarezerwowano/);
+});
+
+test('klienci: wycofanie zgody i usunięcie danych', async () => {
+  const s = await otworz(); await panel(s);
+  await pool.query(`insert into bookings (staff_id,service_id,service_name,price_from,price_to,starts_at,duration_min,ends_at,busy_until,status,source,client_name,client_phone,marketing_consent_at)
+    values ('arek',51,'Broda',50,50,now()-interval '9 days',30,now(),now(),'completed','staff','Była Klientka','+48600777888',now())`);
+  await s.evaluate(() => odswiezDane()); await s.evaluate(() => switchAdminTab('crm'));
+  await s.locator('#admin-crm-clients-list button', { hasText: 'Wycofaj zgodę' }).click(); await toast(s, /Zgoda wycofana/);
+  assert.match(await s.locator('#admin-crm-clients-list').textContent(), /Brak zgody/);
+  await s.locator('#admin-crm-clients-list button', { hasText: 'Usuń dane klienta' }).click(); await toast(s, /zostały usunięte/);
+  assert.ok(!(await s.content()).includes('Była Klientka')); assert.equal((await wizyty())[0].client_phone, null);
+  assert.deepEqual(s.bledy, []);
 });
