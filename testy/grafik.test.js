@@ -126,6 +126,9 @@ test('lista wizyt idzie od najbliższej, ma sekcję na każdy dzień i zaznacza 
   const od = uklad.indexOf(sroda); assert.deepEqual(uklad.slice(od), [sroda, 'puste', sobota, 'wolne', wtorek]);
   const tekst = await s.locator(`[data-dzien="${sobota}"]`).innerText(); assert.match(tekst, /sobota/i); assert.match(tekst, /2 wizyty/); assert.ok(tekst.indexOf('09:00') < tekst.indexOf('11:00'));
   assert.match(await s.locator(`[data-dzien="${sobota}"] + [data-przerwa]`).innerText(), /Wolne[\s\S]*niedziela[\s\S]*poniedziałek/);
+  // „Poprzednia” to wizyta sprzed tej z karty, nigdy późniejsza.
+  const opis = await s.evaluate(([so, wt]) => { const id = (d, g) => bookings.find(b => b.date === d && b.time === g).id; return [[so, '11:00'], [wt, '10:00']].map(([d, g]) => buildOneLineClientSummary('+48600100200', id(d, g), 3)); }, [sobota, wtorek]);
+  opis.forEach(o => assert.match(o, new RegExp(`Poprzednia: ${sobota.slice(8)}\\.${sobota.slice(5, 7)}`)));
+  assert.match(await s.evaluate(() => buildOneLineClientSummary('+48600100200', null, 3)), /Wcześniej: 1 wizyta/);
   assert.match(await s.locator('#my-bookings-list details summary').innerText(), /Wcześniejsze wizyty \(1\)/); assert.deepEqual(s.bledy, []);
-  await s.screenshot({ path: '/tmp/lista.png' });
 });
