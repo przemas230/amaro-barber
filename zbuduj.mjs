@@ -88,7 +88,7 @@ const index = czytaj('index.html'), dane = await wczytajDane();
 
 const wlasnyCss = index.match(znacznik('STYLE'))[0].match(/<style>([\s\S]*?)<\/style>/)[1];
 const cinzel = czcionka('cinzel', 'Cinzel', '400 900'), jakarta = czcionka('plus-jakarta-sans', 'Plus Jakarta Sans', '200 800');
-const zrodla = fs.readdirSync('strona').filter(f => /\.m?js$/.test(f)).map(f => czytaj(`strona/${f}`)).join('\n') + czytaj('grafik.js') + czytaj('podpowiedzi.js') + czytaj('konto.js');
+const zrodla = fs.readdirSync('strona').filter(f => /\.m?js$/.test(f)).map(f => czytaj(`strona/${f}`)).join('\n') + czytaj('grafik.js') + czytaj('podpowiedzi.js') + czytaj('telefon.js') + czytaj('konto.js');
 fs.writeFileSync(`${DIST}/_wejscie.css`, `${cinzel.css}\n${jakarta.css}\n${await ikony(index + zrodla)}\n${wlasnyCss}\n@tailwind base;@tailwind components;@tailwind utilities;`);
 execFileSync(process.execPath, ['node_modules/tailwindcss/lib/cli.js', '-c', 'tailwind.config.js', '-i', `${DIST}/_wejscie.css`, '-o', `${DIST}/_wyjscie.css`, '--minify'], { stdio: 'pipe' });
 const arkusz = zSuma('style.css', czytaj(`${DIST}/_wyjscie.css`));
@@ -112,7 +112,7 @@ zapisz('404.html', podstrona({ dane, style, baza, publiczna: false, strona: {
   adres: '/404.html', grupy: [], menu: null, tytul: 'Nie ma takiej strony | AMARO', opis: 'Ta strona nie istnieje.', h1: 'Nie ma takiej strony',
   wstep: 'Adres mógł się zmienić. Wybierz stronę z menu albo zacznij od strony głównej.', tresc: () => '' } }));
 
-for (const f of ['baza.js', 'google-opinie-config.js', 'wejscie.js', 'grafik.js', 'podpowiedzi.js', 'konto.js']) fs.copyFileSync(f, `${DIST}/${f}`);
+for (const f of ['baza.js', 'google-opinie-config.js', 'wejscie.js', 'grafik.js', 'podpowiedzi.js', 'telefon.js', 'konto.js']) fs.copyFileSync(f, `${DIST}/${f}`);
 fs.cpSync('vendor', `${DIST}/vendor`, { recursive: true });
 fs.cpSync('strona/zasoby', `${DIST}/zasoby`, { recursive: true });
 // Portrety zespołu zostają pod starym adresem, bo z niego wczytuje je aplikacja.

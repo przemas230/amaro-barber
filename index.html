@@ -638,6 +638,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
             </div>
 
             <div id="propozycje-terminow" class="t-sub p-3 rounded-2xl border space-y-2"></div>
+            <div id="kontakt-telefon"></div>
 
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
@@ -762,6 +763,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                 <div id="w-wyjscia"></div>
                 <div id="w-polecane"></div>
                 <div id="w-wolne" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+                <div id="w-poza"></div>
                 <div class="tylko-wizyta grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div><label for="w-cena" class="block text-xs font-bold mb-1">Cena</label><input type="text" id="w-cena" autocomplete="off" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
                     <div class="sm:col-span-2"><label for="w-uwagi" class="block text-xs font-bold mb-1">Uwagi</label><input type="text" id="w-uwagi" maxlength="500" autocomplete="off" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
@@ -805,6 +807,20 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
         <div id="zmiana-godziny"></div>
         <button id="zmiana-zapisz" onclick="zapiszZmiane()" class="touch-scale w-full py-3 rounded-xl btn-accent font-bold text-sm disabled:opacity-50">Zapisz nowy termin</button>
     </div>
+</div>
+
+<!-- PROŚBA KLIENTA O TELEFON (plik telefon.js) -->
+<div id="telefon-modal" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <form novalidate onsubmit="event.preventDefault();wyslijProsbeOTelefon()" class="modal-scroll t-card border rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl relative overflow-y-auto max-h-[94vh]">
+        <button type="button" aria-label="Zamknij" onclick="closeModal('telefon-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <div class="pr-10"><h3 class="font-brand text-base font-bold">Oddzwonimy i ustalimy termin</h3><p id="t-usluga" class="text-xs t-muted"></p></div>
+        <div><label for="t-imie" class="block text-xs font-bold mb-1">Imię i nazwisko</label><input type="text" id="t-imie" maxlength="80" autocomplete="name" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+        <div><label for="t-telefon" class="block text-xs font-bold mb-1">Numer telefonu</label><input type="tel" id="t-telefon" autocomplete="tel-national" oninput="maskPhoneInput(this)" maxlength="16" placeholder="600 100 200" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+        <div><p class="text-xs font-bold mb-1">Kiedy pasuje Ci wizyta?</p><div id="t-pory" class="flex flex-wrap gap-1.5"></div></div>
+        <div><label for="t-wiadomosc" class="block text-xs font-bold mb-1">Wiadomość (nieobowiązkowo)</label><input type="text" id="t-wiadomosc" maxlength="300" autocomplete="off" placeholder="Na przykład: dzwońcie po 16" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+        <p id="t-blad" role="alert" class="hidden text-sm font-semibold text-red-800 bg-red-50 rounded-xl p-2.5"></p>
+        <button id="t-wyslij" class="touch-scale w-full py-3 rounded-xl btn-accent font-bold text-sm">Poproś o telefon</button>
+    </form>
 </div>
 
 <!-- MODAL 3: LOGOWANIE ADMINA -->
@@ -907,6 +923,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                     <div id="admin-pending-list" class="max-h-72 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
                 </div>
 
+                <div id="prosby-o-telefon" class="empty:hidden"></div>
                 <div id="prosby-klientow" class="empty:hidden"></div>
 
                 <div id="admin-collision-alert" class="hidden bg-red-500/10 border-2 border-red-400 rounded-2xl p-3.5 space-y-2">
@@ -1269,6 +1286,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 <script src="wejscie.js"></script>
 <script src="grafik.js"></script>
 <script src="podpowiedzi.js"></script>
+<script src="telefon.js"></script>
 <script src="konto.js"></script>
 <script>
 // === CZĘŚĆ 4: DANE BAZOWE, OPINIE GOOGLE ORAZ SILNIK ANIMOWANYCH NOŻYCZEK SVG ===
@@ -1556,11 +1574,11 @@ async function wczytajKontoPersonelu(){
     kontoKlienta = sesja && !kontoPersonelu ? opiszKonto(sesja.user) : null;
 }
 function wyczyscPanel(){
-    kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {}; poryKlientow = {}; prosby = [];
+    kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {}; poryKlientow = {}; prosby = []; doOddzwonienia = [];
     pendingCollisionBookingId = null;
     document.getElementById('admin-collab-mode').checked = false;
     // Dane klientów nie mogą zostać w stronie po wylogowaniu.
-    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','prosby-klientow','zageszczanie','my-bookings-list','admin-collision-msg'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
+    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','w-poza','prosby-o-telefon','prosby-klientow','zageszczanie','my-bookings-list','admin-collision-msg'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
     ['klient','telefon','email','uwagi','opis'].forEach(id => { document.getElementById(`w-${id}`).value = ''; }); formularz = null;
     ['wizyta-modal','admin-dashboard-modal','my-bookings-drawer'].forEach(closeModal);
     resetToDefaultTheme(); updateBookingBadge();
@@ -1582,7 +1600,7 @@ async function pobierzIDaneIPokaz(){
     staff = pub.staff; services = pub.services.map(zCena); galleryPhotos = pub.gallery; holidays = pub.holidays; busySlots = pub.busy;
     bufferTimeMinutes = pub.settings.bufferMin; bookingHorizonDays = pub.settings.horizonDays;
     bookings = (konto ? moje.bookings : moje).map(zCena);
-    poryKlientow = konto ? Object.fromEntries((moje.prefs || []).map(p => [p.phone, p])) : {}; prosby = konto ? moje.requests || [] : [];
+    poryKlientow = konto ? Object.fromEntries((moje.prefs || []).map(p => [p.phone, p])) : {}; prosby = konto ? moje.requests || [] : []; doOddzwonienia = konto ? moje.callbacks || [] : [];
     clientPrivateNotes = konto ? Object.fromEntries(moje.notes.map(n => [`${n.staffId}|${n.phone}`, n.note])) : {};
     if(!staff.some(s => s.id === selectedStaff)) selectedStaff = staff[0]?.id;
     if(konto){
@@ -1606,7 +1624,7 @@ function pokazDane(){
     }
     if(otwarte('my-bookings-drawer')) renderMyBookings();
     if(currentAdminUser && otwarte('admin-dashboard-modal')){
-        renderAdminPendingBox(); renderProsby(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminCrmList();
+        renderAdminPendingBox(); renderTelefony(); renderProsby(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminCrmList();
         // Nie podmieniamy pól, w których ktoś właśnie pisze.
         if(!piszeW('admin-day-panel')) renderAdminSelectedDayDetails();
         if(otwarte('wizyta-modal') && formularz) sprawdzTermin();
@@ -2124,7 +2142,7 @@ function selectDate(iso, przewin=false){
 }
 
 function renderModalTimes(){
-    renderPropozycje();
+    renderPropozycje(); renderKontakt();
     const el=document.getElementById('modal-time-list'), dur=getEffectiveClientDuration();
     document.getElementById('selected-date-display').textContent = selectedDate?dataTekst(selectedDate):'';
     if(!selectedDate){ pokazHtml(el.id, `<div class="p-3 text-center text-sm t-muted t-card rounded-xl">Najpierw wybierz dzień.</div>`); return; }
@@ -2291,13 +2309,13 @@ function openAdminDashboard(){
     document.getElementById('admin-buffer-input').value = String(bufferTimeMinutes);
     document.getElementById('new-srv-cat').innerHTML = opcje;
     renderAdminGalleryManager();
-    renderAdminPendingBox(); renderProsby(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
+    renderAdminPendingBox(); renderTelefony(); renderProsby(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
     openModal('admin-dashboard-modal');
 }
 
 function toggleCollabMode(active){
     collabModeActive = active;
-    renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminPendingBox(); renderProsby(); renderAdminServices(); renderAdminCrmList(); updateBookingBadge();
+    renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminPendingBox(); renderTelefony(); renderProsby(); renderAdminServices(); renderAdminCrmList(); updateBookingBadge();
 }
 
 function switchAdminTab(tab){

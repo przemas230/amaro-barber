@@ -1,7 +1,7 @@
 // Podpowiedzi terminów, preferowane pory klienta, prośby o inną godzinę i zagęszczanie dnia.
 // Korzysta ze zmiennych i funkcji z index.html oraz grafik.js.
 const PORY = { rano: ['Rano', 0, 720], popoludnie: ['Po południu', 720, 1020], wieczor: ['Wieczorem', 1020, 1440] };
-const MOJE_PORY = 'amaro_pory', DNI_PODPOWIEDZI = 14;
+const MOJE_PORY = 'amaro_pory', DNI_PODPOWIEDZI = 14, DNI_FORMULARZA = 60;
 let poryKlientow = {}, prosby = []; // z bazy, tylko dla personelu
 const poraGodziny = t => Object.keys(PORY).find(p => timeToMinutes(t) < PORY[p][2]);
 const nazwyPor = pory => Object.keys(PORY).filter(p => pory.includes(p)).map(p => PORY[p][0].toLowerCase()).join(', ');
@@ -48,7 +48,7 @@ const guzikiPor = (wybrane, akcja) => Object.keys(PORY).map(p => `<button type="
 const przelacz = (lista, x) => lista.includes(x) ? lista.filter(y => y !== x) : [...lista, x];
 function zmienMojaPore(p){
     localStorage.setItem(MOJE_PORY, JSON.stringify(przelacz(mojePory(), p)));
-    renderPropozycje(); renderMojePory();
+    renderPropozycje(); renderKontakt(); renderMojePory();
     // Klient, który ma już wizytę, zapisuje wybór od razu w profilu. Nowy klient zapisze go razem z rezerwacją.
     const b = !kontoPersonelu && bookings.find(x => x.token);
     if(b) zapiszMojePory(b.token);
@@ -179,9 +179,11 @@ function renderWyjscia(kolizja, osoba, data, godz, czas){
     if(p) html = `<div class="bg-accent-soft border border-accent rounded-xl p-3 text-xs space-y-2"><p>Zapiszemy ${formatDuration(czas)} i przygotujemy prośbę do klienta: <strong>${escHtml(p.kto.clientName)}</strong>, ${p.time} zamiast ${p.kto.time}. Po zgodzie ta wizyta wydłuży się do ${formatDuration(p.wydluz).replace(/\.$/, '')}.</p>${guzikMaly('formularz.prosba=null;sprawdzTermin()', 'Bez prośby')}</div>`;
     else if(kolizja && !zablokowane){
         const w = wyjsciaZKolizji(osoba, data, godz, czas, formularz.id);
+        const inny = przesuniecieInnego(osoba, data, godz, czas);
         if(w) html = `<div class="t-sub border rounded-xl p-3 text-xs space-y-2"><p class="font-bold">Do następnej wizyty jest ${formatDuration(w.zmiesci).replace(/\.$/, '')}. Możesz:</p><div class="flex flex-col gap-1.5">
             ${guzikMaly(`skrocWizyte(${w.zmiesci})`, `Zapisać ${formatDuration(w.zmiesci)}`)}
             ${w.prosba && formularz.kind === 'visit' ? guzikMaly('skrocIPopros()', `Zapisać ${formatDuration(w.zmiesci)} i poprosić: ${escHtml(w.prosba.kto.clientName)}, ${w.prosba.time} zamiast ${w.prosba.kto.time}`) : ''}</div></div>`;
+        if(inny) html += `<div class="t-sub border rounded-xl p-3 text-xs space-y-2 mt-2">${inny}</div>`;
     }
     pokazHtml('w-wyjscia', html);
     if(!formularz.id || formularz.przed?.status !== 'pending') pole('zapisz').textContent = p ? 'Zapisz i przygotuj prośbę' : formularz.id ? 'Zapisz zmiany' : formularz.kind === 'break' ? 'Dodaj przerwę' : 'Dodaj wizytę';
@@ -189,8 +191,8 @@ function renderWyjscia(kolizja, osoba, data, godz, czas){
 // Najbliższe dobre terminy od wybranego dnia, z uwzględnieniem pór klienta.
 function renderPolecane(osoba, data, czas){
     if(!osoba || !data || formularz.kind === 'break' || pole('pola').disabled) return pokazHtml('w-polecane', '');
-    const cyfry = pole('telefon').value.replace(/\D/g, ''), tel = cyfry.length === 9 ? '+48' + cyfry : '', { pory, skad } = poryKlienta(tel);
-    const { terminy } = polecaneTerminy({ staffId: osoba, czas, pory, odDnia: data > czasSalonu().data ? data : czasSalonu().data, dni: DNI_PODPOWIEDZI, personel: true, pomin: formularz.id });
+    const cyfry = pole('telefon').value.replace(/\D/g, ''), tel = cyfry.length === 9 ? '+48' + cyfry : '', { pory, skad } = formularz.telefon?.dayparts.length ? { pory: formularz.telefon.dayparts, skad: 'z prośby o telefon' } : poryKlienta(tel);
+    const { terminy } = polecaneTerminy({ staffId: osoba, czas, pory, odDnia: data > czasSalonu().data ? data : czasSalonu().data, dni: DNI_FORMULARZA, personel: true, pomin: formularz.id });
     pokazHtml('w-polecane', !terminy.length ? '' : `<div class="space-y-1.5"><p class="text-xs t-muted">Polecane terminy${pory.length ? `, klientowi pasuje: ${nazwyPor(pory)} (${skad})` : ''}:</p>
         <div class="flex flex-wrap gap-1.5">${terminy.map(t => `<button type="button" data-f="pol-${t.date}-${t.time}" onclick="pole('data').value='${t.date}';pole('godzina').value='${t.time}';sprawdzTermin()" class="touch-scale min-h-[40px] px-2.5 rounded-lg border border-accent text-xs font-bold ${t.date === data && t.time === pole('godzina').value ? 'btn-accent' : 't-card'}">${krotkaData(t.date)}, ${t.time}</button>`).join('')}</div></div>`);
 }

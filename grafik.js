@@ -130,7 +130,7 @@ function zakonczPrzesuwanie(){
 const pole = id => document.getElementById(`w-${id}`);
 function dodajWizyte({ staffId = currentAdminUser.id, date = adminSelectedDateIso, time = '', klient = null, serviceId = null } = {}){
     const usluga = services.find(s => s.id === serviceId) || services.find(s => s.specialistId === staffId);
-    otworzFormularz({ id: null, kind: 'visit' }, { staffId, serviceId: usluga?.id, date, time, durationMin: usluga?.durationMin || 60, price: usluga?.price || '', ...klient });
+    otworzFormularz({ id: null, kind: 'visit', telefon: klient?.telefon }, { staffId, serviceId: usluga?.id, date, time, durationMin: usluga?.durationMin || 60, price: usluga?.price || '', ...klient });
 }
 function edytujWizyte(id, zmiana = {}){
     const b = bookings.find(x => x.id === id);
@@ -155,7 +155,7 @@ function otworzFormularz(stan, d){
     pole('klient').value = d.name || ''; pole('telefon').value = d.phone || ''; pole('email').value = d.email || ''; pole('uwagi').value = d.note || '';
     pole('opis').value = stan.kind === 'break' ? d.serviceName || '' : '';
     pole('podpowiedzi').innerHTML = listaKlientow().map(k => `<option value="${escHtml(`${k.name}, ${telefonTekst(k.phone)}`)}"></option>`).join('');
-    pole('podsumowanie').innerHTML = b && b.kind === 'visit' ? `<div class="flex items-center justify-between gap-2">${etykietaStatusu(b)}${b.clientPhone ? `<a href="tel:${escHtml(b.clientPhone)}" class="font-bold text-accent py-2"><i class="fa-solid fa-phone mr-1" aria-hidden="true"></i>Zadzwoń</a>` : ''}</div>${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}` : '';
+    pole('podsumowanie').innerHTML = b && b.kind === 'visit' ? `<div class="flex items-center justify-between gap-2">${etykietaStatusu(b)}${b.clientPhone ? `<a href="tel:${escHtml(b.clientPhone)}" class="font-bold text-accent py-2"><i class="fa-solid fa-phone mr-1" aria-hidden="true"></i>Zadzwoń</a>` : ''}</div>${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}` : stan.telefon?.note ? `<p class="t-sub border rounded-xl p-3 text-xs break-words"><strong>Wiadomość od klienta:</strong> ${escHtml(stan.telefon.note)}</p>` : '';
     const minela = b && terminMinal(b.date, b.time), zamknieta = b && !czynna(b);
     pole('pola').disabled = !!zamknieta;
     pole('rodzaj').classList.toggle('hidden', !!b);
@@ -205,7 +205,7 @@ function sprawdzTermin(){
     }
     if(pole('pola').disabled) tekst = '';
     info.textContent = tekst; info.className = tekst ? `text-xs font-semibold rounded-xl p-2.5 ${zle ? 'bg-red-50 text-red-800' : 'bg-amber-100 text-amber-900'}` : 'hidden';
-    renderWyjscia(kolizja, osoba, data, godz, czas); renderPolecane(osoba, data, czas);
+    renderWyjscia(kolizja, osoba, data, godz, czas); renderPolecane(osoba, data, czas); renderPozaGrafikiem(osoba, data, czas);
     return !zle;
 }
 
@@ -258,6 +258,8 @@ async function zapiszWizyte(){
         // Wizyta jest już zapisana, więc błąd prośby jej nie cofa.
         if(prosba) await bazaRpc('staff_ask_move', { p_id:prosba.id, p_date:prosba.date, p_time:prosba.time, p_extend:id, p_extend_to:prosba.wydluz })
             .catch(e => { throw new Error(`Wizyta jest zapisana, ale prośba nie wyszła. ${e.message}`); });
+        if(f.telefon) await bazaRpc('staff_close_callback', { p_id:f.telefon.id })
+            .catch(e => { throw new Error(`Wizyta jest zapisana, ale klient został na liście „Do oddzwonienia”. ${e.message}`); });
     }, prosba ? `Zapisano wizytę. ${poProsbie(prosba.kto)}` : !f.id ? 'Dodano wizytę.' : f.przed.status === 'pending' ? 'Wizyta zatwierdzona!' : 'Zapisano zmiany wizyty.');
 }
 
