@@ -42,8 +42,8 @@ Dopóki nie ma klucza, wiadomości nie wychodzą. Starsze niż dzień są pomija
 
 ## Dane klientów
 
-- Dane znikają automatycznie 12 miesięcy po ostatniej wizycie. Okres zmienia się w bazie (`update settings set retention_months = 24`) i razem z nim w `strona/salon.mjs` (`okresDanych`), bo tę liczbę widzi klient w polityce prywatności.
-- Kto zgodził się na zaproszenia, zostaje w bazie do wycofania zgody. Zgodę wycofuje się w panelu, w zakładce **Klienci**.
+- Klienci zostają w bazie bezterminowo. Nic nie usuwa ich automatycznie, tak samo mówi polityka prywatności.
+- Zgodę na zaproszenia wycofuje się w panelu, w zakładce **Klienci**.
 - Gdy klient prosi o usunięcie danych, administrator klika tam **Usuń dane klienta**. Wizyty zostają w historii bez danych osoby.
 
 ## Ochrona strony

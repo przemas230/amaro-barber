@@ -70,8 +70,7 @@ begin
 end $$;
 
 -- ===== DANE OSOBOWE (RODO) =====
--- Tyle miesięcy po ostatniej wizycie trzymamy dane klienta. Ta sama liczba musi być w polityce prywatności (strona/salon.mjs, okresDanych).
-alter table public.settings add column retention_months int not null default 12 check (retention_months between 1 and 120);
+-- Klienci zostają w bazie bezterminowo. Dane znikają tylko wtedy, gdy administrator usunie je na prośbę klienta.
 
 -- Wizyta zostaje w historii salonu, ale nie da się z niej odczytać, czyja była.
 create function private.zapomnij_wizyty(p_ids uuid[]) returns int language plpgsql security definer set search_path = '' as
@@ -81,19 +80,6 @@ begin
       marketing_consent_at = null, manage_token = gen_random_uuid()
     where id = any(p_ids);
   get diagnostics v = row_count;
-  return v;
-end $$;
-
-create function private.usun_stare_dane() returns int language plpgsql security definer set search_path = '' as
-$$ declare v_od timestamptz := now() - make_interval(months => (select retention_months from public.settings)); v int;
-begin
-  -- Liczy się ostatnia wizyta osoby. Kto zgodził się na zaproszenia, zostaje do wycofania zgody.
-  v := private.zapomnij_wizyty(array(select b.id from public.bookings b
-    where b.starts_at < v_od and (b.client_phone is not null or b.client_name <> 'Dane usunięte') and b.marketing_consent_at is null
-      and not exists (select 1 from public.bookings n where n.client_phone = b.client_phone and (n.starts_at >= v_od or n.marketing_consent_at is not null))));
-  delete from public.client_notes c where c.updated_at < v_od and not exists (select 1 from public.bookings b where b.client_phone = c.phone);
-  delete from public.notifications where created_at < now() - interval '90 days';
-  delete from private.rate_events where at < now() - interval '1 day';
   return v;
 end $$;
 
@@ -115,6 +101,19 @@ $$ begin
   update public.bookings set marketing_consent_at = null where client_phone = private.phone(p_phone) and marketing_consent_at is not null;
 end $$;
 
-revoke execute on function private.bookings_limits(), private.staff_emails(text), private.zapomnij_wizyty(uuid[]), private.usun_stare_dane() from public, anon, authenticated;
+-- Panel dostaje wizyty z ostatnich 400 dni, a u dawniejszych klientów ich ostatnią wizytę. Dzięki temu nikt nie znika z listy klientów.
+create or replace function public.staff_data() returns jsonb language plpgsql stable security definer set search_path = '' as
+$$ begin
+  perform private.require_manage(private.my_staff_id());
+  return jsonb_build_object(
+    'bookings', (select coalesce(jsonb_agg(private.booking_json(b, true) order by b.starts_at desc), '[]') from public.bookings b
+       where private.can_manage(b.staff_id) and b.status <> 'cancelled' and (b.starts_at > now() - interval '400 days'
+         or b.id in (select distinct on (o.staff_id, o.client_phone) o.id from public.bookings o
+           where o.client_phone is not null and o.status <> 'cancelled' order by o.staff_id, o.client_phone, o.starts_at desc))),
+    'notes', (select coalesce(jsonb_agg(jsonb_build_object('staffId',staff_id,'phone',phone,'note',note)), '[]') from public.client_notes
+       where private.can_manage(staff_id)));
+end $$;
+
+revoke execute on function private.bookings_limits(), private.staff_emails(text), private.zapomnij_wizyty(uuid[]) from public, anon, authenticated;
 revoke execute on function public.admin_forget_client(text), public.staff_withdraw_consent(text) from public, anon;
 grant execute on function public.admin_forget_client(text), public.staff_withdraw_consent(text) to authenticated;

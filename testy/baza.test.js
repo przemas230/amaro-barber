@@ -207,17 +207,12 @@ test('o wizycie osoby bez konta dowiaduje się administrator', async () => {
   try { await zapis({ service: 1, email: '' }); assert.deepEqual((await serwer('select claim_notifications()')).map(x => x.to), [['admin@example.com']]); }
   finally { await pool.query(`update staff_accounts set notify_email='agata@example.com' where staff_id='agata'`); }
 });
-test('dane osobowe znikają po 12 miesiącach od ostatniej wizyty', async () => {
-  const dodaj = (tel, temu, zgoda) => pool.query(`insert into bookings (staff_id,service_id,service_name,price_from,price_to,starts_at,duration_min,ends_at,busy_until,status,source,client_name,client_phone,client_email,note,marketing_consent_at)
-    values ('arek',51,'Broda',50,50,now()-$2::interval,30,now(),now(),'completed','staff','Osoba',$1,'a@example.com','uwaga',$3)`, [tel, temu, zgoda ? new Date() : null]);
-  await dodaj('+48600000001', '13 months'); await dodaj('+48600000002', '14 months'); await dodaj('+48600000002', '2 months');
-  await dodaj('+48600000003', '15 months', true); await dodaj(null, '16 months');
-  await pool.query(`insert into client_notes values ('arek','+48600000001','stara',now()-interval '13 months'),('arek','+48600000002','nowa',now()-interval '13 months')`);
-  assert.equal((await pool.query('select private.usun_stare_dane() n')).rows[0].n, 2);
-  assert.equal((await pool.query('select private.usun_stare_dane() n')).rows[0].n, 0);
-  assert.deepEqual((await pool.query('select client_phone p from bookings where client_phone is not null order by 1')).rows.map(x => x.p), ['+48600000002', '+48600000002', '+48600000003']);
-  assert.equal((await pool.query(`select count(*)::int n from bookings where client_name='Dane usunięte' and note='' and client_email is null`)).rows[0].n, 2);
-  assert.deepEqual((await pool.query('select note from client_notes')).rows, [{ note: 'nowa' }]);
+test('klient sprzed lat zostaje w bazie i na liście klientów w panelu', async () => {
+  for (const temu of ['3 years', '2 years', '20 days']) await pool.query(`insert into bookings (staff_id,service_id,service_name,price_from,price_to,starts_at,duration_min,ends_at,busy_until,status,source,client_name,client_phone)
+    values ('arek',51,'Broda',50,50,now()-$1::interval,30,now(),now(),'completed','staff','Osoba '||$1,$2)`, [temu, temu === '20 days' ? '+48600000002' : '+48600000001']);
+  assert.deepEqual((await jako(ADMIN, 'select staff_data()')).bookings.map(b => b.clientName), ['Osoba 20 days', 'Osoba 2 years']);
+  assert.equal((await jako(AGATA, 'select staff_data()')).bookings.length, 0);
+  assert.equal((await pool.query('select count(*)::int n from bookings where client_phone is not null')).rows[0].n, 3);
 });
 test('usunięcie danych klienta na prośbę: tylko administrator i bez nadchodzącej wizyty', async () => {
   const token = randomUUID(), phone = '600 111 333'; await zapis({ token, phone, marketing: true });
