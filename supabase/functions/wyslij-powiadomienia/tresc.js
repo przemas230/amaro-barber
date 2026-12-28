@@ -9,22 +9,26 @@ const KLIENT = {
   changed: ["Zmiana terminu wizyty", "Poniżej jest nowy termin. Jeśli Ci nie pasuje, odwołaj wizytę albo zadzwoń do salonu."],
   cancelled: ["Wizyta odwołana", "Salon odwołał tę wizytę. Zadzwoń albo wybierz nowy termin na stronie."],
   reminder: ["Przypomnienie o wizycie", "Jeśli nie możesz przyjść, odwołaj wizytę, żeby zwolnić termin."],
+  request: ["Czy możesz przyjść o innej godzinie?", "Salon prosi o zmianę godziny wizyty. Dopóki się nie zgodzisz, obowiązuje dotychczasowy termin."],
 };
 const PERSONEL = {
   received: ["Nowa rezerwacja", "Zatwierdź ją w panelu."],
   changed: ["Klient przełożył wizytę", "Poniżej jest nowy termin. Zatwierdź go w panelu."],
   cancelled: ["Klient odwołał wizytę", "Termin jest znowu wolny."],
+  request_yes: ["Klient zgodził się na nową godzinę", "Grafik jest już zmieniony."],
+  request_no: ["Klient zostaje przy swojej godzinie", "Wizyta zostaje bez zmian."],
 };
 
 export function trescWiadomosci(w, strona) {
+  const dataSlownie = (d) => new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
   const [tytul, opis] = (w.recipient === "staff" ? PERSONEL : KLIENT)[w.kind];
-  const dzien = new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${w.date}T12:00:00Z`));
+  const dzien = dataSlownie(w.date), prosba = w.kind === "request";
   const cena = w.priceFrom === w.priceTo ? `${kwota(w.priceFrom)} zł` : `${kwota(w.priceFrom)}–${kwota(w.priceTo)} zł`;
-  const pola = [["Termin", `${dzien}, godz. ${w.time}`], ["Usługa", w.serviceName], ["Osoba", w.staffName], ["Cena", cena]];
+  const pola = [...(prosba ? [["Nowy termin", `${dataSlownie(w.request.date)}, godz. ${w.request.time}`]] : []), [prosba ? "Teraz" : "Termin", `${dzien}, godz. ${w.time}`], ["Usługa", w.serviceName], ["Osoba", w.staffName], ["Cena", cena]];
   if (w.recipient === "staff") pola.push(["Klient", `${w.clientName}, ${w.clientPhone}`], ...(w.note ? [["Uwagi", w.note]] : []));
   // Identyfikator po znaku # nie trafia do dzienników serwera.
-  const link = strona.startsWith("https://") ? strona.replace(/\/+$/, "") + (w.token && w.kind !== "cancelled" ? `/#wizyta=${w.token}` : "/") : "";
-  const przycisk = w.recipient === "staff" ? "Otwórz panel" : w.kind === "cancelled" ? "Wybierz nowy termin" : "Zobacz lub odwołaj wizytę";
+  const link = strona.startsWith("https://") ? strona.replace(/\/+$/, "") + (prosba ? `/#prosba=${w.request.id}` : w.token && w.kind !== "cancelled" ? `/#wizyta=${w.token}` : "/") : "";
+  const przycisk = w.recipient === "staff" ? "Otwórz panel" : prosba ? "Odpowiedz salonowi" : w.kind === "cancelled" ? "Wybierz nowy termin" : "Zobacz lub odwołaj wizytę";
   return {
     subject: `${tytul}: ${dzien}, ${w.time}`,
     text: [tytul, opis, "", ...pola.map(([a, b]) => `${a}: ${b}`), ...(link ? ["", `${przycisk}: ${link}`] : []), "", SALON].join("\n"),
