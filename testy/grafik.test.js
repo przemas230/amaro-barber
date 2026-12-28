@@ -35,6 +35,18 @@ test('kliknięcie wolnego miejsca dodaje wizytę o tej godzinie', async () => {
   assert.equal((await wiersze())[0].kiedy, `${czwartek} 10:30`);
   assert.match(await kolumna(s, czwartek).innerText(), /Nowa Klientka/); assert.deepEqual(s.bledy, []);
 });
+test('grafik pokazuje, ile czasu jest wolne przed, między i po wizytach', async () => {
+  await dodaj({ p_time: '11:00' }); await dodaj({ p_time: '12:45', p_phone: '600100201' }); await dodaj({ p_time: '13:45', p_phone: '600100202' });
+  const s = await otworz(); await panel(s); const luki = d => kolumna(s, d).locator('.grafik-wolne').allInnerTexts();
+  assert.deepEqual(await luki(sroda), ['1 godz.', '45 min', '6 godz. 15 min'], 'wizyty jedna po drugiej nie mają luki');
+  assert.deepEqual(await luki(czwartek), ['11 godz.']);
+  assert.equal(await s.locator('.grafik-kolumna').last().locator('.grafik-wolne').count(), 0, 'niedziela jest wolna od pracy');
+  // Miniony czas się nie liczy, a dziś liczymy od teraz.
+  const licz = (data, minuty) => s.evaluate(([d, m]) => wolneMiedzyWizytami([], { open: true, start: '10:00', end: '21:00' }, d, { data: '2027-01-05', minuty: m }), [data, minuty]);
+  assert.deepEqual([await licz('2027-01-04', 700), await licz('2027-01-05', 1202), await licz('2027-01-05', 1250)], [[], [[1205, 1260]], []]);
+  // Kliknięcie w sam napis dodaje wizytę.
+  const p = await punkt(s, sroda, '12:22'); await s.mouse.click(p.x, p.y); assert.equal(await s.inputValue('#w-godzina'), '12:15'); assert.deepEqual(s.bledy, []);
+});
 test('przeciągnięcie wizyty myszą zmienia dzień i godzinę i nie otwiera formularza', async () => {
   await dodaj({ p_time: '11:00' }); const s = await otworz(); await panel(s);
   const a = await punkt(s, sroda, '11:10'), b = await punkt(s, czwartek, '12:10');
