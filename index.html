@@ -71,6 +71,16 @@ tailwind.config = {
 .grafik-przerwa { border-left-color: #4b5563; color: #1f2937; background: repeating-linear-gradient(135deg, #e5e7eb 0 8px, #f3f4f6 8px 16px); }
 .grafik-przesuwana { opacity: .85; z-index: 3; cursor: grabbing; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 
+/* Lista „Wizyty”: złoty pasek na każdy dzień i osobna karta na każdą wizytę, z kolorem statusu po lewej. */
+#my-bookings-list > .dzien { margin-top: 2rem; }
+#my-bookings-list > .dzien:first-child, #my-bookings-list > .miesiac + .dzien { margin-top: .75rem; }
+.dzien-pasek { position: sticky; top: 0; z-index: 10; border-radius: 12px; padding: 8px 14px; }
+.miesiac { display: flex; align-items: center; gap: 10px; margin-top: 2rem; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+.miesiac::before, .miesiac::after { content: ""; flex: 1; height: 1px; background: var(--text-muted); opacity: .4; }
+.karta-wizyty { border: 1px solid color-mix(in srgb, var(--text-main) 24%, transparent); border-left: 6px solid #6b7280; border-radius: 14px; padding: 12px 14px; color: var(--text-main); background: color-mix(in srgb, var(--text-main) 6%, var(--bg-card)); }
+.karta-confirmed { border-left-color: #10b981; }
+.karta-pending { border-left-color: #f59e0b; }
+
 /* MOTYW JASNY (AGATA) */
 body.theme-light {
     --bg-main: #fcfbfa;
@@ -1944,10 +1954,13 @@ function validateEmailMask(input, koniec=false){
 // JEDNOLINIJKOWA STATYSTYKA HISTORII KLIENTA (ZACZYNA SIĘ OD NOWEJ LINII)
 function buildOneLineClientSummary(phone, excludeId, defaultFreq){
     if(!phone) return '';
-    const hist = bookings.filter(x => x.clientPhone === phone && x.id !== excludeId && x.status !== 'no_show').sort((a,b) => b.date.localeCompare(a.date));
+    // Historia sprzed tej wizyty, a na liście klientów sprzed tej chwili. Późniejsze zapisy to jeszcze nie „poprzednia wizyta”.
+    const ta = excludeId && bookings.find(x => x.id === excludeId);
+    const hist = bookings.filter(x => x.clientPhone === phone && x.id !== excludeId && x.kind !== 'break' && x.status !== 'no_show'
+        && (ta ? x.date + x.time < ta.date + ta.time : terminMinal(x.date, x.time))).sort((a,b) => (b.date + b.time).localeCompare(a.date + a.time));
     if(hist.length === 0){
         return `<div class="mt-1.5 pt-1.5 border-t text-[12px] t-muted block" style="border-color: var(--border-col);">
-            📊 Pierwsza wizyta • Zalecany cykl: co ${defaultFreq || 4} tyg.
+            ${ta ? 'Pierwsza wizyta' : 'Jeszcze bez odbytej wizyty'} • Zalecany cykl: co ${defaultFreq || 4} tyg.
         </div>`;
     }
     let cycleWeeks = defaultFreq || 3;
@@ -1958,8 +1971,8 @@ function buildOneLineClientSummary(phone, excludeId, defaultFreq){
     const avgMin = Math.round(hist.reduce((s,c)=>s+c.durationMin,0)/hist.length);
     const last = hist[0];
     const shortDate = last.date.slice(8,10) + '.' + last.date.slice(5,7);
-    return `<div class="mt-1.5 pt-1.5 border-t text-[12px] font-semibold text-accent block" style="border-color: var(--border-col);">
-        📊 ${hist.length} ${hist.length===1?'wizyta':'wizyty'} • Śr. co ${cycleWeeks} tyg. (${avgMin}m) • Ost.: ${shortDate} – ${escHtml(last.serviceName)} (${escHtml(last.price)})
+    return `<div class="mt-1.5 pt-1.5 border-t text-[12px] t-muted block" style="border-color: var(--border-col);">
+        Wcześniej: ${ileWizyt(hist.length)}, średnio co ${cycleWeeks} tyg. (${avgMin} min) • Poprzednia: ${shortDate} – ${escHtml(last.serviceName)} (${escHtml(last.price)})
     </div>`;
 }
 
@@ -2701,23 +2714,26 @@ function toggleMyBookings(){
 
 let wczesniejszeOtwarte = false;
 function kartaWizyty(b){
-    const koniec = minutesToTime(timeToMinutes(b.time) + (b.durationMin || 60));
-    return `<div class="t-sub p-3 rounded-2xl border space-y-1.5 text-xs">
-        <div class="flex justify-between items-start gap-2"><strong class="text-sm">${b.time}–${koniec}</strong>${etykietaStatusu(b)}</div>
-        <div class="flex justify-between items-start gap-2"><span class="font-brand font-bold">${escHtml(b.serviceName)}</span><span class="font-bold text-accent shrink-0">${escHtml(b.price)}</span></div>
-        ${!currentAdminUser || collabModeActive ? `<div class="t-muted">${escHtml(b.staffName)}</div>` : ''}
-        ${currentAdminUser ? `<div class="text-[12px] font-semibold">Klient: ${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</div>${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}` : ''}
-        ${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="pt-2 border-t space-y-2" style="border-color: var(--border-col);">
+    const koniec = minutesToTime(timeToMinutes(b.time) + (b.durationMin || 60)), guzik = 'touch-scale min-h-[44px] rounded-xl border t-card font-bold';
+    return `<article class="karta-wizyty karta-${b.status} space-y-2 text-xs">
+        <div class="flex justify-between items-center gap-2"><strong class="text-lg leading-tight">${b.time}–${koniec}</strong>${etykietaStatusu(b)}</div>
+        ${currentAdminUser ? `<div class="flex flex-wrap justify-between items-baseline gap-x-2"><strong class="text-sm">${escHtml(b.clientName)}</strong>${b.clientPhone ? `<a href="tel:${escHtml(b.clientPhone)}" class="t-muted font-semibold py-1">${escHtml(telefonTekst(b.clientPhone))}</a>` : ''}</div>` : ''}
+        <div class="flex justify-between items-start gap-2 text-[13px]"><span>${escHtml(b.serviceName)}</span><strong class="shrink-0">${escHtml(b.price)}</strong></div>
+        ${!currentAdminUser || collabModeActive ? `<div class="t-muted">Specjalista: ${escHtml(b.staffName)}</div>` : ''}
+        ${currentAdminUser ? buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks) : ''}
+        ${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="space-y-2 pt-1">
             ${currentAdminUser ? '' : `<div class="grid grid-cols-2 gap-2">${linkiKalendarza(b)}</div>`}
-            <div class="grid grid-cols-2 gap-2"><button onclick="${currentAdminUser ? 'edytujWizyte' : 'zmienTermin'}('${b.id}')" class="py-2.5 rounded-xl border t-card font-bold">Zmień termin</button>
-            <button onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl border text-czerwony font-bold">Odwołaj</button></div>
+            <div class="grid grid-cols-2 gap-2"><button onclick="${currentAdminUser ? 'edytujWizyte' : 'zmienTermin'}('${b.id}')" class="${guzik}">Zmień termin</button>
+            <button onclick="cancelBooking('${b.id}')" class="${guzik} text-czerwony">Odwołaj</button></div>
         </div>` : ''}
-    </div>`;
+    </article>`;
 }
 function sekcjaDnia(iso, wizyty){
-    const dzis = czasSalonu().data, kiedy = iso === dzis ? 'Dziś, ' : iso === przesunDzien(dzis, 1) ? 'Jutro, ' : '';
-    return `<section class="space-y-2" data-dzien="${iso}">
-        <h4 class="sticky top-0 z-10 t-card border-b-2 border-accent py-2 flex justify-between items-center gap-2 text-sm font-bold"><span>${kiedy}${dataTekst(iso)}</span><span class="text-[12px] text-accent shrink-0">${ileWizyt(wizyty.length)}</span></h4>
+    const dzis = czasSalonu().data, kiedy = iso === dzis ? 'Dziś' : iso === przesunDzien(dzis, 1) ? 'Jutro' : '';
+    return `<section class="dzien space-y-3" data-dzien="${iso}">
+        <h4 class="dzien-pasek btn-accent flex justify-between items-center gap-2">
+            <span><span class="block text-lg leading-tight font-bold uppercase">${dataTekst(iso, { weekday:'long' })}</span><span class="block text-[13px] font-semibold">${kiedy ? `${kiedy}, ` : ''}${dataTekst(iso, { day:'numeric', month:'long' })}</span></span>
+            <span class="text-[13px] font-bold shrink-0">${ileWizyt(wizyty.length)}</span></h4>
         ${wizyty.map(kartaWizyty).join('')}
     </section>`;
 }
@@ -2762,7 +2778,7 @@ function renderMyBookings(){
         if(currentAdminUser) html += przerwaMiedzyDniami(nastepny, d);
         nastepny = przesunDzien(d, 1);
         const m = dataTekst(d, { month:'long', year:'numeric' });
-        if(m !== miesiac) html += `<div class="py-1.5 px-3 rounded-xl btn-accent font-brand font-bold text-xs uppercase tracking-wider shadow-sm"><i class="fa-regular fa-calendar mr-1.5" aria-hidden="true"></i> ${miesiac = m}</div>`;
+        if(m !== miesiac) html += `<div class="miesiac">${miesiac = m}</div>`;
         html += sekcjaDnia(d, dni[d]);
     });
     if(!przyszle.length) html += '<p class="text-center py-4 t-muted text-sm">Brak nadchodzących wizyt.</p>';
