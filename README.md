@@ -45,6 +45,12 @@ Fryzjer może poprosić klienta o przyjście o innej godzinie. Wizyta zmienia si
 - Zaproszenia na wolny czas obejmują tylko klientów ze zgodą na zaproszenia.
 - Przy wdrażaniu najpierw wgraj funkcję `wyslij-powiadomienia`, potem migrację 25, na końcu stronę.
 
+## Optymalizacja dnia i zaproszenia
+
+Przycisk **Zoptymalizuj godziny tego dnia** w grafiku proponuje dwa układy: wizyty rano i wieczorem z długą przerwą albo wszystkie razem w środku dnia. Każda wizyta zmienia się najwyżej o 2 godziny i dopiero po zgodzie klienta. Rozpoczęty plan pamięta przeglądarka fryzjera.
+
+Lista **Dawno nie byli** pokazuje klientów ze zgodą na zaproszenia, którym minął czas do kolejnej wizyty. SMS wysyła fryzjer ze swojego telefonu, a baza pamięta datę (migracja 27), więc ta sama osoba wraca na listę dopiero po 30 dniach.
+
 ## Umawianie przez telefon
 
 Klient może w rezerwacji zadzwonić albo poprosić o telefon. Prośba trafia do panelu na listę **Do oddzwonienia**, a fryzjer dostaje e-mail.

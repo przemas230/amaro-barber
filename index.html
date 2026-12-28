@@ -945,11 +945,14 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                         <div class="flex gap-1"><button id="grafik-widok-dzien" onclick="ustawWidokGrafiku('dzien')">Dzień</button><button id="grafik-widok-tydzien" onclick="ustawWidokGrafiku('tydzien')">Tydzień</button></div>
                         <button onclick="dodajWizyte()" class="touch-scale min-h-[40px] px-4 rounded-lg btn-accent text-xs font-bold"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Dodaj wizytę</button>
                     </div>
+                    <button id="plan-dnia-przycisk" type="button" aria-expanded="false" aria-controls="plan-dnia" onclick="pokazPlanDnia()" class="touch-scale min-h-[44px] w-full sm:w-auto px-4 rounded-lg t-card border border-accent text-xs font-bold"><i class="fa-solid fa-wand-magic-sparkles text-accent mr-1.5" aria-hidden="true"></i>Zoptymalizuj godziny tego dnia</button>
+                    <div id="plan-dnia" class="empty:hidden"></div>
                     <div id="grafik-siatka" tabindex="0" role="region" aria-label="Grafik wizyt"></div>
                     <p class="text-[12px] t-muted">Kliknij wolne miejsce, żeby dodać wizytę lub przerwę. Kliknij wizytę, żeby ją zmienić. Myszą możesz ją też przeciągnąć.</p>
                 </div>
 
                 <div id="zageszczanie" class="empty:hidden"></div>
+                <div id="dawno-nie-byli" class="empty:hidden"></div>
 
                 <div class="tylko-admin t-sub p-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -1574,11 +1577,11 @@ async function wczytajKontoPersonelu(){
     kontoKlienta = sesja && !kontoPersonelu ? opiszKonto(sesja.user) : null;
 }
 function wyczyscPanel(){
-    kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {}; poryKlientow = {}; prosby = []; doOddzwonienia = [];
+    kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {}; poryKlientow = {}; prosby = []; doOddzwonienia = []; zaproszeni = {}; planOtwarty = '';
     pendingCollisionBookingId = null;
     document.getElementById('admin-collab-mode').checked = false;
     // Dane klientów nie mogą zostać w stronie po wylogowaniu.
-    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','w-poza','prosby-o-telefon','prosby-klientow','zageszczanie','my-bookings-list','admin-collision-msg'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
+    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','w-poza','prosby-o-telefon','prosby-klientow','zageszczanie','plan-dnia','dawno-nie-byli','my-bookings-list','admin-collision-msg'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
     ['klient','telefon','email','uwagi','opis'].forEach(id => { document.getElementById(`w-${id}`).value = ''; }); formularz = null;
     ['wizyta-modal','admin-dashboard-modal','my-bookings-drawer'].forEach(closeModal);
     resetToDefaultTheme(); updateBookingBadge();
@@ -1600,7 +1603,7 @@ async function pobierzIDaneIPokaz(){
     staff = pub.staff; services = pub.services.map(zCena); galleryPhotos = pub.gallery; holidays = pub.holidays; busySlots = pub.busy;
     bufferTimeMinutes = pub.settings.bufferMin; bookingHorizonDays = pub.settings.horizonDays;
     bookings = (konto ? moje.bookings : moje).map(zCena);
-    poryKlientow = konto ? Object.fromEntries((moje.prefs || []).map(p => [p.phone, p])) : {}; prosby = konto ? moje.requests || [] : []; doOddzwonienia = konto ? moje.callbacks || [] : [];
+    poryKlientow = konto ? Object.fromEntries((moje.prefs || []).map(p => [p.phone, p])) : {}; prosby = konto ? moje.requests || [] : []; doOddzwonienia = konto ? moje.callbacks || [] : []; zaproszeni = konto ? moje.reminded || {} : {};
     clientPrivateNotes = konto ? Object.fromEntries(moje.notes.map(n => [`${n.staffId}|${n.phone}`, n.note])) : {};
     if(!staff.some(s => s.id === selectedStaff)) selectedStaff = staff[0]?.id;
     if(konto){
