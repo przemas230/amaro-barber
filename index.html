@@ -875,6 +875,10 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="dzwoneczek" aria-label="Powiadomienia" onclick="otworzPowiadomienia()" class="touch-scale relative w-11 h-11 rounded-xl t-card border flex items-center justify-center">
+                    <i class="fa-solid fa-bell text-accent text-base" aria-hidden="true"></i>
+                    <span id="dzwoneczek-ile" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-red-600 text-white text-[12px] font-bold flex items-center justify-center shadow hidden">0</span>
+                </button>
                 <button onclick="handleAdminLogout()" class="touch-scale px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[12px] font-bold flex items-center gap-1 shadow-sm">
                     <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Wyloguj
                 </button>
@@ -918,6 +922,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 
             <!-- ZAKŁADKA 1: KALENDARZ I ZATWIERDZANIE -->
             <div id="admin-section-calendar" class="admin-sec space-y-4">
+                <div id="zacheta-powiadomien" class="empty:hidden"></div>
                 <div id="admin-pending-alert-box" class="bg-amber-500/10 border-2 border-amber-400 rounded-2xl p-3.5 space-y-2.5 hidden">
                     <div class="flex items-center justify-between gap-2">
                         <h4 class="text-xs font-bold text-bursztyn"><i class="fa-solid fa-bell mr-1" aria-hidden="true"></i> Nowe wizyty oczekujące na zatwierdzenie:</h4>
@@ -1218,6 +1223,30 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
     </div>
 </div>
 
+<!-- POWIADOMIENIA FRYZJERA (plik powiadomienia.js) -->
+<div id="powiadomienia-modal" onclick="if(event.target===this) closeModal(this.id)" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="t-card border rounded-3xl max-w-lg w-full shadow-2xl flex flex-col max-h-[94vh] max-h-[94dvh] relative overflow-hidden">
+        <button aria-label="Zamknij" onclick="closeModal('powiadomienia-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center z-10"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <div class="p-4 t-sub border-b shrink-0 pr-16"><h3 class="font-brand text-base font-bold">Powiadomienia</h3></div>
+        <div class="modal-scroll overflow-y-auto p-4 space-y-4 flex-grow">
+            <div id="powiadomienia-urzadzenie" class="t-sub border rounded-2xl p-3.5 space-y-2.5 text-sm"></div>
+            <div id="powiadomienia-lista" class="space-y-2"></div>
+            <div class="t-sub border rounded-2xl p-3.5 space-y-3 text-sm">
+                <h4 class="font-bold">Ustawienia na wszystkich Twoich urządzeniach</h4>
+                <label class="flex items-center gap-3 min-h-[44px] cursor-pointer"><input type="checkbox" id="p-cisza" onchange="zapiszUstawieniaPush()"><span>Cisza o wybranych godzinach</span></label>
+                <div id="p-godziny" class="hidden space-y-2">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label for="p-od" class="block text-xs font-bold mb-1">Od</label><input type="time" id="p-od" value="21:00" onchange="zapiszUstawieniaPush()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                        <div><label for="p-do" class="block text-xs font-bold mb-1">Do</label><input type="time" id="p-do" value="08:00" onchange="zapiszUstawieniaPush()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                    </div>
+                    <p class="text-xs t-muted">Po ciszy przyjdzie jedno podsumowanie.</p>
+                </div>
+                <label class="flex items-center gap-3 min-h-[44px] cursor-pointer"><input type="checkbox" id="p-ukryj" onchange="zapiszUstawieniaPush()"><span>Ukryj imię klienta i szczegóły w powiadomieniu</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- MODAL 5: OPINIE GOOGLE (NA ŻYWO) -->
 <div id="reviews-modal" onclick="if(event.target===this) closeModal(this.id)" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="t-card border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh] relative">
@@ -1292,6 +1321,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 <script src="grafik.js"></script>
 <script src="podpowiedzi.js"></script>
 <script src="telefon.js"></script>
+<script src="powiadomienia.js"></script>
 <script src="konto.js"></script>
 <script>
 // === CZĘŚĆ 4: DANE BAZOWE, OPINIE GOOGLE ORAZ SILNIK ANIMOWANYCH NOŻYCZEK SVG ===
@@ -1550,9 +1580,10 @@ function wyczyscPanel(){
     pendingCollisionBookingId = null;
     document.getElementById('admin-collab-mode').checked = false;
     // Dane klientów nie mogą zostać w stronie po wylogowaniu.
-    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','w-poza','prosby-o-telefon','prosby-klientow','przypomnienia','zageszczanie','plan-dnia','dawno-nie-byli','my-bookings-list','admin-collision-msg'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
+    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','w-poza','prosby-o-telefon','prosby-klientow','przypomnienia','zageszczanie','plan-dnia','dawno-nie-byli','my-bookings-list','admin-collision-msg','powiadomienia-lista'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
     ['klient','telefon','email','uwagi','opis'].forEach(id => { document.getElementById(`w-${id}`).value = ''; }); formularz = null;
-    ['wizyta-modal','admin-dashboard-modal','my-bookings-drawer'].forEach(closeModal);
+    ['wizyta-modal','powiadomienia-modal','admin-dashboard-modal','my-bookings-drawer'].forEach(closeModal);
+    wyczyscSprawy();
     resetToDefaultTheme(); updateBookingBadge();
     odswiezDane().catch(()=>{});
 }
@@ -1566,12 +1597,12 @@ function odswiezDane(){
 }
 async function pobierzIDaneIPokaz(){
     const konto = kontoPersonelu, klient = kontoKlienta, tokeny = mojeTokeny();
-    const [pub, moje] = await Promise.all([ bazaRpc('public_data'),
-        konto ? bazaRpc('staff_data') : tokeny.length || klient ? bazaRpc('my_bookings', {p_tokens:tokeny}) : [] ]);
+    const [pub, moje, noweZBazy] = await Promise.all([ bazaRpc('public_data'),
+        konto ? bazaRpc('staff_data') : tokeny.length || klient ? bazaRpc('my_bookings', {p_tokens:tokeny}) : [], konto ? pobierzSprawy() : BRAK_SPRAW ]);
     if(konto !== kontoPersonelu || klient !== kontoKlienta) return; // w trakcie pobierania ktoś się zalogował albo wylogował
     staff = pub.staff; services = pub.services.map(zCena); galleryPhotos = pub.gallery; holidays = pub.holidays; busySlots = pub.busy;
     bufferTimeMinutes = pub.settings.bufferMin; bookingHorizonDays = pub.settings.horizonDays;
-    bookings = (konto ? moje.bookings : moje).map(zCena);
+    bookings = (konto ? moje.bookings : moje).map(zCena); sprawy = noweZBazy;
     poryKlientow = konto ? Object.fromEntries((moje.prefs || []).map(p => [p.phone, p])) : {}; prosby = konto ? moje.requests || [] : []; doOddzwonienia = konto ? moje.callbacks || [] : []; zaproszeni = konto ? moje.reminded || {} : {};
     clientPrivateNotes = konto ? Object.fromEntries(moje.notes.map(n => [`${n.staffId}|${n.phone}`, n.note])) : {};
     if(!staff.some(s => s.id === selectedStaff)) selectedStaff = staff[0]?.id;
@@ -1580,11 +1611,12 @@ async function pobierzIDaneIPokaz(){
     }
     daneWczytane = true;
     pokazDane();
+    sprawdzUrzadzenie();
 }
 const otwarte = id => !document.getElementById(id).classList.contains('hidden');
 const piszeW = id => document.getElementById(id).contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
 function pokazDane(){
-    renderZones(); renderCategoryTabs(); renderServices(); renderTeamSection(); renderGallery(); renderHoursDisplay(); updateBookingBadge();
+    renderZones(); renderCategoryTabs(); renderServices(); renderTeamSection(); renderGallery(); renderHoursDisplay(); updateBookingBadge(); renderDzwoneczek();
     if(otwarte('booking-modal') && selectedService){
         const srv = services.find(s => s.id === selectedService.id);
         if(!srv){ closeModal('booking-modal'); showToast('Ta usługa nie jest już dostępna.', true); }
@@ -2242,6 +2274,7 @@ async function handleAdminLogin(){
 }
 
 async function handleAdminLogout(){
+    await odlaczUrzadzenie(false);
     if(baza) await baza.auth.signOut({ scope:'local' });
     wyczyscPanel();
     showToast('Wylogowano z panelu administratora.');
@@ -2283,6 +2316,7 @@ function openAdminDashboard(){
     renderAdminGalleryManager();
     renderAdminPendingBox(); renderTelefony(); renderProsby(); renderPrzypomnienia(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
     openModal('admin-dashboard-modal');
+    poOtwarciuPanelu();
 }
 
 function toggleCollabMode(active){
@@ -2882,7 +2916,7 @@ async function uruchomAplikacje(){
     // Link z e-maila: #wizyta=identyfikator. Usuwamy go z paska adresu, żeby nie trafił do historii.
     const zLinku = location.hash.match(/^#wizyta=([0-9a-f-]{36})$/i);
     if(zLinku){ dodajToken(zLinku[1]); history.replaceState(null, '', location.pathname); }
-    const prosba = prosbaZAdresu();
+    const prosba = prosbaZAdresu(), sprawa = sprawaZAdresu();
     if(history.state?.okno) history.replaceState(null, ''); // odświeżenie przy otwartym oknie
     applyTheme(null); updateBookingBadge();
     initGoogleReviews(); initScissorsAndScrollEngine();
@@ -2896,6 +2930,7 @@ async function uruchomAplikacje(){
     if(currentAdminUser) applyTheme(currentAdminUser.id);
     if(prosba && daneWczytane) pokazProsbe(prosba);
     if(zLinku && daneWczytane && !kontoPersonelu) toggleMyBookings();
+    if(sprawa) otworzSprawe(sprawa);
     dokonczGoogle();
     setInterval(() => { if(!document.hidden && (kontoPersonelu || ++uruchomAplikacje.takt % 2 === 0)) sprobujOdswiezyc(); }, 30000);
     document.addEventListener('visibilitychange', () => { if(!document.hidden) sprobujOdswiezyc(); });
