@@ -130,3 +130,26 @@ test('funkcja z kodem przyjmuje tylko zapytania podpisane przez Supabase', async
   assert.equal(await podpisPoprawny('{}', new Headers(), sekret), false);
   assert.equal(await podpisPoprawny('{}', n('{}'), undefined), false);
 });
+
+test('fryzjer zmienia profil drugiej osoby, ale nie widzi jej wizyt i klientów', async () => {
+  const id = await wizyta(); await wizyta({ p_service: 1, p_time: '10:00', p_name: 'Klientka Agaty' });
+  const przed = (await pool.query("select to_jsonb(s) j from staff s where id='arek'")).rows[0].j;
+  const usluga = (await pool.query('select to_jsonb(s) j from services s where id=52')).rows[0].j;
+  try {
+    await rob(AGATA, 'staff_save_profile', { p_staff: 'arek', p_data: { blockedDates: [nastepny], accent: '#059669' } });
+    await rob(AGATA, 'staff_save_service', { p_id: 52, p_staff: null, p_name: null, p_desc: null, p_duration: 80, p_freq: 3, p_price_from: 110, p_price_to: null });
+    const po = (await pool.query("select * from staff where id='arek'")).rows[0];
+    assert.deepEqual([po.blocked_dates, po.accent, po.schedule], [[nastepny], '#059669', przed.schedule]);
+    assert.equal((await pool.query('select duration_min from services where id=52')).rows[0].duration_min, 80);
+    await odrzuca(zapis({ p_date: nastepny }), /nie przyjmuje/);
+  } finally {
+    await pool.query("update staff set blocked_dates=$1, accent=$2 where id='arek'", [JSON.stringify(przed.blocked_dates), przed.accent]);
+    await pool.query('update services set duration_min=$1, price_from=$2, price_to=$3 where id=52', [usluga.duration_min, usluga.price_from, usluga.price_to]);
+  }
+  assert.deepEqual((await rob(AGATA, 'staff_data', {})).bookings.map(b => b.clientName), ['Klientka Agaty']);
+  await odrzuca(wizyta({ p_id: id }, AGATA), /uprawnień/); await odrzuca(przerwa({}, AGATA), /uprawnień/);
+  await odrzuca(rob(AGATA, 'staff_save_note', { p_staff: 'arek', p_phone: '600100200', p_note: 'x' }), /uprawnień/);
+  await odrzuca(rob(AGATA, 'staff_save_profile', { p_staff: 'nikt', p_data: {} }), /uprawnień/);
+  await odrzuca(rob(KLIENT, 'staff_save_profile', { p_staff: 'arek', p_data: {} }), /uprawnień/);
+  await odrzuca(rob(KLIENT, 'staff_delete_service', { p_id: 52 }), /uprawnień/);
+});

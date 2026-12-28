@@ -137,8 +137,6 @@ test('fryzjer bez roli admina zarządza tylko sobą', async () => {
   await jako(AGATA, 'select staff_approve($1)', [[arek.id, agata.id]]);
   const r = await pool.query('select staff_id,status from bookings order by staff_id'); assert.deepEqual(r.rows.map(x => x.status), ['confirmed', 'pending']);
   await odrzuca(jako(AGATA, 'select admin_save_settings(0,365)'), /administrator/);
-  await odrzuca(jako(AGATA, 'select staff_save_service(52,null,null,null,30,4,1,1)'), /uprawnień/);
-  await odrzuca(jako(AGATA, 'select staff_save_profile($1,$2)', ['arek', { theme: 'light' }]), /uprawnień/);
 });
 test('wydłużenie przesuwa następną wizytę w całości albo wcale', async () => {
   const a = await zapis({ time: '10:00' }), b = await zapis({ time: '11:30' });

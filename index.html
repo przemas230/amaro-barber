@@ -865,6 +865,8 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
         <!-- ZAWARTOŚĆ ZAKŁADEK ADMINA -->
         <div class="modal-scroll p-3 sm:p-5 overflow-y-auto space-y-5 flex-grow">
             
+            <p id="cudzy-profil" role="status" class="hidden bg-accent-soft border border-accent rounded-2xl p-3 text-xs">Zmieniasz profil innej osoby: <strong id="cudzy-profil-osoba"></strong>. Możesz ustawić godziny, urlop, wygląd i cennik. Wizyty i klientów widzi tylko ta osoba i administrator.</p>
+
             <!-- ZAKŁADKA 1: KALENDARZ I ZATWIERDZANIE -->
             <div id="admin-section-calendar" class="admin-sec space-y-4">
                 <div id="admin-pending-alert-box" class="bg-amber-500/10 border-2 border-amber-400 rounded-2xl p-3.5 space-y-2.5 hidden">
@@ -884,7 +886,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                     </div>
                 </div>
 
-                <div class="t-sub border rounded-2xl p-3 space-y-3 min-w-0">
+                <div class="tylko-swoje t-sub border rounded-2xl p-3 space-y-3 min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="przesunGrafik(-1)" aria-label="Wcześniej" class="touch-scale w-10 h-10 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                         <button onclick="wybierzDzienGrafiku(czasSalonu().data)" class="touch-scale min-h-[40px] px-3 rounded-lg t-card border text-xs font-bold">Dziś</button>
@@ -954,13 +956,13 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                                     </div>
                                 </div>
                             </div>
-                            <div>
+                            <div class="tylko-swoje">
                                 <h5 class="text-[12px] font-bold t-muted mb-1.5">Zaplanowane wizyty:</h5>
                                 <div id="admin-day-bookings-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
                             </div>
                         </div>
 
-                        <button onclick="dodajWizyte()" class="touch-scale w-full py-2.5 rounded-xl btn-accent font-bold text-xs">Dodaj wizytę w tym dniu</button>
+                        <button onclick="dodajWizyte()" class="tylko-swoje touch-scale w-full py-2.5 rounded-xl btn-accent font-bold text-xs">Dodaj wizytę w tym dniu</button>
                     </div>
                 </div>
             </div>
@@ -1146,7 +1148,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                 </div>
 
                 <!-- 5. ZMIANA HASŁA -->
-                <div class="t-sub p-4 rounded-2xl border space-y-2.5 text-xs">
+                <div class="tylko-swoje t-sub p-4 rounded-2xl border space-y-2.5 text-xs">
                     <h4 class="font-bold text-sm"><i class="fa-solid fa-key text-accent mr-1" aria-hidden="true"></i> Zmień hasło do swojego profilu</h4>
                     <div class="flex gap-2">
                         <input type="password" id="admin-new-pass" aria-label="Nowe hasło" autocomplete="new-password" placeholder="Nowe hasło (min. 10 znaków)" class="flex-1 t-card border rounded-xl p-2 text-xs">
@@ -1546,8 +1548,7 @@ async function pobierzIDaneIPokaz(){
     clientPrivateNotes = konto ? Object.fromEntries(moje.notes.map(n => [`${n.staffId}|${n.phone}`, n.note])) : {};
     if(!staff.some(s => s.id === selectedStaff)) selectedStaff = staff[0]?.id;
     if(konto){
-        const id = currentAdminUser && mozeZarzadzac(currentAdminUser.id) ? currentAdminUser.id : konto.staffId;
-        currentAdminUser = staff.find(s => s.id === id) || staff.find(s => mozeZarzadzac(s.id)) || null;
+        currentAdminUser = staff.find(s => s.id === currentAdminUser?.id) || staff.find(s => s.id === konto.staffId) || staff.find(s => mozeZarzadzac(s.id)) || null;
     }
     daneWczytane = true;
     pokazDane();
@@ -1649,6 +1650,7 @@ function closeModal(id){
     const [{ powrot }] = otwarteOkna.splice(nr, 1);
     document.getElementById(id).classList.add('hidden');
     pilnujOkien();
+    if(id === 'admin-dashboard-modal') wrocDoSwojegoProfilu();
     setTimeout(pilnujHistorii); // drugie okno mogło się otworzyć zaraz po tym
     const cel = powrot?.isConnected ? powrot : powrot?.dataset?.f && document.querySelector(`[data-f="${CSS.escape(powrot.dataset.f)}"]`);
     if(cel) cel.focus({ preventScroll:true });
@@ -2213,18 +2215,30 @@ async function handleAdminLogout(){
 }
 
 function switchAdminProfile(id){
-    if(!mozeZarzadzac(id)) return;
     currentAdminUser = staff.find(s=>s.id===id) || currentAdminUser;
     applyTheme(currentAdminUser.id);
     openAdminDashboard();
 }
 
+// Po zamknięciu panelu pasek strony i lista „Wizyty” znowu pokazują zalogowaną osobę, a nie tę, której profil zmieniała.
+function wrocDoSwojegoProfilu(){
+    if(!currentAdminUser || mozeZarzadzac(currentAdminUser.id)) return;
+    currentAdminUser = staff.find(s=>s.id===kontoPersonelu.staffId) || currentAdminUser;
+    applyTheme(currentAdminUser.id); updateBookingBadge();
+}
+
 function openAdminDashboard(){
     if(!currentAdminUser) return;
-    const dostepni = staff.filter(s=>mozeZarzadzac(s.id)), opcje = dostepni.map(s=>`<option value="${escHtml(s.id)}" ${s.id===currentAdminUser.id?'selected':''}>${escHtml(s.name)} (${escHtml(s.role)})</option>`).join('');
+    // Profil (godziny, urlop, wygląd, cennik) zmienia każdy fryzjer. Wizyty i klientów widzi tylko właściciel profilu i administrator.
+    const pelne = mozeZarzadzac(currentAdminUser.id), opcje = staff.map(s=>`<option value="${escHtml(s.id)}" ${s.id===currentAdminUser.id?'selected':''}>${escHtml(s.name)} (${escHtml(s.role)})</option>`).join('');
     document.getElementById('admin-profile-switcher').innerHTML = opcje;
-    document.getElementById('admin-profile-switcher').disabled = dostepni.length < 2;
+    document.getElementById('admin-profile-switcher').disabled = staff.length < 2;
     document.querySelectorAll('.tylko-admin').forEach(el=>el.classList.toggle('hidden', !kontoPersonelu.isAdmin));
+    document.querySelectorAll('.tylko-swoje').forEach(el=>el.classList.toggle('hidden', !pelne));
+    document.getElementById('cudzy-profil').classList.toggle('hidden', pelne);
+    document.getElementById('cudzy-profil-osoba').textContent = currentAdminUser.name;
+    if(!pelne && otwarte('admin-section-crm')) switchAdminTab('calendar');
+    document.getElementById('admin-tab-crm').classList.toggle('hidden', !pelne);
     document.getElementById('theme-staff-name').textContent = currentAdminUser.name;
     document.getElementById('admin-theme-selector').value = currentAdminUser.theme || 'light';
     document.getElementById('admin-color-picker').value = currentAdminUser.accent || '#c5a059';
@@ -2249,6 +2263,7 @@ function switchAdminTab(tab){
     document.querySelectorAll('.admin-tab').forEach(t=>t.setAttribute('aria-pressed', t.id===`admin-tab-${tab}`));
     const zakladka=document.getElementById(`admin-tab-${tab}`);
     zakladka.className="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold btn-accent whitespace-nowrap shrink-0";
+    document.getElementById('admin-tab-crm').classList.toggle('hidden', !mozeZarzadzac(currentAdminUser?.id));
     zakladka.scrollIntoView({ block:'nearest', inline:'center' });
     document.getElementById(`admin-section-${tab}`).classList.remove('hidden');
 }

@@ -103,7 +103,21 @@ test('Agata widzi tylko swoje wizyty i nie ma ustawień administratora', async (
   await k.waitForFunction('bookings.length===2');
   const s = await otworz(); await panel(s, 'agata@example.com');
   assert.deepEqual(await s.evaluate(() => [bookings.map(b => b.staffId), currentAdminUser.id, document.getElementById('admin-profile-switcher').disabled,
-    [...document.querySelectorAll('.tylko-admin')].every(e => e.classList.contains('hidden')), document.querySelectorAll('.tylko-admin').length]), [['agata'], 'agata', true, true, 4]);
+    [...document.querySelectorAll('.tylko-admin')].every(e => e.classList.contains('hidden')), document.querySelectorAll('.tylko-admin').length]), [['agata'], 'agata', false, true, 4]);
+});
+test('Agata ustawia Arkowi urlop pod jego nieobecność, ale nie widzi jego klientów', async () => {
+  const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/);
+  const s = await otworz(); await panel(s, 'agata@example.com');
+  await s.click('#admin-tab-crm'); await s.selectOption('#admin-profile-switcher', 'arek');
+  assert.ok(await s.isVisible('#cudzy-profil')); assert.ok(await s.isVisible('#admin-section-calendar'));
+  for (const co of ['#admin-tab-crm', '#grafik-siatka', '#admin-day-bookings-list']) assert.equal(await s.isVisible(co), false, co);
+  await s.click('#admin-tab-gallery'); assert.equal(await s.isVisible('#admin-new-pass'), false); await s.click('#admin-tab-calendar');
+  assert.doesNotMatch(await s.locator('#admin-dashboard-modal').innerText(), /Jan Testowy|600 ?100 ?200/);
+  await s.click('#admin-block-day-btn'); await toast(s, /Zablokowano dzień/);
+  assert.deepEqual((await pool.query("select id from staff where blocked_dates ? $1", [dzien])).rows, [{ id: 'arek' }]);
+  await s.evaluate(() => closeModal('admin-dashboard-modal'));
+  assert.equal(await s.evaluate(() => currentAdminUser.id), 'agata'); assert.deepEqual(s.bledy, []);
+  await s.evaluate(() => openAdminDashboard()); assert.ok(await s.isVisible('#grafik-siatka')); assert.ok(await s.isVisible('#admin-tab-crm'));
 });
 test('fryzjer zatwierdza, edytuje, wydłuża z przesunięciem i odwołuje', async () => {
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/); await rezerwuj(k, { godzina: '14:00' }); await k.waitForFunction('bookings.length===2');

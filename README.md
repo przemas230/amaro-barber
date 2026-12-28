@@ -33,6 +33,8 @@ select id, 'arek', true, email from auth.users where email = 'twoj@email.pl';
 
 Samo konto bez drugiego kroku nie daje żadnego dostępu.
 
+Fryzjer widzi tylko swoje wizyty i swoich klientów. W panelu może przełączyć się na profil innej osoby i zmienić jej godziny, urlop, wygląd i cennik, na przykład pod jej nieobecność. Administrator widzi wszystko.
+
 ## E-maile
 
 W Supabase, w sekretach funkcji (**Edge Functions > Secrets**), ustaw:
