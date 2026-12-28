@@ -15,7 +15,7 @@ Aplikacja do zapisów salonu AMARO w Lublinie. Klient rezerwuje wizytę bez zak�
 | `podpowiedzi.js` | Polecane terminy, pory klientów, prośby o inną godzinę i zagęszczanie dnia |
 | `telefon.js` | Prośby klientów o telefon, godziny przed otwarciem i po zamknięciu, zwalnianie zajętego terminu |
 | `konto.js` | Logowanie klienta i zmiana terminu wizyty |
-| `google-opinie-config.js` | Klucz do opinii Google |
+| `supabase/functions/opinie-google/` | Opinie z Google, bez pokazywania klucza |
 | `supabase/migrations/` | Budowa bazy: tabele, uprawnienia, dane startowe |
 | `supabase/functions/wyslij-powiadomienia/` | Wysyłka e-maili przez Resend |
 | `supabase/functions/wyslij-kod/` | Wysyłka kodu logowania SMS-em przez SMSAPI |
@@ -63,6 +63,10 @@ W Supabase, w sekretach funkcji (**Edge Functions > Secrets**), ustaw:
 - `ADRES_STRONY`: adres aplikacji, na przykład `https://twojadomena.pl`. Bez niego linki prowadzą do wersji próbnej.
 
 Dopóki nie ma klucza, wiadomości nie wychodzą. Starsze niż dzień są pomijane.
+
+## Opinie Google
+
+Funkcja `opinie-google` pobiera z Google ocenę i do 5 opinii. Klucz trzymaj tylko w sekretach funkcji jako `GOOGLE_PLACES_KEY`. W Google Cloud ogranicz go do **Places API (New)** i ustaw dzienny limit zapytań. Ograniczenie „Witryny” tu nie działa, bo pyta serwer, a nie przeglądarka. Funkcję wdrażaj z `verify_jwt = false`. Odpowiada tylko stronie próbnej i adresowi z `ADRES_STRONY`.
 
 ## Dane klientów
 

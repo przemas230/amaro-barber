@@ -2,7 +2,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const { execFileSync } = require('node:child_process');
-const { otworz, zaloguj, zamknij } = require('./przegladarka.js');
+const { otworz, zaloguj, zamknij, siec } = require('./przegladarka.js');
 before(() => execFileSync('sh', [__dirname + '/baza-testowa.sh'], { stdio: 'inherit' }));
 after(zamknij);
 
@@ -111,21 +111,33 @@ test('plakietka hostingu nie zasłania przycisków zapisu na telefonie', async (
   await s.evaluate(() => openBookingModal(52)); assert.ok(await wolny('#confirm-booking-btn'));
 });
 
-test('bez klucza Google panel pokazuje kroki z adresem tej strony, a z kluczem nie', async () => {
-  for (const [klucz, widac] of [['', true], ['TEST', false]]) {
+test('opinie Google: panel tłumaczy błąd, a kroki pokazuje tylko bez klucza', async () => {
+  for (const [blad, komunikat, kroki] of [['brak_klucza', 'czekają na klucz', true], ['limit', 'limit zapytań', false], ['nieznany', 'Spróbuj za chwilę', false]]) {
+    siec.opinie = { blad };
     const s = await otworz({ viewport: { width: 390, height: 844 } });
-    await s.evaluate(k => { GOOGLE_CFG.apiKey = k; }, klucz);
     await zaloguj(s, 'admin@example.com'); await s.waitForFunction(() => currentAdminUser);
-    await s.evaluate(() => { switchAdminTab('gallery'); googleReviewsPromise = null; });
+    await s.evaluate(() => switchAdminTab('gallery'));
     await s.click('text=Sprawdź połączenie');
-    await s.waitForTimeout(300);
-    assert.equal(await s.locator('#google-key-steps').isVisible(), widac);
-    if (widac) {
-      assert.equal(await s.locator('#google-key-origin').textContent(), 'https://amaro.test/*');
-      assert.ok(await s.locator('#google-key-steps').evaluate(e => e.scrollWidth <= e.clientWidth), 'nic nie wystaje');
-      if (process.env.ZRZUT) await s.locator('#google-key-steps').locator('..').screenshot({ path: process.env.ZRZUT });
-    }
+    await s.waitForFunction(() => googleReviews.status === 'error');
+    assert.match(await s.locator('#google-api-status').textContent(), new RegExp(komunikat));
+    assert.equal(await s.locator('#google-key-steps').isVisible(), kroki);
+    assert.ok(await s.locator('#opinie-preview a').count(), 'klient dostaje link do Map');
     assert.deepEqual(s.bledy, []);
     await s.context().close();
   }
+});
+test('opinie Google: ocena i recenzje z funkcji, obcy kod w treści się nie wykonuje', async () => {
+  const o = { autor: 'TEST <b>A</b>', profil: 'https://www.google.com/maps/contrib/1', zdjecie: 'javascript:alert(1)', ocena: 5, kiedy: 'rok temu', tresc: '<img src=x onerror="window.xss=1">' };
+  siec.opinie = { ocena: 4.8, liczba: 66, opinie: [o, { ...o, profil: 'javascript:alert(1)', ocena: 1 }, o] };
+  const s = await otworz();
+  await s.locator('#opinie').scrollIntoViewIfNeeded();
+  await s.waitForFunction(() => googleReviews.status === 'ready');
+  assert.equal(await s.locator('#hero-google-rating').textContent(), '4,8');
+  assert.match(await s.locator('#hero-google-count').textContent(), /66/);
+  assert.equal(await s.locator('#opinie-preview article').count(), 2);
+  assert.equal(await s.locator('#reviews-list-container article').count(), 3);
+  assert.equal(await s.locator('#opinie-preview img, #opinie-preview a[href^=javascript]').count(), 0);
+  assert.equal(await s.evaluate(() => window.xss), undefined);
+  assert.ok(!(await s.evaluate(() => JSON.stringify(localStorage))).includes('TEST'), 'opinie nie są zapisywane');
+  assert.deepEqual(s.bledy, []);
 });
