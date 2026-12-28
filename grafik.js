@@ -51,10 +51,20 @@ function renderGrafik(){
             return `<div class="grafik-kolumna" data-staff="${escHtml(k.staffId)}" data-date="${k.date}" style="height:${wys}px">
                 ${zamkniete.filter(([a, b]) => b > a).map(([a, b]) => `<i class="grafik-zamkniete" style="top:${y(a)}px;height:${(b - a) * PX_NA_MINUTE}px"></i>`).join('')}
                 ${k.date === dzis.data && dzis.minuty > start && dzis.minuty < koniec ? `<i class="grafik-teraz" style="top:${y(dzis.minuty)}px"></i>` : ''}
+                ${wolneMiedzyWizytami(wpisy[i], g, k.date, dzis).map(([a, b]) => `<i class="grafik-wolne" style="top:${y(a)}px;height:${(b - a) * PX_NA_MINUTE - 1}px"><span>${formatDuration(b - a)}</span></i>`).join('')}
                 ${wpisy[i].map(b => wpisGrafiku(b, y)).join('')}
             </div>`;
         }).join('')}
     </div>`);
+}
+// Wolny czas w godzinach pracy: przed pierwszą wizytą, między wizytami i po ostatniej. Miniony czas pomijamy.
+function wolneMiedzyWizytami(wpisy, g, data, dzis){
+    if(!g.open || data < dzis.data) return [];
+    const koniec = timeToMinutes(g.end), luki = [];
+    let od = Math.max(timeToMinutes(g.start), data === dzis.data ? Math.ceil(dzis.minuty / 5) * 5 : 0);
+    const zajete = wpisy.filter(b => czynna(b) || b.status === 'completed').map(b => [timeToMinutes(b.time), timeToMinutes(b.time) + b.durationMin]).sort((a, b) => a[0] - b[0]);
+    [...zajete, [koniec, koniec]].forEach(([a, b]) => { const do_ = Math.min(a, koniec); if(do_ - od >= KROK) luki.push([od, do_]); od = Math.max(od, b); });
+    return luki;
 }
 function wpisGrafiku(b, y){
     const od = timeToMinutes(b.time), godz = `${b.time}–${minutesToTime(od + b.durationMin)}`, klasa = przerwaWGrafiku(b) ? 'przerwa' : b.status;

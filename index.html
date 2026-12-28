@@ -69,6 +69,10 @@ tailwind.config = {
 .grafik-pending { border-left-color: #d97706; background: #fef3c7; color: #78350f; }
 .grafik-completed, .grafik-no_show { border-left-color: #6b7280; background: #e5e7eb; color: #374151; }
 .grafik-przerwa { border-left-color: #4b5563; color: #1f2937; background: repeating-linear-gradient(135deg, #e5e7eb 0 8px, #f3f4f6 8px 16px); }
+/* Wolny czas: sam napis na cienkiej przerywanej linii, kliknięcie przechodzi do kolumny pod spodem. */
+.grafik-wolne { position: absolute; left: 2px; right: 2px; display: flex; flex-direction: column; align-items: center; pointer-events: none; font-style: normal; color: var(--text-muted); }
+.grafik-wolne::before, .grafik-wolne::after { content: ""; flex: 1; min-height: 0; border-left: 1px dashed currentColor; opacity: .45; }
+.grafik-wolne span { flex-shrink: 0; padding: 0 6px; border-radius: 6px; background: var(--bg-card); font-size: 12px; line-height: 15px; white-space: nowrap; }
 .grafik-przesuwana { opacity: .85; z-index: 3; cursor: grabbing; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 
 /* Lista „Wizyty”: złoty pasek na każdy dzień i osobna karta na każdą wizytę, z kolorem statusu po lewej. */
