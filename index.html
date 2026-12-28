@@ -242,6 +242,14 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .modal-backdrop { overscroll-behavior: none; }
 .pasek-dolny { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
+/* Darmowy Netlify dokłada plakietkę w prawym dolnym rogu. Na telefonie zostawiamy jej miejsce, żeby nie zasłaniała przycisków. */
+@media (max-width: 767px) {
+    html:has(#nl-badge-frame) .pasek-dolny > div { justify-content: flex-start; }
+    html:has(#nl-badge-frame) .pasek-dolny > div > div { display: none; }
+    html:has(#nl-badge-frame) .modal-backdrop { padding-bottom: 4.5rem; }
+    html:has(#nl-badge-frame) .modal-backdrop > [class*="max-h-"] { max-height: calc(100dvh - 5.5rem); }
+    html:has(#nl-badge-frame) #toast { bottom: 5rem; }
+}
 .modal-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 /* Podpis wymagany przez Google przy opiniach: bez tłumaczenia i zmiany wielkości liter */
 .gmaps-attribution { font-family: Roboto, Arial, sans-serif; font-size: 12px; font-weight: 400; letter-spacing: normal; white-space: nowrap; color: var(--gmaps-attr, #5e5e5e); }

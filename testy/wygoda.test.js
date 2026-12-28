@@ -103,3 +103,10 @@ test('na telefonie da się przesunąć zakładki panelu i wejść w każdą', as
   }
   assert.ok(await s.evaluate(() => { const e = new TouchEvent('touchmove', { bubbles: true, cancelable: true }); document.getElementById('admin-tab-crm').dispatchEvent(e); return !e.defaultPrevented; }));
 });
+test('plakietka hostingu nie zasłania przycisków zapisu na telefonie', async () => {
+  const s = await otworz(TELEFON);
+  await s.evaluate(() => { const p = document.createElement('div'); p.id = 'nl-badge-frame'; p.style.cssText = 'position:fixed;right:0;bottom:0;width:193px;height:66px;z-index:2147483647'; document.body.append(p); });
+  const wolny = q => s.evaluate(x => { const a = document.querySelector(x).getBoundingClientRect(), b = document.getElementById('nl-badge-frame').getBoundingClientRect(); return a.width > 0 && (a.right <= b.left || a.bottom <= b.top); }, q);
+  assert.ok(await wolny('#mobile-sticky-bar button'));
+  await s.evaluate(() => openBookingModal(52)); assert.ok(await wolny('#confirm-booking-btn'));
+});
