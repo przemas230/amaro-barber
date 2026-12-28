@@ -5,5 +5,5 @@ const wpis = html.match(/tailwind\.config = (\{[\s\S]*?\n\})\s*<\/script>/);
 if (!wpis) throw new Error('Nie znaleziono tailwind.config w index.html.');
 module.exports = {
   ...new Function(`return ${wpis[1]}`)(),
-  content: ['index.html', 'strona/*.mjs', 'strona/*.js'].map(p => path.join(__dirname, p)),
+  content: ['index.html', 'grafik.js', 'konto.js', 'strona/*.mjs', 'strona/*.js'].map(p => path.join(__dirname, p)),
 };

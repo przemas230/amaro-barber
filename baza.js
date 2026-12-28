@@ -4,7 +4,7 @@
 const BAZA_URL = 'https://iiyqnonogdvhrkujvogx.supabase.co';
 const BAZA_KLUCZ = 'sb_publishable_blZlv7yjw-SWO0l-m92bEQ_2lcCMmtR';
 
-const baza = window.supabase ? window.supabase.createClient(BAZA_URL, BAZA_KLUCZ) : null;
+const baza = window.supabase ? window.supabase.createClient(BAZA_URL, BAZA_KLUCZ, { auth: { flowType: 'pkce' } }) : null;
 const BRAK_POLACZENIA = 'Brak połączenia z grafikiem salonu. Sprawdź internet i spróbuj ponownie albo zadzwoń do salonu.';
 
 // Wywołuje funkcję w bazie. Przy błędzie rzuca wyjątek z komunikatem gotowym dla człowieka.
