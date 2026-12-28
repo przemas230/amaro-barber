@@ -98,21 +98,25 @@ test('logowanie: złe hasło, konto bez uprawnień, wylogowanie czyści dane kli
   assert.ok(!(await s.content()).includes('Tajny Klient')); assert.equal(await s.evaluate(() => bookings.length), 0);
   assert.deepEqual(s.bledy, []);
 });
-test('Agata widzi tylko swoje wizyty i nie ma ustawień administratora', async () => {
+test('Agata zaczyna od swoich wizyt i nie ma ustawień administratora', async () => {
   const k = await otworz(); await rezerwuj(k, { usluga: 52 }); await toast(k, /Zarezerwowano/); await rezerwuj(k, { usluga: 1, godzina: '15:00' });
   await k.waitForFunction('bookings.length===2');
   const s = await otworz(); await panel(s, 'agata@example.com');
-  assert.deepEqual(await s.evaluate(() => [bookings.map(b => b.staffId), currentAdminUser.id, document.getElementById('admin-profile-switcher').disabled,
+  assert.deepEqual(await s.evaluate(() => [wizytyWPanelu().map(b => b.staffId), currentAdminUser.id, document.getElementById('admin-profile-switcher').disabled,
     [...document.querySelectorAll('.tylko-admin')].every(e => e.classList.contains('hidden')), document.querySelectorAll('.tylko-admin').length]), [['agata'], 'agata', false, true, 4]);
 });
-test('Agata ustawia Arkowi urlop pod jego nieobecność, ale nie widzi jego klientów', async () => {
+test('Agata pod nieobecność Arka ustawia mu urlop i przekłada wizytę, ale jej nie odwołuje', async () => {
   const k = await otworz(); await rezerwuj(k); await toast(k, /Zarezerwowano/);
   const s = await otworz(); await panel(s, 'agata@example.com');
   await s.click('#admin-tab-crm'); await s.selectOption('#admin-profile-switcher', 'arek');
   assert.ok(await s.isVisible('#cudzy-profil')); assert.ok(await s.isVisible('#admin-section-calendar'));
-  for (const co of ['#admin-tab-crm', '#grafik-siatka', '#admin-day-bookings-list']) assert.equal(await s.isVisible(co), false, co);
+  for (const co of ['#admin-tab-crm', '#admin-pending-alert-box']) assert.equal(await s.isVisible(co), false, co);
+  const lista = s.locator('#admin-day-bookings-list'); assert.match(await lista.innerText(), /Jan Testowy/);
+  assert.equal(await lista.getByRole('button', { name: /Odwołaj|^Zatwierdź$/ }).count(), 0); assert.equal(await lista.locator('input').count(), 0);
+  await lista.getByRole('button', { name: 'Edytuj i zatwierdź' }).click(); assert.doesNotMatch(await s.locator('#w-akcje').innerText(), /Odwołaj/);
+  await s.fill('#w-godzina', '16:00'); await s.click('#w-zapisz'); await toast(s, /Wizyta zatwierdzona/);
+  const [w] = await wizyty(); assert.deepEqual([w.staff_id, w.godz, w.status], ['arek', '16:00', 'confirmed']);
   await s.click('#admin-tab-gallery'); assert.equal(await s.isVisible('#admin-new-pass'), false); await s.click('#admin-tab-calendar');
-  assert.doesNotMatch(await s.locator('#admin-dashboard-modal').innerText(), /Jan Testowy|600 ?100 ?200/);
   await s.click('#admin-block-day-btn'); await toast(s, /Zablokowano dzień/);
   assert.deepEqual((await pool.query("select id from staff where blocked_dates ? $1", [dzien])).rows, [{ id: 'arek' }]);
   await s.evaluate(() => closeModal('admin-dashboard-modal'));

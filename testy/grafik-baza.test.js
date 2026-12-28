@@ -58,13 +58,8 @@ test('przerwa zamyka godzinę dla klientów i nie zdradza opisu', async () => {
   assert.deepEqual((await maile()).sort(), ['received/client', 'received/staff']);
   await odrzuca(wizyta({ p_id: id }), /nie można/);
 });
-test('grafik jest zamknięty dla klientów, a Agata nie rusza wizyt Arka', async () => {
-  const id = await wizyta();
+test('grafik jest zamknięty dla gości i klientów', async () => {
   for (const u of [null, KLIENT]) { await odrzuca(wizyta({}, u), /permission denied|uprawnień/); await odrzuca(przerwa({}, u), /permission denied|uprawnień/); }
-  await odrzuca(wizyta({ p_id: id, p_service: 1 }, AGATA), /uprawnień/);
-  const jej = await wizyta({ p_service: 1 }, AGATA);
-  await odrzuca(wizyta({ p_id: jej, p_service: 52, p_time: '16:00' }, AGATA), /uprawnień/);
-  await odrzuca(przerwa({}, AGATA), /uprawnień/);
 });
 test('złe dane wizyty są odrzucane', async () => {
   await odrzuca(wizyta({ p_phone: '12' }), /telefonu/); await odrzuca(wizyta({ p_email: 'zly' }), /e-mail/);
@@ -131,7 +126,7 @@ test('funkcja z kodem przyjmuje tylko zapytania podpisane przez Supabase', async
   assert.equal(await podpisPoprawny('{}', n('{}'), undefined), false);
 });
 
-test('fryzjer zmienia profil drugiej osoby, ale nie widzi jej wizyt i klientów', async () => {
+test('fryzjer zmienia profil i przekłada wizyty drugiej osoby, ale ich nie odwołuje i nie widzi notatek', async () => {
   const id = await wizyta(); await wizyta({ p_service: 1, p_time: '10:00', p_name: 'Klientka Agaty' });
   const przed = (await pool.query("select to_jsonb(s) j from staff s where id='arek'")).rows[0].j;
   const usluga = (await pool.query('select to_jsonb(s) j from services s where id=52')).rows[0].j;
@@ -146,8 +141,13 @@ test('fryzjer zmienia profil drugiej osoby, ale nie widzi jej wizyt i klientów'
     await pool.query("update staff set blocked_dates=$1, accent=$2 where id='arek'", [JSON.stringify(przed.blocked_dates), przed.accent]);
     await pool.query('update services set duration_min=$1, price_from=$2, price_to=$3 where id=52', [usluga.duration_min, usluga.price_from, usluga.price_to]);
   }
-  assert.deepEqual((await rob(AGATA, 'staff_data', {})).bookings.map(b => b.clientName), ['Klientka Agaty']);
-  await odrzuca(wizyta({ p_id: id }, AGATA), /uprawnień/); await odrzuca(przerwa({}, AGATA), /uprawnień/);
+  await rob(ADMIN, 'staff_save_note', { p_staff: 'arek', p_phone: '600100200', p_note: 'prywatne' });
+  const dane = await rob(AGATA, 'staff_data', {});
+  assert.deepEqual(dane.bookings.map(b => b.clientName).sort(), ['Jan Testowy', 'Klientka Agaty']); assert.deepEqual(dane.notes, []);
+  await wizyta({ p_id: id, p_date: nastepny, p_time: '13:00' }, AGATA);
+  assert.equal((await wiersze()).find(w => w.id === id).kiedy, `${nastepny} 13:00`);
+  await odrzuca(rob(AGATA, 'staff_update_booking', { p_id: id, p_time: null, p_duration: null, p_price_from: null, p_price_to: null, p_status: 'cancelled' }), /uprawnień/);
+  await odrzuca(wizyta({ p_id: id }, KLIENT), /uprawnień/); await odrzuca(rob(KLIENT, 'staff_data', {}), /uprawnień/);
   await odrzuca(rob(AGATA, 'staff_save_note', { p_staff: 'arek', p_phone: '600100200', p_note: 'x' }), /uprawnień/);
   await odrzuca(rob(AGATA, 'staff_save_profile', { p_staff: 'nikt', p_data: {} }), /uprawnień/);
   await odrzuca(rob(KLIENT, 'staff_save_profile', { p_staff: 'arek', p_data: {} }), /uprawnień/);

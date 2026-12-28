@@ -115,3 +115,17 @@ test('klient zmienia termin swojej wizyty', async () => {
   await s.fill('#zmiana-data', czwartek); await s.locator('#zmiana-godziny button', { hasText: '15:00' }).click(); await s.click('#zmiana-zapisz'); await toast(s, /Zmieniono termin/);
   assert.deepEqual((await wiersze()).map(x => [x.kiedy, x.status]), [[`${czwartek} 15:00`, 'pending']]); assert.deepEqual(s.bledy, []);
 });
+
+test('lista wizyt idzie od najbliższej, ma sekcję na każdy dzień i zaznacza dni wolne', async () => {
+  const sobota = (await pool.query(`select to_char($1::date+3,'YYYY-MM-DD') d`, [sroda])).rows[0].d, wtorek = (await pool.query(`select to_char($1::date+6,'YYYY-MM-DD') d`, [sroda])).rows[0].d;
+  await pool.query('delete from holidays where day between $1 and $2', [sroda, wtorek]);
+  await dodaj({ p_date: wtorek, p_time: '10:00' }); await dodaj({ p_date: sobota, p_time: '11:00' }); await dodaj({ p_date: sobota, p_time: '09:00' }); await dodaj({ p_date: sroda });
+  await pool.query(`update bookings set starts_at=starts_at-interval '21 days' where id=(select id from bookings order by starts_at limit 1)`); await dodaj({ p_date: sroda });
+  const s = await otworz(); await panel(s); await s.evaluate(() => { closeModal('admin-dashboard-modal'); toggleMyBookings(); });
+  const uklad = await s.evaluate(() => [...document.querySelectorAll('#my-bookings-list > [data-dzien], #my-bookings-list > [data-przerwa]')].map(e => e.dataset.dzien || e.dataset.przerwa));
+  const od = uklad.indexOf(sroda); assert.deepEqual(uklad.slice(od), [sroda, 'puste', sobota, 'wolne', wtorek]);
+  const tekst = await s.locator(`[data-dzien="${sobota}"]`).innerText(); assert.match(tekst, /sobota/i); assert.match(tekst, /2 wizyty/); assert.ok(tekst.indexOf('09:00') < tekst.indexOf('11:00'));
+  assert.match(await s.locator(`[data-dzien="${sobota}"] + [data-przerwa]`).innerText(), /Wolne[\s\S]*niedziela[\s\S]*poniedziałek/);
+  assert.match(await s.locator('#my-bookings-list details summary').innerText(), /Wcześniejsze wizyty \(1\)/); assert.deepEqual(s.bledy, []);
+  await s.screenshot({ path: '/tmp/lista.png' });
+});
