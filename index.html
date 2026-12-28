@@ -378,13 +378,13 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 
             <!-- Pasek zaufania (Booksy + ocena Google pobierana na żywo) -->
             <div class="pt-3 grid grid-cols-3 gap-2.5 max-w-lg mx-auto lg:mx-0 text-left">
-                <div class="p-2.5 rounded-2xl border t-card flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5">
+                <a href="https://booksy.com/pl-pl/88472_amaro-salon_fryzjer_6832_lublin" target="_blank" rel="noopener" class="p-2.5 rounded-2xl border t-card hover:border-accent flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0">5.0</div>
                     <div class="min-w-0">
                         <span class="text-[12px] font-bold block">Ocena Booksy</span>
                         <span class="text-[12px] text-accent block" aria-hidden="true">★★★★★</span>
                     </div>
-                </div>
+                </a>
                 <button type="button" onclick="openReviewsModal()" class="p-2.5 rounded-2xl border t-card flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 hover:border-accent">
                     <div id="hero-google-rating" class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-star" aria-hidden="true"></i></div>
                     <div class="min-w-0">
@@ -1113,10 +1113,20 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                 <!-- 3. OPINIE GOOGLE NA ŻYWO (klucz i Place ID: plik google-opinie-config.js) -->
                 <div class="t-sub p-4 rounded-2xl border space-y-3 text-xs">
                     <h4 class="font-bold text-sm"><i class="fa-brands fa-google text-red-500 mr-1" aria-hidden="true"></i> Opinie Google na żywo</h4>
-                    <p class="t-muted text-[12px]">Strona pobiera ocenę salonu i do 5 opinii prosto z Google przy każdej wizycie. Klucz wpisuje się raz, w pliku <strong>google-opinie-config.js</strong>, i działa u wszystkich klientów.</p>
+                    <p class="t-muted text-[12px]">Strona pobiera ocenę salonu i do 5 opinii prosto z Google przy każdej wizycie.</p>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="checkGoogleReviews()" class="touch-scale py-2 px-3 rounded-xl btn-accent font-bold"><i class="fa-solid fa-rotate mr-1" aria-hidden="true"></i> Sprawdź połączenie</button>
                         <span id="google-api-status" role="status" class="font-bold">Jeszcze nie sprawdzono</span>
+                    </div>
+                    <div id="google-key-steps" class="hidden space-y-2">
+                        <p>Kod strony działa. Brakuje tylko klucza, którym strona przedstawia się Google. Zakłada się go raz:</p>
+                        <ol class="list-decimal pl-5 space-y-1.5">
+                            <li>Włącz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/projectselector/billing">płatności w Google Cloud</a>. Do 1000 wczytań opinii miesięcznie jest za darmo.</li>
+                            <li>Włącz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/maps-backend.googleapis.com">Maps JavaScript API</a> i <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/places.googleapis.com">Places API (New)</a>.</li>
+                            <li>Utwórz <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/credentials">klucz API</a>. Ogranicz go do tych dwóch API i do witryny <strong id="google-key-origin" class="break-all select-all"></strong></li>
+                            <li>Wklej klucz między apostrofy w linii „apiKey” <a class="text-accent font-bold underline" target="_blank" rel="noopener" href="https://github.com/przemas230/amaro-barber/edit/main/google-opinie-config.js">w tym pliku na GitHubie</a> i kliknij „Commit changes”.</li>
+                            <li>Opinie pojawią się po opublikowaniu nowej wersji strony.</li>
+                        </ol>
                     </div>
                 </div>
 
@@ -1282,7 +1292,7 @@ function loadGoogleReviews(){
     if(googleReviewsPromise) return googleReviewsPromise;
     googleReviewsPromise = (async () => {
         if(!GOOGLE_CFG.apiKey){
-            googleReviewsFailed('Brak klucza Google w pliku google-opinie-config.js.');
+            googleReviewsFailed('Opinie czekają na klucz Google.');
             return;
         }
         googleReviews.status = 'loading';
@@ -1344,6 +1354,8 @@ function renderGoogleReviews(){
     document.getElementById('opinie-preview').innerHTML = g.items.length ? g.items.slice(0,2).map(r => reviewCardHtml(r, true)).join('') : empty;
     document.getElementById('reviews-list-container').innerHTML = g.items.length ? g.items.map(r => reviewCardHtml(r, false)).join('') : empty;
 
+    document.getElementById('google-key-steps').classList.toggle('hidden', Boolean(GOOGLE_CFG.apiKey) || g.status === 'idle');
+    document.getElementById('google-key-origin').textContent = `${location.origin}/*`;
     if(g.status !== 'idle') document.getElementById('google-api-status').textContent =
         g.status === 'ready' ? `Połączono. Ocena ${ratingText || 'brak'}, wszystkich opinii: ${g.count ?? 'brak danych'}, pobrano: ${g.items.length}.`
         : g.status === 'error' ? g.error : 'Łączę z Google…';
