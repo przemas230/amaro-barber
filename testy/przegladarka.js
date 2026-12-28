@@ -1,12 +1,12 @@
-// Uruchamia index.html w prawdziwej przeglądarce. Zapytania do Supabase trafiają do lokalnej bazy amaro_test.
+// Uruchamia zbudowaną stronę (dist/) w prawdziwej przeglądarce. Zapytania do Supabase trafiają do lokalnej bazy amaro_test.
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const { chromium } = require('playwright');
 const { Pool } = require('pg');
-const KATALOG = path.join(__dirname, '..'), STRONA = 'https://amaro.test';
+const KATALOG = path.join(__dirname, '../dist'), STRONA = 'https://amaro.test';
 const KONTA = { 'admin@example.com': '00000000-0000-0000-0000-00000000000a', 'agata@example.com': '00000000-0000-0000-0000-00000000000b', 'obcy@example.com': '00000000-0000-0000-0000-00000000000c' };
 const HASLO = 'dobre-haslo-123', PIKSEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const pool = new Pool({ database: 'amaro_test', max: 10, host: process.env.PGHOST || '/var/run/postgresql', user: process.env.PGUSER || os.userInfo().username });
-const TYPY = { '.html': 'text/html', '.js': 'text/javascript' };
+const TYPY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 
 async function rpc(nazwa, dane, uid) {
@@ -31,7 +31,7 @@ async function otworz(opcje = {}) {
     const z = route.request(), u = new URL(z.url());
     const json = (status, body) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body ?? null) });
     if (u.origin === STRONA) {
-      const plik = path.join(KATALOG, u.pathname === '/' ? 'index.html' : u.pathname);
+      const plik = path.join(KATALOG, u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname);
       return fs.existsSync(plik) ? route.fulfill({ contentType: TYPY[path.extname(plik)] || 'text/plain', body: fs.readFileSync(plik) }) : route.fulfill({ status: 404 });
     }
     if (u.hostname.endsWith('.supabase.co')) {
@@ -48,11 +48,6 @@ async function otworz(opcje = {}) {
       if (u.pathname.startsWith('/storage/v1/object/galeria')) { siec.wgrane.push([z.method(), u.pathname]); return json(200, { Id: '1', Key: 'galeria/x' }); }
       return json(200, {});
     }
-    if (u.hostname === 'cdn.tailwindcss.com') {
-      const css = process.env.TAILWIND_CSS ? fs.readFileSync(process.env.TAILWIND_CSS, 'utf8') : '.hidden{display:none!important}.fixed{position:fixed}.inset-0{inset:0}.flex{display:flex}.items-center{align-items:center}.justify-center{justify-content:center}.z-50{z-index:50}.z-\\[60\\]{z-index:60}.max-h-\\[90vh\\]{max-height:90vh}.overflow-y-auto{overflow-y:auto}';
-      return route.fulfill({ contentType: 'text/javascript', body: `window.tailwind={};document.head.append(Object.assign(document.createElement('style'),{textContent:${JSON.stringify(css)}}))` });
-    }
-    if (process.env.FA_KATALOG && u.hostname === 'cdnjs.cloudflare.com') return route.fulfill({ path: path.join(process.env.FA_KATALOG, u.pathname.split('6.4.0/')[1]) });
     if (z.resourceType() === 'image') return route.fulfill({ contentType: 'image/png', body: PIKSEL });
     return route.fulfill({ status: 200, contentType: z.resourceType() === 'stylesheet' ? 'text/css' : 'text/plain', body: '' });
   });
@@ -61,7 +56,7 @@ async function otworz(opcje = {}) {
   s.bledy = []; s.on('pageerror', e => s.bledy.push(e.message));
   s.on('dialog', d => d.accept());
   await s.goto(STRONA + (opcje.adres || '/'));
-  if (!siec.odcieta) await s.waitForFunction('daneWczytane');
+  if (!siec.odcieta) await s.waitForFunction('typeof daneWczytane === "undefined" || daneWczytane');
   return s;
 }
 async function zaloguj(s, email, haslo = HASLO) {
