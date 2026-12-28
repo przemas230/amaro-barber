@@ -82,6 +82,9 @@ tailwind.config = {
 .miesiac { display: flex; align-items: center; gap: 10px; margin-top: 2rem; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
 .miesiac::before, .miesiac::after { content: ""; flex: 1; height: 1px; background: var(--text-muted); opacity: .4; }
 .karta-wizyty { border: 1px solid color-mix(in srgb, var(--text-main) 24%, transparent); border-left: 6px solid #6b7280; border-radius: 14px; padding: 12px 14px; color: var(--text-main); background: color-mix(in srgb, var(--text-main) 6%, var(--bg-card)); }
+/* Luka między kartami: przerywana linia i napis, tak jak w grafiku. */
+.luka { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; line-height: 18px; text-align: center; }
+.luka::before, .luka::after { content: ""; height: 10px; border-left: 1px dashed var(--text-muted); opacity: .7; }
 .karta-confirmed { border-left-color: #10b981; }
 .karta-pending { border-left-color: #f59e0b; }
 
@@ -2754,9 +2757,25 @@ function sekcjaDnia(iso, wizyty){
     return `<section class="dzien space-y-3" data-dzien="${iso}">
         <h4 class="dzien-pasek btn-accent flex justify-between items-center gap-2">
             <span><span class="block text-lg leading-tight font-bold uppercase">${dataTekst(iso, { weekday:'long' })}</span><span class="block text-[13px] font-semibold">${kiedy ? `${kiedy}, ` : ''}${dataTekst(iso, { day:'numeric', month:'long' })}</span></span>
-            <span class="text-[13px] font-bold shrink-0">${ileWizyt(wizyty.length)}</span></h4>
-        ${wizyty.map(kartaWizyty).join('')}
+            <span class="text-[13px] font-bold shrink-0 text-right"><span class="block">${ileWizyt(wizyty.length)}</span>${godzinyDnia(wizyty)}</span></h4>
+        ${currentAdminUser ? planDnia(iso, wizyty) : wizyty.map(kartaWizyty).join('')}
     </section>`;
+}
+const koniecWizyty = b => timeToMinutes(b.time) + b.durationMin;
+// Dla fryzjera: od początku pierwszej do końca ostatniej wizyty. Klient tego nie widzi.
+function godzinyDnia(wizyty){
+    const w = wizyty.filter(b => czynna(b) || b.status === 'completed');
+    return currentAdminUser && w.length ? `<span class="block text-base leading-tight" data-godziny>${minutesToTime(Math.min(...w.map(b => timeToMinutes(b.time))))}–${minutesToTime(Math.max(...w.map(koniecWizyty)))}</span>` : '';
+}
+// Wizyty dnia, a między nimi wolny czas i wpisane przerwy. W widoku całego salonu wizyty dwóch osób się przeplatają, więc luk nie pokazujemy.
+function planDnia(iso, wizyty){
+    const karty = wizyty.map(b => [timeToMinutes(b.time), kartaWizyty(b)]), dzis = czasSalonu();
+    if(collabModeActive || iso < dzis.data) return karty.map(k => k[1]).join('');
+    const przerwy = bookings.filter(b => b.kind === 'break' && czynna(b) && b.staffId === currentAdminUser.id && b.date === iso), wpisy = [...wizyty, ...przerwy];
+    const dzien = { open: true, start: minutesToTime(Math.min(...wpisy.map(b => timeToMinutes(b.time)))), end: minutesToTime(Math.max(...wpisy.map(koniecWizyty))) };
+    const wiersz = (rodzaj, od, doo, tekst) => [od, `<div class="luka" data-luka="${rodzaj}"><span><strong>${tekst}</strong> <span class="t-muted">${minutesToTime(od)}–${minutesToTime(doo)}</span></span></div>`];
+    return [...karty, ...przerwy.map(b => wiersz('przerwa', timeToMinutes(b.time), koniecWizyty(b), `Przerwa: ${escHtml(b.serviceName)}`)),
+        ...wolneMiedzyWizytami(wpisy, dzien, iso, dzis).map(([a, b]) => wiersz('wolne', a, b, `${formatDuration(b - a)} wolne`))].sort((a, b) => a[0] - b[0]).map(k => k[1]).join('');
 }
 const ileWizyt = n => `${n} ${n === 1 ? 'wizyta' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'wizyty' : 'wizyt'}`;
 // Powód, dla którego nikt z pokazywanych osób nie pracuje. Pusty, gdy to dzień pracy.

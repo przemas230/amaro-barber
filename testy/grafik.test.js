@@ -144,3 +144,15 @@ test('lista wizyt idzie od najbliższej, ma sekcję na każdy dzień i zaznacza 
   assert.match(await s.evaluate(() => buildOneLineClientSummary('+48600100200', null, 3)), /Wcześniej: 1 wizyta/);
   assert.match(await s.locator('#my-bookings-list details summary').innerText(), /Wcześniejsze wizyty \(1\)/); assert.deepEqual(s.bledy, []);
 });
+test('lista wizyt pokazuje fryzjerowi godziny dnia, wolny czas i przerwy, a klientowi nie', async () => {
+  for (const [p_time, p_phone] of [['10:15', '600100200'], ['12:30', '600100201'], ['16:00', '600100202'], ['17:00', '600100203']]) await dodaj({ p_time, p_phone });
+  assert.equal((await rpc('staff_save_break', { p_id: null, p_staff: 'arek', p_date: sroda, p_time: '14:00', p_duration: 30, p_label: 'Obiad' }, ADMIN)).status, 200);
+  const s = await otworz(); await panel(s); await s.evaluate(() => { closeModal('admin-dashboard-modal'); toggleMyBookings(); });
+  const dzien = s.locator(`[data-dzien="${sroda}"]`); assert.equal(await dzien.locator('[data-godziny]').innerText(), '10:15–18:00');
+  assert.deepEqual(await dzien.evaluate(e => [...e.children].slice(1).map(x => x.dataset.luka ? x.innerText.trim() : x.querySelector('strong').innerText)), ['10:15–11:15', '1 godz. 15 min wolne 11:15–12:30', '12:30–13:30', '30 min wolne 13:30–14:00', 'Przerwa: Obiad 14:00–14:30', '1 godz. 30 min wolne 14:30–16:00', '16:00–17:00', '17:00–18:00']);
+  // Cały salon: wizyty dwóch osób się przeplatają, więc luk nie ma.
+  await s.evaluate(() => { collabModeActive = true; renderMyBookings(); }); assert.equal(await s.locator('[data-luka]').count(), 0);
+  // Te same wizyty bez zalogowanego fryzjera, czyli tak jak u klienta (przerw klient nie dostaje z bazy).
+  await s.evaluate(() => { collabModeActive = false; currentAdminUser = null; bookings = bookings.filter(b => b.kind === 'visit'); renderMyBookings(); });
+  assert.equal(await s.locator('#my-bookings-list article').count(), 4); assert.equal(await s.locator('[data-luka], [data-godziny]').count(), 0); assert.deepEqual(s.bledy, []);
+});
