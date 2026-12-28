@@ -59,4 +59,4 @@ Adresy `/cennik/`, `/galeria/`, `/pielegnacja/`, `/kontakt/` i `/polityka-prywat
 
 ## Testy
 
-Potrzebny jest PostgreSQL i Playwright. `npm install`, potem `npm test`. Testy sprawdzają zbudowaną stronę z `dist/`.
+Potrzebny jest PostgreSQL i Playwright. Wygodę (menu, przycisk Wstecz, klawiatura, kontrast) sprawdza `testy/wygoda.test.js`. `npm install`, potem `npm test`. Testy sprawdzają zbudowaną stronę z `dist/`.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl" style="--accent: #c5a059;"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fryzjer Lublin, ul. Kryształowa 28a | Salon i barber AMARO</title>
 <meta name="description" content="Salon fryzjerski i barber AMARO w Lublinie: strzyżenie damskie i męskie, broda, koloryzacja, sombre i keratyna. Sprawdź cennik i zarezerwuj termin online.">
 <!-- Znaczniki BUDOWANIE wypełnia zbuduj.mjs przy publikacji. Bez budowania strona działa z zewnętrznymi stylami. -->
@@ -40,6 +40,14 @@ tailwind.config = {
     --hero-text: #ffffff;
     --accent: #c5a059;
     --accent-soft: rgba(197, 160, 89, 0.14);
+    /* Kolor wiodący w wersji czytelnej jako tekst. Dla kolorów fryzjerów wylicza je applyTheme(). */
+    --akcent-na-jasnym: #7a5c22;
+    --akcent-na-ciemnym: #c5a059;
+    --na-akcencie: #141414;
+    --accent-text: var(--akcent-na-jasnym);
+    --zielony-tekst: #047857;
+    --bursztyn-tekst: #92400e;
+    --czerwony-tekst: #b91c1c;
     --fluent-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
 }
 
@@ -76,15 +84,21 @@ body.theme-dark {
     --gmaps-attr: #ffffff;
 }
 
+/* Napisy w kolorze wiodącym: ciemniejsze na jasnym tle, jaśniejsze na ciemnym */
+body.theme-dark, body:not(.theme-light) :is(#app-header, #hero-section, #mobile-sticky-bar), .na-ciemnym { --accent-text: var(--akcent-na-ciemnym); --zielony-tekst: #34d399; --bursztyn-tekst: #fbbf24; --czerwony-tekst: #f87171; }
+body:not(.theme-dark) #hero-section :is(.t-card, .t-sub), body:not(.theme-dark) #app-header .t-sub { --accent-text: var(--akcent-na-jasnym); }
+body.theme-dark { color-scheme: dark; }
+
 *, *::before, *::after { box-sizing: border-box; }
+/* Tylko html może ukrywać nadmiar. Gdy robi to też body, przyklejone menu odjeżdża razem ze stroną. */
+html { overflow-x: hidden; scroll-behavior: smooth; scroll-padding-top: 7.5rem; scroll-padding-bottom: 5rem; }
+@media (min-width: 1024px) { html { scroll-padding-top: 5.5rem; } }
+html.modal-locked { overflow: hidden; }
 html, body {
     font-family: 'Plus Jakarta Sans', sans-serif;
     background-color: var(--bg-main);
     color: var(--text-main);
-    scroll-behavior: smooth;
     width: 100%;
-    max-width: 100vw;
-    overflow-x: hidden;
     transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     -webkit-tap-highlight-color: transparent;
 }
@@ -98,15 +112,16 @@ textarea {
     border-color: var(--border-col) !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-input:focus, select:focus, textarea:focus {
-    outline: none !important;
-    border-color: var(--accent) !important;
-    box-shadow: 0 0 0 3px var(--accent-soft) !important;
-}
-input::placeholder, textarea::placeholder { color: var(--text-muted) !important; opacity: 0.72; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent-text) !important; }
+:focus-visible { outline: 3px solid var(--accent-text) !important; outline-offset: 2px; }
+.modal-backdrop [role="dialog"]:focus { outline: none !important; }
+input[aria-invalid="true"] { border-color: var(--czerwony-tekst) !important; }
+input::placeholder, textarea::placeholder { color: var(--text-muted) !important; opacity: 1; }
+input[type="checkbox"] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent); }
+/* Mniejsze litery w polach powodują, że iPhone sam przybliża stronę po dotknięciu pola */
+@media (pointer: coarse) { input:not([type="checkbox"]):not([type="color"]), select, textarea { font-size: 16px !important; } }
 select option { background-color: var(--bg-card); color: var(--text-main); }
 
-body.modal-locked { overflow: hidden !important; position: fixed !important; width: 100% !important; }
 .font-brand { font-family: 'Cinzel', serif; }
 
 /* POWIERZCHNIE FLUENT DESIGN & APPLE GLASS */
@@ -128,7 +143,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 /* MIKRO-INTERAKCJE DOTYKOWE (APPLE iOS SPRING) */
 .btn-accent {
     background-color: var(--accent);
-    color: #ffffff !important;
+    color: var(--na-akcencie) !important;
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-accent:hover { opacity: 0.94; box-shadow: 0 6px 20px -3px var(--accent-soft); }
@@ -136,7 +151,11 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 .service-card-interactive:hover { border-color: var(--accent) !important; transform: translateY(-2px); }
 .service-card-interactive:active { transform: scale(0.99); }
 
-.text-accent { color: var(--accent) !important; }
+.text-accent { color: var(--accent-text) !important; }
+.text-zielony { color: var(--zielony-tekst) !important; }
+.text-bursztyn { color: var(--bursztyn-tekst) !important; }
+.text-czerwony { color: var(--czerwony-tekst) !important; }
+.menu-glowne a[aria-current="true"] { color: var(--accent-text); box-shadow: inset 0 -2px 0 var(--accent-text); }
 .border-accent { border-color: var(--accent) !important; }
 .bg-accent-soft { background-color: var(--accent-soft); }
 
@@ -222,6 +241,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .modal-backdrop { overscroll-behavior: none; }
+.pasek-dolny { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
 .modal-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 /* Podpis wymagany przez Google przy opiniach: bez tłumaczenia i zmiany wielkości liter */
 .gmaps-attribution { font-family: Roboto, Arial, sans-serif; font-size: 12px; font-weight: 400; letter-spacing: normal; white-space: nowrap; color: var(--gmaps-attr, #5e5e5e); }
@@ -231,8 +251,10 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 </head>
 <body id="app-body" class="min-h-screen flex flex-col w-full pb-16 sm:pb-0 selection:bg-gold-500 selection:text-white">
 
+<a href="#tresc" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[90] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-white focus:text-black">Przejdź do treści</a>
+
 <!-- BOCZNA ZŁOTA NIĆ Z NOŻYCZKAMI REAGUJĄCYMI NA PRZEWIJANIE (SCROLL-DRIVEN SVG) -->
-<div id="scroll-scissors-rail" class="fixed right-2.5 sm:right-5 top-24 bottom-24 w-[2px] z-30 pointer-events-none hidden md:block" style="background: rgba(197, 160, 89, 0.16);">
+<div id="scroll-scissors-rail" aria-hidden="true" class="fixed right-2.5 sm:right-5 top-24 bottom-24 w-[2px] z-30 pointer-events-none hidden md:block" style="background: rgba(197, 160, 89, 0.16);">
     <div id="scroll-gold-progress" class="w-full bg-gradient-to-b from-transparent via-[#c5a059] to-[#c5a059] transition-all duration-75" style="height: 99.9921%;"></div>
     <div id="scroll-scissors-marker" class="absolute -left-[13px] w-7 h-7 rounded-full t-card border border-accent flex items-center justify-center shadow-md scissors-open" style="top: 99.9921%; transform: translateY(-50%) rotate(90deg);">
         <svg viewBox="0 0 24 24" class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -250,8 +272,8 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 
 <!-- PRZYKLEJONY NAGŁÓWEK (APPLE iOS GLASS) Z ANIMOWANYMI NOŻYCZKAMI SVG PRZY LOGO -->
 <header id="app-header" class="sticky top-0 z-40 border-b w-full header-scrolled">
-    <div class="header-inner max-w-7xl mx-auto px-3 sm:px-6 py-3 flex justify-between items-center gap-2 transition-all duration-300">
-        <a href="#" onclick="resetToDefaultTheme(event)" class="flex items-center gap-2.5 shrink-0 group touch-scale" title="Powrót do motywu domyślnego">
+    <div class="header-inner max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap lg:flex-nowrap justify-between items-center gap-x-2 gap-y-1 transition-all duration-300">
+        <a href="#" onclick="naPoczatek(event)" class="flex items-center gap-2.5 shrink-0 group touch-scale">
             <div id="brand-scissors-box" class="w-10 h-10 rounded-2xl btn-accent flex items-center justify-center shadow-md scissors-open">
                 <!-- Wektorowe Nożyczki SVG (Retina Ready) -->
                 <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -267,42 +289,42 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
             </div>
             <div>
                 <span class="font-brand text-lg sm:text-2xl tracking-[0.12em] font-bold block leading-none">AMARO</span>
-                <span class="text-[9px] tracking-[0.22em] text-accent font-semibold uppercase block mt-0.5">Salon &amp; Barber Lublin</span>
+                <span class="text-[12px] sm:tracking-[0.12em] text-accent font-semibold sm:uppercase block mt-1">Salon &amp; Barber<span class="hidden sm:inline"> Lublin</span></span>
             </div>
         </a>
 
-        <nav class="hidden lg:flex items-center gap-7 text-xs uppercase tracking-wider font-semibold">
-            <a href="#strefy" class="hover:text-accent transition">Strefy</a>
-            <a href="#uslugi" class="hover:text-accent transition">Cennik</a>
-            <a href="#zespol" class="hover:text-accent transition">Zespół</a>
-            <a href="#galeria" class="hover:text-accent transition">Metamorfozy</a>
-            <a href="#opinie" class="hover:text-accent transition">Opinie</a>
-            <a href="#kontakt" class="hover:text-accent transition">Kontakt</a>
+        <nav aria-label="Główne menu" class="menu-glowne order-last lg:order-none w-full lg:w-auto flex justify-between sm:justify-start sm:gap-1 xl:gap-3 text-sm font-semibold overflow-x-auto no-scrollbar -my-1 lg:my-0">
+            <a href="#uslugi" onclick="pokazCalyCennik()" class="px-1.5 sm:px-2.5 py-2.5 whitespace-nowrap hover:text-accent transition">Cennik</a>
+            <a href="#zespol" class="px-1.5 sm:px-2.5 py-2.5 whitespace-nowrap hover:text-accent transition">Zespół</a>
+            <a href="#galeria" class="px-1.5 sm:px-2.5 py-2.5 whitespace-nowrap hover:text-accent transition">Galeria</a>
+            <a href="#opinie" class="px-1.5 sm:px-2.5 py-2.5 whitespace-nowrap hover:text-accent transition">Opinie</a>
+            <a href="#kontakt" class="px-1.5 sm:px-2.5 py-2.5 whitespace-nowrap hover:text-accent transition">Kontakt</a>
         </nav>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button aria-label="Panel fryzjera" onclick="handleAdminHeaderClick()" class="touch-scale relative px-2.5 sm:px-3 py-2 rounded-xl t-sub border text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-user-shield text-accent"></i>
+            <button aria-label="Admin, panel fryzjera" onclick="handleAdminHeaderClick()" class="touch-scale relative px-3 py-2 min-h-[44px] min-w-[44px] justify-center rounded-xl t-sub border text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-user-shield text-accent" aria-hidden="true"></i>
                 <span class="hidden sm:inline" id="admin-header-btn-label">Admin</span>
-                <span id="admin-pending-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow animate-pulse hidden">0</span>
+                <span id="admin-pending-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[12px] font-bold flex items-center justify-center shadow animate-pulse hidden">0</span>
             </button>
-            <button onclick="toggleMyBookings()" class="touch-scale relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl btn-accent text-xs font-bold shadow-sm">
-                <i class="fa-regular fa-calendar-check"></i>
-                <span>Wizyty</span>
-                <span id="booking-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black text-white border border-white text-[10px] font-bold flex items-center justify-center shadow hidden"></span>
+            <button onclick="toggleMyBookings()" class="touch-scale relative inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl btn-accent text-sm font-bold shadow-sm">
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+                <span id="wizyty-napis">Moje wizyty</span>
+                <span id="booking-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black text-white border border-white text-[12px] font-bold flex items-center justify-center shadow hidden"></span>
             </button>
         </div>
     </div>
 </header>
 
+<main id="tresc" class="flex-grow w-full">
 <!-- MOCNIEJSZY PIERWSZY EKRAN (HERO LUXURY BARBER & SALON) -->
 <section id="hero-section" style="background-color: var(--hero-bg); color: var(--hero-text); border-color: var(--border-col);" class="relative border-b w-full overflow-hidden transition-all duration-500">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-8 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         
         <!-- Lewa kolumna: Komunikat, Lokalizacja i Główne CTA -->
         <div class="lg:col-span-7 space-y-4 text-center lg:text-left min-w-0">
-            <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-3.5 py-1.5 rounded-full bg-accent-soft border border-accent text-accent text-xs font-bold">
-                <i class="fa-solid fa-award"></i>
+            <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-3.5 py-1.5 rounded-2xl bg-accent-soft border border-accent text-accent text-xs font-bold">
+                <i class="fa-solid fa-award hidden sm:inline-block" aria-hidden="true"></i>
                 <span>3x Laureat „Orły Fryzjerstwa” • Lublin, ul. Kryształowa 28a</span>
             </div>
 
@@ -310,43 +332,43 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 Salon fryzjerski i barber <span class="text-accent">w Lublinie</span>
             </h1>
 
-            <p class="text-xs sm:text-base leading-relaxed opacity-85 max-w-2xl mx-auto lg:mx-0">
+            <p class="text-sm sm:text-base leading-relaxed opacity-90 max-w-2xl mx-auto lg:mx-0">
                 Rzemiosło fryzjerskie w nowoczesnym wydaniu, na lubelskich Czubach. Precyzyjne cięcia męskie i broda u <strong>Arka</strong> oraz autorskie koloryzacje Sombre i rytuały SPA <strong>Farmagan, Pure &amp; Juuce</strong> u <strong>Agaty Płonkowskiej</strong>.
             </p>
 
             <!-- Główne przyciski akcji (Priorytet konwersji) -->
             <div class="pt-2 flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
                 <button onclick="openFastFinder()" class="touch-scale px-6 py-3.5 rounded-2xl btn-accent font-bold text-sm shadow-lg flex items-center justify-center gap-2.5">
-                    <i class="fa-regular fa-calendar-check text-base"></i>
-                    <span>Umów wizytę online (Pierwszy wolny termin)</span>
+                    <i class="fa-regular fa-calendar-check text-base" aria-hidden="true"></i>
+                    <span>Umów wizytę online</span>
                 </button>
-                <a href="#uslugi" class="touch-scale px-5 py-3.5 rounded-2xl t-card border border-accent font-bold text-sm flex items-center justify-center gap-2">
+                <a href="#uslugi" onclick="pokazCalyCennik()" class="touch-scale px-5 py-3.5 rounded-2xl t-card border border-accent font-bold text-sm flex items-center justify-center gap-2">
                     <span>Zobacz cennik usług</span>
-                    <i class="fa-solid fa-arrow-down text-accent text-xs"></i>
+                    <i class="fa-solid fa-arrow-down text-accent text-xs" aria-hidden="true"></i>
                 </a>
             </div>
 
             <!-- Pasek zaufania (Booksy + ocena Google pobierana na żywo) -->
             <div class="pt-3 grid grid-cols-3 gap-2.5 max-w-lg mx-auto lg:mx-0 text-left">
-                <div class="p-2.5 rounded-2xl border t-card flex items-center gap-2.5">
+                <div class="p-2.5 rounded-2xl border t-card flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0">5.0</div>
                     <div class="min-w-0">
-                        <span class="text-[11px] font-bold block truncate">Ocena Booksy</span>
-                        <span class="text-[10px] text-accent block">★★★★★</span>
+                        <span class="text-[12px] font-bold block">Ocena Booksy</span>
+                        <span class="text-[12px] text-accent block" aria-hidden="true">★★★★★</span>
                     </div>
                 </div>
-                <div onclick="openReviewsModal()" class="p-2.5 rounded-2xl border t-card flex items-center gap-2.5 cursor-pointer hover:border-accent">
-                    <div id="hero-google-rating" class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-star"></i></div>
+                <button type="button" onclick="openReviewsModal()" class="p-2.5 rounded-2xl border t-card flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 hover:border-accent">
+                    <div id="hero-google-rating" class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-star" aria-hidden="true"></i></div>
                     <div class="min-w-0">
-                        <span id="hero-google-count" class="text-[11px] font-bold block truncate">Opinie</span>
-                        <span class="text-[10px] text-accent underline block" translate="no">Google Maps</span>
+                        <span id="hero-google-count" class="text-[12px] font-bold block">Opinie</span>
+                        <span class="text-[12px] text-accent underline block" translate="no">Google Maps</span>
                     </div>
-                </div>
-                <a href="#kontakt" class="p-2.5 rounded-2xl border t-card flex items-center gap-2.5 hover:border-accent">
-                    <div class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-location-dot"></i></div>
+                </button>
+                <a href="#kontakt" class="p-2.5 rounded-2xl border t-card flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 hover:border-accent">
+                    <div class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></div>
                     <div class="min-w-0">
-                        <span class="text-[11px] font-bold block truncate">Lublin, Czuby</span>
-                        <span class="text-[10px] t-muted block truncate">Kryształowa 28a</span>
+                        <span class="text-[12px] font-bold block">Lublin, Czuby</span>
+                        <span class="text-[12px] t-muted block">Kryształowa 28a</span>
                     </div>
                 </a>
             </div>
@@ -355,13 +377,13 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <!-- Prawa kolumna: Wizualna karta salonu z wyborem specjalisty -->
         <div class="lg:col-span-5">
             <div class="relative rounded-3xl overflow-hidden border-2 border-accent shadow-2xl bg-black group">
-                <img src="strona/zasoby/foto/salon-amaro-lublin-krysztalowa.webp" alt="Wejście do salonu AMARO przy ul. Kryształowej 28a w Lublinie" width="641" height="428" fetchpriority="high" class="w-full h-64 sm:h-80 object-cover opacity-85 group-hover:scale-105 transition duration-700">
+                <img src="strona/zasoby/foto/salon-amaro-lublin-krysztalowa.webp" alt="Wejście do salonu AMARO przy ul. Kryształowej 28a w Lublinie" width="641" height="428" fetchpriority="high" class="w-full h-48 sm:h-80 object-cover opacity-85 group-hover:scale-105 transition duration-700">
                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-                <div class="absolute bottom-0 inset-x-0 p-4 sm:p-5 space-y-3 text-white">
+                <div class="na-ciemnym relative sm:absolute bottom-0 inset-x-0 p-4 sm:p-5 space-y-3 text-white bg-black sm:bg-transparent sm:bg-gradient-to-t sm:from-black sm:via-black/80 sm:to-transparent sm:pt-10">
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] uppercase tracking-widest text-gold-500 font-bold">Wybierz strefę i dopasuj motyw strony</span>
-                        <button onclick="resetToDefaultTheme(event)" id="reset-theme-btn" class="text-[10px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-bold backdrop-blur-sm">
-                            <i class="fa-solid fa-rotate-left mr-1"></i>Domyślny motyw
+                        <span class="text-sm text-accent font-bold">Do kogo chcesz się umówić?</span>
+                        <button onclick="resetToDefaultTheme(event)" id="reset-theme-btn" class="hidden text-[12px] bg-white/15 hover:bg-white/25 px-2.5 py-2 rounded-lg font-bold backdrop-blur-sm">
+                            <i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i>Domyślny motyw
                         </button>
                     </div>
                     <div id="zones-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><p class="p-3 text-center text-xs t-muted">Wczytuję…</p></div>
@@ -373,22 +395,23 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 </section>
 <!-- WKLEJ CZĘŚĆ 2 PONIŻEJ TEJ LINII -->
 <!-- GŁÓWNA ZAWARTOŚĆ STRONY Z SEPARATORAMI CIĘCIA NOŻYCZEK SVG -->
-<main id="strefy" class="max-w-7xl mx-auto px-3 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8 flex-grow w-full">
+<div class="max-w-7xl mx-auto px-3 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8 w-full">
     <div class="lg:col-span-2 space-y-8 w-full min-w-0">
 
         <!-- SEKCJA 1: CENNIK I REZERWACJA ONLINE -->
         <section id="uslugi" class="reveal-section space-y-4 w-full min-w-0 is-visible">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3" style="border-color: var(--border-col);">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Transparentne ceny • Rezerwacja 24/7</span>
-                    <h2 class="font-brand text-xl sm:text-2xl font-bold">Cennik i Rezerwacja Online</h2>
+                    <span class="text-[12px] font-bold uppercase tracking-widest text-accent block">Zapisy online całą dobę</span>
+                    <h2 class="font-brand text-xl sm:text-2xl font-bold">Cennik i rezerwacja online</h2>
                 </div>
                 <div class="relative w-full sm:w-60 shrink-0">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 t-muted text-xs"></i>
-                    <input type="text" id="search-input" aria-label="Szukaj usługi" oninput="renderServices()" placeholder="Szukaj usługi (np. fade, sombre)..." class="t-card border rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none w-full shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 t-muted text-xs" aria-hidden="true"></i>
+                    <input type="search" id="search-input" aria-label="Szukaj usługi" oninput="renderServices()" placeholder="Szukaj usługi (np. sombre)" class="t-card border rounded-xl pl-9 pr-3 py-2.5 text-sm w-full shadow-sm">
                 </div>
             </div>
-            <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar w-full" id="category-tabs"></div>
+            <div class="flex flex-wrap gap-2 w-full" id="category-tabs" role="group" aria-label="Czyje usługi pokazać"></div>
+            <p id="wynik-szukania" role="status" class="sr-only"></p>
             <div id="services-list" class="space-y-5 w-full"><!-- BUDOWANIE:CENNIK --><p class="p-3 text-center text-xs t-muted">Wczytuję…</p><!-- /BUDOWANIE:CENNIK --></div>
         </section>
 
@@ -408,10 +431,10 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <section id="zespol" class="reveal-section space-y-4 w-full min-w-0 is-visible">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Mistrzowie Fryzjerstwa</span>
-                    <h2 class="font-brand text-xl sm:text-2xl font-bold">Nasz Zespół</h2>
+                    <span class="text-[12px] font-bold uppercase tracking-widest text-accent block">Kto Cię obsłuży</span>
+                    <h2 class="font-brand text-xl sm:text-2xl font-bold">Nasz zespół</h2>
                 </div>
-                <span class="text-xs t-muted hidden sm:inline">Kliknij kartę, aby dopasować motyw strefy</span>
+                
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="team-list"></div>
         </section>
@@ -432,7 +455,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <section id="galeria" class="reveal-section space-y-4 w-full min-w-0 is-visible">
             <div class="flex justify-between items-end">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Prawdziwe efekty pracy</span>
+                    <span class="text-[12px] font-bold uppercase tracking-widest text-accent block">Prawdziwe efekty pracy</span>
                     <h2 class="font-brand text-xl sm:text-2xl font-bold">Galeria</h2>
                 </div>
             </div>
@@ -456,11 +479,11 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <section id="opinie" class="reveal-section space-y-4 w-full min-w-0 is-visible">
             <div class="flex justify-between items-center">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Prosto z wizytówki salonu</span>
+                    <span class="text-[12px] font-bold uppercase tracking-widest text-accent block">Prosto z wizytówki salonu</span>
                     <h2 class="font-brand text-xl sm:text-2xl font-bold">Opinie klientów</h2>
                 </div>
-                <button onclick="openReviewsModal()" class="touch-scale px-3.5 py-2 rounded-xl btn-accent text-xs font-bold shadow-sm">
-                    Zobacz opinie →
+                <button onclick="openReviewsModal()" class="touch-scale px-3.5 py-2.5 rounded-xl btn-accent text-sm font-bold shadow-sm">
+                    Zobacz opinie
                 </button>
             </div>
             <div class="gmaps-attribution" translate="no">Google Maps</div>
@@ -473,37 +496,38 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <div class="p-5 sm:p-6 rounded-3xl border lg:sticky lg:top-20 space-y-4 w-full t-card">
             <div class="flex items-start justify-between gap-2">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-accent block">Lokalizacja &amp; Dojazd</span>
-                    <h3 class="font-brand font-bold text-lg">AMARO Lublin</h3>
-                    <p class="text-xs t-muted mt-0.5"><i class="fa-solid fa-location-dot text-accent mr-1"></i> Ul. Kryształowa 28a, 20-582 Lublin</p>
+                    <span class="text-[12px] font-bold uppercase tracking-widest text-accent block">Lokalizacja &amp; Dojazd</span>
+                    <h2 class="font-brand font-bold text-lg">AMARO Lublin</h2>
+                    <p class="text-xs t-muted mt-0.5"><i class="fa-solid fa-location-dot text-accent mr-1" aria-hidden="true"></i> Ul. Kryształowa 28a, 20-582 Lublin</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold shrink-0">Bezpłatny parking</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-zielony text-[12px] font-bold shrink-0">Bezpłatny parking</span>
             </div>
 
             <div class="rounded-2xl overflow-hidden border h-44 bg-gray-100 w-full" style="border-color: var(--border-col);">
                 <iframe title="Mapa dojazdu do salonu AMARO" class="w-full h-full" frameborder="0" loading="lazy" allowfullscreen="" src="https://maps.google.com/maps?q=AMARO%20Salon%20Fryzjerski%20Kryszta%C5%82owa%2028a,%20Lublin&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed"></iframe>
             </div>
 
-            <button onclick="navigateFromCurrentLocation()" class="touch-scale w-full py-2.5 rounded-xl btn-accent font-bold text-xs transition flex items-center justify-center gap-2 shadow">
-                <i class="fa-solid fa-location-arrow"></i> Prowadź nawigacją GPS do salonu
+            <button onclick="navigateFromCurrentLocation()" class="touch-scale w-full py-3 rounded-xl btn-accent font-bold text-sm transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-location-arrow" aria-hidden="true"></i> Wyznacz trasę do salonu
             </button>
 
             <div>
-                <h4 class="text-xs font-bold uppercase tracking-wider t-muted mb-2">Godziny otwarcia</h4>
-                <ul class="space-y-1.5 text-xs" id="hours-list-display"><!-- BUDOWANIE:GODZINY --><!-- /BUDOWANIE:GODZINY --></ul>
+                <h3 class="text-xs font-bold uppercase tracking-wider t-muted mb-2">Godziny otwarcia</h3>
+                <ul class="space-y-1.5 text-sm" id="hours-list-display"><!-- BUDOWANIE:GODZINY --><!-- /BUDOWANIE:GODZINY --></ul>
             </div>
 
             <div class="space-y-2 pt-2 border-t text-xs" style="border-color: var(--border-col);" id="contact-phones">
         <div class="p-2.5 t-sub rounded-xl border flex justify-between items-center">
             <span class="font-bold">Arek</span>
-            <a href="tel:+48 737 308 832" class="text-accent font-bold hover:underline"><i class="fa-solid fa-phone mr-1"></i>+48 737 308 832</a>
+            <a href="tel:+48737308832" class="text-accent font-bold hover:underline py-1"><i class="fa-solid fa-phone mr-1" aria-hidden="true"></i>+48 737 308 832</a>
         </div>
         <div class="p-2.5 t-sub rounded-xl border flex justify-between items-center">
             <span class="font-bold">Agata Płonkowska</span>
-            <a href="tel:+48 736 998 192" class="text-accent font-bold hover:underline"><i class="fa-solid fa-phone mr-1"></i>+48 736 998 192</a>
+            <a href="tel:+48736998192" class="text-accent font-bold hover:underline py-1"><i class="fa-solid fa-phone mr-1" aria-hidden="true"></i>+48 736 998 192</a>
         </div></div>
         </div>
     </aside>
+</div>
 </main>
 
 <!-- FOOTER -->
@@ -517,14 +541,14 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 </footer>
 
 <!-- PRIORYTET 1 BIZNESOWY: DYSKRETNY DOLNY PASEK REZERWACJI NA TELEFONIE (APPLE iOS DOCK) -->
-<div id="mobile-sticky-bar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 p-2.5 border-t transition-transform duration-300" style="background-color: var(--header-bg); color: var(--header-text); border-color: var(--border-col); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);">
+<div id="mobile-sticky-bar" role="region" aria-label="Szybka rezerwacja" class="pasek-dolny sm:hidden fixed bottom-0 inset-x-0 z-30 p-2.5 border-t transition-transform duration-300" style="background-color: var(--header-bg); color: var(--header-text); border-color: var(--border-col); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);">
     <div class="max-w-md mx-auto flex items-center justify-between gap-2.5">
         <div class="min-w-0 pl-1">
-            <span class="text-[10px] uppercase tracking-wider text-accent font-bold block">Szybka rezerwacja</span>
-            <span id="mobile-bar-next-free" class="text-xs font-bold truncate block">Rezerwacja 24/7 • Kryształowa 28a</span>
+            <span class="text-[12px] uppercase tracking-wider text-accent font-bold block">Pierwszy wolny termin</span>
+            <span id="mobile-bar-next-free" class="text-xs font-bold truncate block">Zapisy całą dobę</span>
         </div>
-        <button onclick="openFastFinder()" class="touch-scale px-5 py-2.5 rounded-xl btn-accent font-bold text-xs shadow-md flex items-center gap-1.5 shrink-0">
-            <i class="fa-regular fa-calendar-check"></i>
+        <button onclick="openFastFinder()" class="touch-scale px-5 py-3 rounded-xl btn-accent font-bold text-sm shadow-md flex items-center gap-1.5 shrink-0">
+            <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
             <span>Umów wizytę</span>
         </button>
     </div>
@@ -532,12 +556,12 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 
 <!-- MODAL 1: REZERWACJA KLIENTA (WINDOWS 11 FLUENT DIALOG) -->
 <div id="booking-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="t-card border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[94vh] relative">
-        <button aria-label="Zamknij" onclick="closeModal('booking-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
+    <div class="t-card border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[94vh] max-h-[94dvh] relative">
+        <button aria-label="Zamknij" onclick="closeModal('booking-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base" aria-hidden="true"></i></button>
 
-        <div class="p-3.5 sm:p-4 t-sub border-b flex items-center gap-2 shrink-0 pr-12">
+        <div class="p-3.5 sm:p-4 t-sub border-b flex items-center gap-2 shrink-0 pr-16 sm:pr-16">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase tracking-widest text-accent font-bold block">Rezerwacja wizyty online</span>
+                <span class="text-[12px] uppercase tracking-widest text-accent font-bold block">Rezerwacja wizyty online</span>
                 <h3 id="modal-service-name" class="font-brand text-sm sm:text-base font-bold truncate">Usługa</h3>
                 <p id="modal-service-meta" class="text-xs t-muted">Czas • Cena</p>
             </div>
@@ -545,48 +569,48 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 
         <div class="modal-scroll p-3.5 sm:p-5 overflow-y-auto space-y-4 flex-grow">
             <div class="t-sub p-3 rounded-2xl border space-y-1.5">
-                <label class="block text-xs font-bold text-accent uppercase"><i class="fa-solid fa-arrows-rotate mr-1"></i> Zmień / Dobierz usługę:</label>
-                <select id="modal-service-changer" aria-label="Usługa" onchange="changeModalService(this.value)" class="w-full t-card border rounded-xl p-2 text-xs font-semibold"></select>
+                <label for="modal-service-changer" class="block text-xs font-bold t-muted uppercase"><i class="fa-solid fa-arrows-rotate mr-1" aria-hidden="true"></i> 1. Usługa</label>
+                <select id="modal-service-changer" aria-label="Usługa" onchange="changeModalService(this.value)" class="w-full t-card border rounded-xl p-2.5 text-sm font-semibold"></select>
             </div>
 
             <div class="t-sub p-3 rounded-2xl border space-y-2">
-                <span class="text-xs font-bold block"><i class="fa-solid fa-images text-accent mr-1"></i> Podgląd metamorfoz (Przed i Po):</span>
-                <div class="grid grid-cols-2 gap-2 text-[10px]" id="modal-before-after-preview"></div>
+                <span class="text-xs font-bold block"><i class="fa-solid fa-images text-accent mr-1" aria-hidden="true"></i> Podgląd metamorfoz (Przed i Po):</span>
+                <div class="grid grid-cols-2 gap-2 text-[12px]" id="modal-before-after-preview"></div>
             </div>
 
             <div>
-                <label class="block text-xs font-bold uppercase t-muted mb-1.5">1. Specjalista</label>
+                <h4 class="block text-xs font-bold uppercase t-muted mb-1.5">2. Osoba</h4>
                 <div id="modal-staff-list" class="grid grid-cols-2 gap-2"></div>
             </div>
 
             <div class="t-sub p-3 rounded-2xl border space-y-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold"><i class="fa-solid fa-wand-magic-sparkles text-accent mr-1"></i> Długość/gęstość włosów:</span>
-                    <span id="computed-duration-badge" class="text-[11px] font-bold text-accent bg-accent-soft px-2 py-0.5 rounded-full">Czas: 45 min</span>
+                    <span class="text-xs font-bold"><i class="fa-solid fa-wand-magic-sparkles text-accent mr-1" aria-hidden="true"></i> 3. Długie lub gęste włosy?</span>
+                    <span id="computed-duration-badge" class="text-[12px] font-bold text-accent bg-accent-soft px-2 py-0.5 rounded-full">Czas: 45 min</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5 text-xs">
-                    <button type="button" onclick="setExtraTime(0)" id="extra-time-0" class="touch-scale py-1.5 px-2 rounded-xl border font-bold btn-accent">Standard (+0m)</button>
-                    <button type="button" onclick="setExtraTime(15)" id="extra-time-15" class="touch-scale py-1.5 px-2 rounded-xl border font-semibold t-card">Długie (+15m)</button>
-                    <button type="button" onclick="setExtraTime(30)" id="extra-time-30" class="touch-scale py-1.5 px-2 rounded-xl border font-semibold t-card">Gęste (+30m)</button>
+                    <button type="button" onclick="setExtraTime(0)" id="extra-time-0" class="touch-scale py-1.5 px-2 rounded-xl border font-bold btn-accent">Zwykłe</button>
+                    <button type="button" onclick="setExtraTime(15)" id="extra-time-15" class="touch-scale py-1.5 px-2 rounded-xl border font-semibold t-card">Długie<br>+15 min</button>
+                    <button type="button" onclick="setExtraTime(30)" id="extra-time-30" class="touch-scale py-1.5 px-2 rounded-xl border font-semibold t-card">Gęste<br>+30 min</button>
                 </div>
             </div>
 
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                    <label class="text-xs font-bold uppercase t-muted">2. Wybierz dzień <span id="client-horizon-info" class="text-accent"></span></label>
-                    <div class="flex items-center gap-2 text-[10px] t-muted">
+                    <h4 class="text-xs font-bold uppercase t-muted">4. Dzień <span id="client-horizon-info" class="text-accent"></span></h4>
+                    <div class="flex items-center gap-2 text-[12px] t-muted">
                         <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Dużo</span>
                         <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Mało</span>
-                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span> Brak</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span> Zajęte</span>
                     </div>
                 </div>
                 <div class="t-sub border rounded-2xl p-2.5 sm:p-3">
                     <div class="flex items-center justify-between mb-2">
-                        <button aria-label="Poprzedni miesiąc" onclick="changeClientMonth(-1)" class="touch-scale w-7 h-7 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button aria-label="Poprzedni miesiąc" onclick="changeClientMonth(-1)" id="client-cal-prev" class="touch-scale w-11 h-11 disabled:opacity-30 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                         <span id="client-cal-month-label" class="font-brand font-bold text-xs sm:text-sm uppercase">Miesiąc</span>
-                        <button aria-label="Następny miesiąc" onclick="changeClientMonth(1)" class="touch-scale w-7 h-7 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                        <button aria-label="Następny miesiąc" onclick="changeClientMonth(1)" id="client-cal-next" class="touch-scale w-11 h-11 disabled:opacity-30 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                     </div>
-                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold t-muted uppercase mb-1">
+                    <div class="grid grid-cols-7 gap-1 text-center text-[12px] font-bold t-muted uppercase mb-1">
                         <div>Pn</div><div>Wt</div><div>Śr</div><div>Cz</div><div>Pt</div><div>Sb</div><div>Nd</div>
                     </div>
                     <div id="client-calendar-grid" class="grid grid-cols-7 gap-1"></div>
@@ -595,71 +619,90 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 
             <div>
                 <div class="flex justify-between items-center mb-1.5">
-                    <label class="text-xs font-bold uppercase t-muted">3. Dostępne godziny</label>
+                    <h4 id="krok-godzina" class="text-xs font-bold uppercase t-muted">5. Godzina</h4>
                     <span id="selected-date-display" class="text-xs font-bold text-accent"></span>
                 </div>
                 <div id="modal-time-list" class="space-y-2.5"></div>
             </div>
 
             <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-col);">
-                <label class="block text-xs font-bold uppercase t-muted">4. Twoje dane</label>
+                <h4 class="block text-xs font-bold uppercase t-muted">6. Twoje dane</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                        <input type="text" id="client-name" aria-label="Imię i nazwisko" maxlength="80" autocomplete="name" placeholder="Imię i nazwisko *" class="t-card border rounded-xl px-3 py-2 text-xs sm:text-sm w-full">
+                        <label for="client-name" class="block text-xs font-bold mb-1">Imię i nazwisko</label>
+                        <input type="text" id="client-name" required aria-required="true" maxlength="80" autocomplete="name" class="t-card border rounded-xl px-3 py-2.5 text-sm w-full">
                     </div>
                     <div>
-                        <input type="tel" id="client-phone" aria-label="Numer telefonu" autocomplete="tel-national" oninput="maskPhoneInput(this)" maxlength="15" placeholder="Numer telefonu *" class="t-card border rounded-xl px-3 py-2 text-xs sm:text-sm w-full">
-                        <span id="phone-mask-hint" class="text-[10px] t-muted block mt-0.5">Format: XXX XXX XXX</span>
+                        <label for="client-phone" class="block text-xs font-bold mb-1">Numer telefonu</label>
+                        <input type="tel" id="client-phone" required aria-required="true" aria-describedby="phone-mask-hint" autocomplete="tel-national" oninput="maskPhoneInput(this)" onblur="maskPhoneInput(this, true)" maxlength="16" placeholder="600 100 200" class="t-card border rounded-xl px-3 py-2.5 text-sm w-full">
+                        <span id="phone-mask-hint" class="text-[12px] t-muted block mt-0.5">9 cyfr, bez +48</span>
                     </div>
                 </div>
                 <div>
-                    <input type="email" id="client-email" aria-label="Adres e-mail" maxlength="160" autocomplete="email" oninput="validateEmailMask(this)" placeholder="Adres e-mail (tu wyślemy potwierdzenie)" class="w-full t-card border rounded-xl px-3 py-2 text-xs sm:text-sm">
-                    <span id="email-mask-hint" class="text-[10px] t-muted block mt-0.5"></span>
+                    <label for="client-email" class="block text-xs font-bold mb-1">Adres e-mail (nieobowiązkowo)</label>
+                    <input type="email" id="client-email" aria-describedby="email-mask-hint" maxlength="160" autocomplete="email" oninput="validateEmailMask(this)" onblur="validateEmailMask(this, true)" placeholder="nazwa@poczta.pl" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm">
+                    <span id="email-mask-hint" class="text-[12px] t-muted block mt-0.5"></span>
                 </div>
                 <label class="flex items-center gap-2 text-xs t-sub p-2.5 rounded-xl border cursor-pointer">
                     <input type="checkbox" id="client-silent-visit" class="rounded">
-                    <span><i class="fa-solid fa-volume-xmark text-accent mr-1"></i> <strong>Cicha wizyta</strong> – strefa relaksu bez rozmów</span>
+                    <span><i class="fa-solid fa-volume-xmark text-accent mr-1" aria-hidden="true"></i> <strong>Cicha wizyta</strong> – strefa relaksu bez rozmów</span>
                 </label>
                 <label class="flex items-start gap-2 text-xs t-sub p-2.5 rounded-xl border cursor-pointer">
                     <input type="checkbox" id="client-marketing" class="rounded mt-0.5">
                     <span>Chcę dostawać SMS-y i e-maile z zaproszeniem na kolejną wizytę (opcjonalnie). Zgodę można wycofać w salonie.</span>
                 </label>
-                <input type="text" id="client-note" aria-label="Uwagi dla fryzjera" maxlength="480" placeholder="Uwagi dla fryzjera / opis włosów (opcjonalnie)" class="w-full t-card border rounded-xl px-3 py-2 text-xs sm:text-sm">
+                <div><label for="client-note" class="block text-xs font-bold mb-1">Uwagi dla fryzjera (nieobowiązkowo)</label>
+                <input type="text" id="client-note" maxlength="480" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
             </div>
-            <p id="booking-error" class="hidden text-xs text-red-600 font-medium bg-red-50 border border-red-200 p-2.5 rounded-xl"></p>
         </div>
 
+        <p id="booking-error" role="alert" class="hidden text-sm font-semibold text-red-800 bg-red-50 border-t border-red-200 px-4 py-2.5 shrink-0"></p>
         <div class="p-3.5 t-sub border-t flex items-center justify-between gap-2 shrink-0">
             <div class="min-w-0">
-                <span class="text-[10px] t-muted block">Cena i zarezerwowany czas:</span>
-                <span id="modal-total-price" class="text-sm sm:text-base font-brand font-bold text-accent truncate block">0 zł</span>
+                <span class="text-[12px] t-muted block">Cena i czas:</span>
+                <span id="modal-total-price" class="text-sm sm:text-base font-brand font-bold text-accent block">0 zł</span>
             </div>
-            <button id="confirm-booking-btn" onclick="confirmBooking()" class="touch-scale px-5 py-2.5 rounded-xl btn-accent font-bold text-xs sm:text-sm shadow-md shrink-0">
+            <button id="confirm-booking-btn" onclick="confirmBooking()" class="touch-scale px-5 py-3 rounded-xl btn-accent font-bold text-sm shadow-md shrink-0">
                 Zarezerwuj termin
             </button>
         </div>
     </div>
 </div>
 
+<!-- POTWIERDZENIE REZERWACJI -->
+<div id="potwierdzenie-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="t-card border rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl modal-scroll overflow-y-auto max-h-[94vh]">
+        <div class="text-center space-y-2">
+            <div class="w-14 h-14 mx-auto rounded-full bg-emerald-700 text-white flex items-center justify-center text-2xl"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
+            <h3 class="font-brand text-xl font-bold">Termin zarezerwowany</h3>
+            <p class="text-sm t-muted">Czeka na potwierdzenie salonu. Stan wizyty sprawdzisz w „Moje wizyty”.</p>
+        </div>
+        <dl id="potwierdzenie-dane" class="t-sub border rounded-2xl p-4 text-sm space-y-2"></dl>
+        <div id="potwierdzenie-kalendarz" class="grid grid-cols-2 gap-2 text-sm"></div>
+        <button onclick="zobaczMojeWizyty()" class="touch-scale w-full py-3 rounded-xl t-sub border font-bold text-sm">Moje wizyty</button>
+        <button onclick="closeModal('potwierdzenie-modal')" class="touch-scale w-full py-3 rounded-xl btn-accent font-bold text-sm">Gotowe</button>
+    </div>
+</div>
+
 <!-- MODAL 2: OKIENKO "EDYTUJ I ZATWIERDŹ" -->
 <div id="edit-approve-modal" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="t-card border rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl relative">
-        <button aria-label="Zamknij" onclick="closeModal('edit-approve-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-        <h3 class="font-brand text-base font-bold text-accent pr-8"><i class="fa-solid fa-pen-to-square mr-1"></i> Edytuj i zatwierdź wizytę</h3>
+        <button aria-label="Zamknij" onclick="closeModal('edit-approve-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <h3 class="font-brand text-base font-bold text-accent pr-8"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i> Edytuj i zatwierdź wizytę</h3>
         <div id="edit-approve-details" class="text-xs space-y-1.5 t-sub p-3 rounded-2xl border"></div>
         <div class="grid grid-cols-2 gap-2 text-xs">
             <div>
                 <label class="block font-bold mb-1">Godzina rozpoczęcia:</label>
-                <input type="time" id="edit-approve-time" class="w-full t-card border rounded-xl p-2 font-bold">
+                <input type="time" id="edit-approve-time" aria-label="Godzina rozpoczęcia" class="w-full t-card border rounded-xl p-2 font-bold">
             </div>
             <div>
                 <label class="block font-bold mb-1">Czas trwania:</label>
-                <select id="edit-approve-duration" class="w-full t-card border rounded-xl p-2 font-bold"></select>
+                <select id="edit-approve-duration" aria-label="Czas trwania" class="w-full t-card border rounded-xl p-2 font-bold"></select>
             </div>
         </div>
         <div class="text-xs">
             <label class="block font-bold mb-1">Cena wizyty:</label>
-            <input type="text" id="edit-approve-price" class="w-full t-card border rounded-xl p-2 font-bold">
+            <input type="text" id="edit-approve-price" aria-label="Cena wizyty" class="w-full t-card border rounded-xl p-2 font-bold">
         </div>
         <div class="flex gap-2 pt-2">
             <button onclick="saveAndApproveModal()" class="touch-scale flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">Zatwierdź ze zmianami</button>
@@ -671,7 +714,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <!-- MODAL 3: LOGOWANIE ADMINA -->
 <div id="admin-login-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="t-card border rounded-3xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl relative">
-        <button aria-label="Zamknij" onclick="closeModal('admin-login-modal')" class="touch-scale absolute top-3.5 right-3.5 w-7 h-7 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <button aria-label="Zamknij" onclick="closeModal('admin-login-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         <div class="border-b pb-2.5 pr-8" style="border-color: var(--border-col);">
             <h3 class="font-brand text-base font-bold">Panel Administratora</h3>
         </div>
@@ -684,7 +727,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 <label for="admin-pass-input" class="block font-bold mb-1">Hasło:</label>
                 <input type="password" id="admin-pass-input" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleAdminLogin()" placeholder="Wpisz hasło" class="w-full t-sub border rounded-xl p-2.5">
             </div>
-            <p id="admin-login-error" class="hidden text-red-500 font-bold"></p>
+            <p id="admin-login-error" class="hidden text-czerwony font-bold"></p>
             <button id="admin-login-btn" onclick="handleAdminLogin()" class="touch-scale w-full py-2.5 rounded-xl btn-accent font-bold">Zaloguj</button>
         </div>
     </div>
@@ -692,21 +735,21 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 <!-- WKLEJ CZĘŚĆ 3 PONIŻEJ TEJ LINII -->
 <!-- MODAL 4: KOMPLETNY 5-ZAKŁADKOWY PANEL ADMINISTRATORA (WINDOWS 11 FLUENT DESIGN) -->
 <div id="admin-dashboard-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-1.5 sm:p-4 hidden">
-    <div class="t-card border rounded-2xl sm:rounded-3xl max-w-6xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[96vh] relative">
-        <button aria-label="Zamknij" onclick="closeModal('admin-dashboard-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-20 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
+    <div class="t-card border rounded-2xl sm:rounded-3xl max-w-6xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[96vh] max-h-[96dvh] relative">
+        <button aria-label="Zamknij" onclick="closeModal('admin-dashboard-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center z-20 shadow-sm"><i class="fa-solid fa-xmark text-base" aria-hidden="true"></i></button>
 
         <!-- PASEK GÓRNY ADMINA -->
-        <div class="p-3 sm:p-4 t-sub border-b flex flex-wrap justify-between items-center gap-2 shrink-0 pr-14 sm:pr-14">
+        <div class="p-3 sm:p-4 t-sub border-b flex flex-wrap justify-between items-center gap-2 shrink-0 pr-16 sm:pr-16">
             <div class="flex items-center gap-2 min-w-0">
-                <div class="w-8 h-8 rounded-full btn-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-user-shield"></i></div>
+                <div class="w-8 h-8 rounded-full btn-accent flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></div>
                 <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] uppercase font-bold text-accent">Zalogowany:</span>
-                    <select id="admin-profile-switcher" onchange="switchAdminProfile(this.value)" class="text-xs font-bold t-card border border-accent px-2.5 py-1 rounded-lg min-w-0 max-w-[40vw] sm:max-w-none"></select>
+                    <span class="text-[12px] uppercase font-bold text-accent">Zalogowany:</span>
+                    <select id="admin-profile-switcher" aria-label="Osoba" onchange="switchAdminProfile(this.value)" class="text-xs font-bold t-card border border-accent px-2.5 py-1 rounded-lg min-w-0 max-w-[40vw] sm:max-w-none"></select>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-                <button onclick="handleAdminLogout()" class="touch-scale px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm">
-                    <i class="fa-solid fa-right-from-bracket"></i> Wyloguj
+                <button onclick="handleAdminLogout()" class="touch-scale px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[12px] font-bold flex items-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Wyloguj
                 </button>
             </div>
         </div>
@@ -716,19 +759,19 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-2.5 py-2 sm:px-4">
                 <nav aria-label="Sekcje panelu administratora" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                     <button type="button" onclick="switchAdminTab('calendar')" id="admin-tab-calendar" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold btn-accent whitespace-nowrap shrink-0">
-                        <i class="fa-regular fa-calendar-check mr-1"></i>Kalendarz <span id="tab-pending-count" class="ml-1 px-1.5 rounded-full bg-red-600 text-white text-[10px] hidden">6</span>
+                        <i class="fa-regular fa-calendar-check mr-1" aria-hidden="true"></i>Kalendarz <span id="tab-pending-count" class="ml-1 px-1.5 rounded-full bg-red-600 text-white text-[12px] hidden">6</span>
                     </button>
                     <button type="button" onclick="switchAdminTab('crm')" id="admin-tab-crm" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
-                        <i class="fa-solid fa-users text-accent mr-1"></i>CRM Klienci
+                        <i class="fa-solid fa-users text-accent mr-1" aria-hidden="true"></i>Klienci
                     </button>
                     <button type="button" onclick="switchAdminTab('schedule')" id="admin-tab-schedule" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
-                        <i class="fa-regular fa-clock text-accent mr-1"></i>Grafik &amp; Przerwy
+                        <i class="fa-regular fa-clock text-accent mr-1" aria-hidden="true"></i>Grafik &amp; Przerwy
                     </button>
                     <button type="button" onclick="switchAdminTab('services')" id="admin-tab-services" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
-                        <i class="fa-solid fa-scissors text-accent mr-1"></i>Cennik i Czas
+                        <i class="fa-solid fa-scissors text-accent mr-1" aria-hidden="true"></i>Cennik i Czas
                     </button>
                     <button type="button" onclick="switchAdminTab('gallery')" id="admin-tab-gallery" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
-                        <i class="fa-solid fa-camera-retro text-accent mr-1"></i>Galeria, Motyw &amp; API
+                        <i class="fa-solid fa-camera-retro text-accent mr-1" aria-hidden="true"></i>Galeria, Motyw &amp; API
                     </button>
                 </nav>
                 <div class="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 text-xs shrink-0" style="border-color: var(--border-col);">
@@ -748,14 +791,14 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
             <div id="admin-section-calendar" class="admin-sec space-y-4">
                 <div id="admin-pending-alert-box" class="bg-amber-500/10 border-2 border-amber-400 rounded-2xl p-3.5 space-y-2.5 hidden">
                     <div class="flex items-center justify-between gap-2">
-                        <h4 class="text-xs font-bold text-amber-500"><i class="fa-solid fa-bell mr-1"></i> Nowe wizyty oczekujące na zatwierdzenie:</h4>
-                        <button onclick="approveAllPending()" class="touch-scale px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm">Zatwierdź wszystkie</button>
+                        <h4 class="text-xs font-bold text-bursztyn"><i class="fa-solid fa-bell mr-1" aria-hidden="true"></i> Nowe wizyty oczekujące na zatwierdzenie:</h4>
+                        <button onclick="approveAllPending()" class="touch-scale px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-bold shadow-sm">Zatwierdź wszystkie</button>
                     </div>
                     <div id="admin-pending-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <div id="admin-collision-alert" class="hidden bg-red-500/10 border-2 border-red-400 rounded-2xl p-3.5 space-y-2">
-                    <h4 class="text-xs font-bold text-red-500 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Wykryto nakładanie się wizyt (konflikt czasu)!</h4>
+                    <h4 class="text-xs font-bold text-czerwony flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Wykryto nakładanie się wizyt (konflikt czasu)!</h4>
                     <p id="admin-collision-msg" class="text-xs"></p>
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         <button onclick="autoResolveCollision()" class="touch-scale px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Przesuń kolejnego klienta automatycznie</button>
@@ -766,9 +809,9 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 <div class="tylko-admin t-sub p-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <span class="text-xs font-bold block">Zasięg Kalendarza Klienta Online:</span>
-                        <span class="text-[11px] t-muted">Określa, z jakim wyprzedzeniem klienci mogą rezerwować terminy</span>
+                        <span class="text-[12px] t-muted">Określa, z jakim wyprzedzeniem klienci mogą rezerwować terminy</span>
                     </div>
-                    <select id="admin-horizon-select" onchange="updateBookingHorizon()" class="t-card border rounded-xl px-3 py-1.5 text-xs font-bold">
+                    <select id="admin-horizon-select" aria-label="Zasięg kalendarza" onchange="updateBookingHorizon()" class="t-card border rounded-xl px-3 py-1.5 text-xs font-bold">
                         <option value="7">7 dni w przód</option>
                         <option value="14">14 dni w przód</option>
                         <option value="30">30 dni w przód</option>
@@ -781,17 +824,17 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                     <div class="lg:col-span-2 t-sub border rounded-2xl p-3 min-w-0">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                             <div class="flex items-center gap-1">
-                                <button onclick="changeAdminMonth(-1)" class="touch-scale w-7 h-7 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button onclick="changeAdminMonth(-1)" aria-label="Poprzedni miesiąc" class="touch-scale w-10 h-10 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                                 <span id="admin-cal-month-label" class="font-brand font-bold text-sm uppercase px-2">Październik 2026</span>
-                                <button onclick="changeAdminMonth(1)" class="touch-scale w-7 h-7 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                                <button onclick="changeAdminMonth(1)" aria-label="Następny miesiąc" class="touch-scale w-10 h-10 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                             </div>
-                            <div class="flex items-center gap-1 text-[10px] font-semibold">
+                            <div class="flex items-center gap-1 text-[12px] font-semibold">
                                 <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Dużo wolnych</span>
                                 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Średnio</span>
                                 <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800">Pełno / Brak</span>
                             </div>
                         </div>
-                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold t-muted uppercase mb-1">
+                        <div class="grid grid-cols-7 gap-1 text-center text-[12px] font-bold t-muted uppercase mb-1">
                             <div>Pn</div><div>Wt</div><div>Śr</div><div>Cz</div><div>Pt</div><div>Sb</div><div>Nd</div>
                         </div>
                         <div id="admin-calendar-grid" class="grid grid-cols-7 gap-1"></div>
@@ -803,36 +846,36 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                                 <div class="flex items-center justify-between gap-1">
                                     <h4 id="admin-selected-day-title" class="font-brand font-bold text-sm">2026-10-24</h4>
                                     <div class="flex gap-1">
-                                        <button onclick="resetCustomDayHours()" id="admin-reset-day-btn" class="hidden px-2 py-1 rounded-lg text-[10px] font-bold t-card border">Resetuj wyjątek</button>
-                                        <button onclick="toggleBlockSelectedDay()" id="admin-block-day-btn" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-red-100 text-red-700">Urlop / Zablokuj</button>
+                                        <button onclick="resetCustomDayHours()" id="admin-reset-day-btn" class="hidden px-2.5 py-1.5 rounded-lg text-[12px] font-bold t-card border">Resetuj wyjątek</button>
+                                        <button onclick="toggleBlockSelectedDay()" id="admin-block-day-btn" class="px-2.5 py-1.5 rounded-lg text-[12px] font-bold bg-red-100 text-red-700">Urlop / Zablokuj</button>
                                     </div>
                                 </div>
                                 <div class="t-card p-2 rounded-xl border space-y-1 text-xs">
                                     <div class="flex justify-between items-center">
-                                        <span class="font-bold text-[11px]">Godziny pracy w tym dniu:</span>
-                                        <span id="admin-day-custom-badge" class="text-[9px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded hidden">Wyjątek</span>
+                                        <span class="font-bold text-[12px]">Godziny pracy w tym dniu:</span>
+                                        <span id="admin-day-custom-badge" class="text-[12px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded hidden">Wyjątek</span>
                                     </div>
                                     <div class="flex items-center gap-1">
-                                        <input type="time" id="admin-day-start" class="t-sub border rounded p-1 text-xs font-bold w-full">
+                                        <input type="time" id="admin-day-start" aria-label="Początek pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full">
                                         <span>–</span>
-                                        <input type="time" id="admin-day-end" class="t-sub border rounded p-1 text-xs font-bold w-full">
-                                        <button onclick="saveCustomDayHours()" class="touch-scale px-2.5 py-1 rounded btn-accent font-bold text-[10px] shrink-0">Zapisz</button>
+                                        <input type="time" id="admin-day-end" aria-label="Koniec pracy w tym dniu" class="t-sub border rounded p-1 text-xs font-bold w-full">
+                                        <button onclick="saveCustomDayHours()" class="touch-scale px-2.5 py-1 rounded btn-accent font-bold text-[12px] shrink-0">Zapisz</button>
                                     </div>
                                 </div>
                             </div>
                             <div>
-                                <h5 class="text-[11px] font-bold t-muted mb-1.5">Zaplanowane wizyty:</h5>
+                                <h5 class="text-[12px] font-bold t-muted mb-1.5">Zaplanowane wizyty:</h5>
                                 <div id="admin-day-bookings-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
                             </div>
                         </div>
 
                         <div class="pt-2.5 border-t space-y-1.5" style="border-color: var(--border-col);">
-                            <span class="text-[11px] font-bold block"><i class="fa-solid fa-phone-volume text-accent mr-1"></i> Dodaj wizytę telefoniczną:</span>
-                            <select id="admin-quick-service" onchange="renderQuickTimes()" class="w-full t-card border rounded-lg p-1.5 text-xs"></select>
+                            <span class="text-[12px] font-bold block"><i class="fa-solid fa-phone-volume text-accent mr-1" aria-hidden="true"></i> Dodaj wizytę telefoniczną:</span>
+                            <select id="admin-quick-service" aria-label="Usługa" onchange="renderQuickTimes()" class="w-full t-card border rounded-lg p-1.5 text-xs"></select>
                             <div class="grid grid-cols-3 gap-1">
-                                <select id="admin-quick-time" class="t-card border rounded-lg p-1.5 text-xs"></select>
-                                <input type="text" id="admin-quick-client" placeholder="Imię i nazwisko" class="t-card border rounded-lg p-1.5 text-xs">
-                                <input type="tel" id="admin-quick-phone" oninput="maskPhoneInput(this)" maxlength="11" placeholder="500 100 200" class="t-card border rounded-lg p-1.5 text-xs">
+                                <select id="admin-quick-time" aria-label="Godzina" class="t-card border rounded-lg p-1.5 text-xs"></select>
+                                <input type="text" id="admin-quick-client" aria-label="Imię i nazwisko klienta" placeholder="Imię i nazwisko" class="t-card border rounded-lg p-1.5 text-xs">
+                                <input type="tel" id="admin-quick-phone" aria-label="Telefon klienta" oninput="maskPhoneInput(this)" maxlength="11" placeholder="500 100 200" class="t-card border rounded-lg p-1.5 text-xs">
                             </div>
                             <button onclick="addManualAdminBooking()" class="touch-scale w-full py-1.5 rounded-xl btn-accent font-bold text-xs shadow-sm">+ Dodaj do kalendarza</button>
                         </div>
@@ -844,10 +887,10 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
             <div id="admin-section-crm" class="admin-sec hidden space-y-4">
                 <div class="t-sub p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h4 class="font-bold text-sm mb-0.5"><i class="fa-solid fa-bullhorn text-accent mr-1.5"></i> Baza Klientów CRM &amp; Przypomnienia SMS</h4>
+                        <h4 class="font-bold text-sm mb-0.5"><i class="fa-solid fa-bullhorn text-accent mr-1.5" aria-hidden="true"></i> Baza Klientów CRM &amp; Przypomnienia SMS</h4>
                         <p class="text-xs t-muted">Automatyczna analiza cyklu wizyt. Klienci podświetleni na czerwono przekroczyli zalecany termin kolejnego strzyżenia.</p>
                     </div>
-                    <input type="text" id="crm-search-input" oninput="renderAdminCrmList()" placeholder="Szukaj klienta / telefonu..." class="t-card border rounded-xl px-3 py-2 text-xs sm:w-60">
+                    <input type="text" id="crm-search-input" aria-label="Szukaj klienta" oninput="renderAdminCrmList()" placeholder="Szukaj klienta / telefonu..." class="t-card border rounded-xl px-3 py-2 text-xs sm:w-60">
                 </div>
                 <div id="admin-crm-clients-list" class="space-y-2.5"></div>
             </div>
@@ -857,10 +900,10 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 <div class="tylko-admin t-sub p-4 rounded-2xl border flex items-center justify-between gap-4">
                     <div>
                         <h4 class="font-bold text-xs sm:text-sm">Przerwa techniczna między wizytami (Buffer Time)</h4>
-                        <p class="text-[11px] t-muted">Automatyczny zapas czasu doliczany po każdej wizycie na dezynfekcję i przygotowanie stanowiska.</p>
+                        <p class="text-[12px] t-muted">Automatyczny zapas czasu doliczany po każdej wizycie na dezynfekcję i przygotowanie stanowiska.</p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <input type="number" id="admin-buffer-input" value="5" min="0" max="30" step="5" onchange="saveBufferTime(this.value)" class="t-card border rounded-xl px-3 py-1.5 text-xs font-bold w-20 text-center">
+                        <input type="number" id="admin-buffer-input" aria-label="Przerwa między wizytami w minutach" value="5" min="0" max="30" step="5" onchange="saveBufferTime(this.value)" class="t-card border rounded-xl px-3 py-1.5 text-xs font-bold w-20 text-center">
                         <span class="text-xs font-bold">min</span>
                     </div>
                 </div>
@@ -870,8 +913,8 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                         <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border-col);">
                             <h4 class="font-bold text-xs sm:text-sm">Grafik konkretnego tygodnia (Wyjątki)</h4>
                             <div class="flex gap-1">
-                                <button onclick="changeScheduleWeek(-7)" class="touch-scale w-7 h-7 rounded t-card border text-xs"><i class="fa-solid fa-chevron-left"></i></button>
-                                <button onclick="changeScheduleWeek(7)" class="touch-scale w-7 h-7 rounded t-card border text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                                <button onclick="changeScheduleWeek(-7)" aria-label="Poprzedni tydzień" class="touch-scale w-10 h-10 rounded t-card border text-xs"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                                <button onclick="changeScheduleWeek(7)" aria-label="Następny tydzień" class="touch-scale w-10 h-10 rounded t-card border text-xs"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                             </div>
                         </div>
                         <div id="admin-week-range-label" class="text-xs font-bold text-accent bg-accent-soft px-3 py-1 rounded-xl text-center">Tydzień: 2026-10-19 — 2026-10-25</div>
@@ -893,14 +936,14 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 <div class="t-sub p-3.5 rounded-2xl border space-y-2.5">
                     <h4 class="font-bold text-xs sm:text-sm">Dodaj nową usługę do cennika</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
-                        <input type="text" id="new-srv-name" placeholder="Nazwa usługi *" class="t-card border rounded-xl p-2 text-xs sm:col-span-2">
-                        <input type="text" id="new-srv-price" placeholder="Cena (np. 120 zł) *" class="t-card border rounded-xl p-2 text-xs">
-                        <input type="number" id="new-srv-dur" value="60" step="15" min="15" title="Czas trwania w minutach" placeholder="Czas (min)" class="t-card border rounded-xl p-2 text-xs">
-                        <input type="number" id="new-srv-freq" value="4" min="1" max="24" title="Zalecany cykl powrotu klienta (w tygodniach)" placeholder="Cykl (tyg.)" class="t-card border rounded-xl p-2 text-xs">
-                        <select id="new-srv-cat" class="t-card border rounded-xl p-2 text-xs"></select>
+                        <input type="text" id="new-srv-name" aria-label="Nazwa usługi" placeholder="Nazwa usługi *" class="t-card border rounded-xl p-2 text-xs sm:col-span-2">
+                        <input type="text" id="new-srv-price" aria-label="Cena" placeholder="Cena (np. 120 zł) *" class="t-card border rounded-xl p-2 text-xs">
+                        <input type="number" id="new-srv-dur" aria-label="Czas trwania w minutach" value="60" step="15" min="15" title="Czas trwania w minutach" placeholder="Czas (min)" class="t-card border rounded-xl p-2 text-xs">
+                        <input type="number" id="new-srv-freq" aria-label="Zalecany cykl powrotu w tygodniach" value="4" min="1" max="24" title="Zalecany cykl powrotu klienta (w tygodniach)" placeholder="Cykl (tyg.)" class="t-card border rounded-xl p-2 text-xs">
+                        <select id="new-srv-cat" aria-label="Kto wykonuje usługę" class="t-card border rounded-xl p-2 text-xs"></select>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                        <input type="text" id="new-srv-desc" placeholder="Opis dodatkowy (np. Krótkie: 120 zł | Długie: 140 zł)" class="t-card border rounded-xl p-2 text-xs sm:col-span-3">
+                        <input type="text" id="new-srv-desc" aria-label="Opis usługi" placeholder="Opis dodatkowy (np. Krótkie: 120 zł | Długie: 140 zł)" class="t-card border rounded-xl p-2 text-xs sm:col-span-3">
                         <button onclick="addNewService()" class="touch-scale px-4 py-2 rounded-xl btn-accent font-bold text-xs shadow-sm">+ Dodaj usługę</button>
                     </div>
                 </div>
@@ -914,55 +957,55 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                 <div class="t-sub p-4 rounded-2xl border space-y-3 text-xs">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h4 class="font-bold text-sm"><i class="fa-solid fa-camera-retro text-accent mr-1"></i> Dodaj metamorfozę Przed i Po do Galerii</h4>
-                            <p class="text-[11px] t-muted">Wybierz zdjęcia z telefonu lub komputera (system automatycznie skompresuje rozmiar i opcjonalnie zasłoni oczy).</p>
+                            <h4 class="font-bold text-sm"><i class="fa-solid fa-camera-retro text-accent mr-1" aria-hidden="true"></i> Dodaj metamorfozę Przed i Po do Galerii</h4>
+                            <p class="text-[12px] t-muted">Wybierz zdjęcia z telefonu lub komputera (system automatycznie skompresuje rozmiar i opcjonalnie zasłoni oczy).</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="t-card p-3 rounded-xl border space-y-2">
                             <label class="block font-bold text-accent">1. Zdjęcie PRZED zabiegiem:</label>
-                            <input type="file" id="upload-before-file" accept="image/*" onchange="previewUploadImage(this, 'before')" class="w-full text-xs">
-                            <input type="url" id="upload-before-url" oninput="previewUrlImage(this.value, 'before')" placeholder="Lub wklej bezpośredni link URL do zdjęcia..." class="w-full t-sub border rounded-lg p-1.5 text-[11px]">
+                            <input type="file" id="upload-before-file" aria-label="Plik ze zdjęciem przed zabiegiem" accept="image/*" onchange="previewUploadImage(this, 'before')" class="w-full text-xs">
+                            <input type="url" id="upload-before-url" aria-label="Link do zdjęcia przed zabiegiem" oninput="previewUrlImage(this.value, 'before')" placeholder="Lub wklej bezpośredni link URL do zdjęcia..." class="w-full t-sub border rounded-lg p-1.5 text-[12px]">
                             <div id="preview-before-box" class="hidden relative rounded-lg overflow-hidden border h-36 bg-black flex items-center justify-center">
                                 <img id="preview-before-img" src="" class="max-h-full max-w-full object-contain">
-                                <span class="absolute bottom-1 left-1 bg-black/80 text-white text-[9px] px-2 py-0.5 rounded font-bold">PODGLĄD PRZED</span>
+                                <span class="absolute bottom-1 left-1 bg-black/80 text-white text-[12px] px-2 py-0.5 rounded font-bold">PODGLĄD PRZED</span>
                             </div>
                         </div>
 
                         <div class="t-card p-3 rounded-xl border space-y-2">
                             <label class="block font-bold text-accent">2. Zdjęcie PO zabiegu:</label>
-                            <input type="file" id="upload-after-file" accept="image/*" onchange="previewUploadImage(this, 'after')" class="w-full text-xs">
-                            <input type="url" id="upload-after-url" oninput="previewUrlImage(this.value, 'after')" placeholder="Lub wklej bezpośredni link URL do zdjęcia..." class="w-full t-sub border rounded-lg p-1.5 text-[11px]">
+                            <input type="file" id="upload-after-file" aria-label="Plik ze zdjęciem po zabiegu" accept="image/*" onchange="previewUploadImage(this, 'after')" class="w-full text-xs">
+                            <input type="url" id="upload-after-url" aria-label="Link do zdjęcia po zabiegu" oninput="previewUrlImage(this.value, 'after')" placeholder="Lub wklej bezpośredni link URL do zdjęcia..." class="w-full t-sub border rounded-lg p-1.5 text-[12px]">
                             <div id="preview-after-box" class="hidden relative rounded-lg overflow-hidden border h-36 bg-black flex items-center justify-center">
                                 <img id="preview-after-img" src="" class="max-h-full max-w-full object-contain">
-                                <span class="absolute bottom-1 left-1 btn-accent text-[9px] px-2 py-0.5 rounded font-bold">PODGLĄD PO</span>
+                                <span class="absolute bottom-1 left-1 btn-accent text-[12px] px-2 py-0.5 rounded font-bold">PODGLĄD PO</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <input type="text" id="upload-before-after-label" placeholder="Tytuł metamorfozy (np. Koloryzacja Sombre / Skin Fade + Broda)" class="t-card border rounded-xl p-2.5 text-xs flex-1 min-w-[200px]">
+                        <input type="text" id="upload-before-after-label" aria-label="Tytuł metamorfozy" placeholder="Tytuł metamorfozy (np. Koloryzacja Sombre / Skin Fade + Broda)" class="t-card border rounded-xl p-2.5 text-xs flex-1 min-w-[200px]">
                         <label class="flex items-center gap-1.5 text-xs t-card px-3 py-2.5 rounded-xl border cursor-pointer font-semibold">
                             <input type="checkbox" id="upload-censor-eyes" class="rounded">
                             <span>Nałóż pasek prywatności na oczy (RODO)</span>
                         </label>
-                        <button onclick="handleAdminBeforeAfterUpload()" class="touch-scale px-5 py-2.5 rounded-xl btn-accent font-bold text-xs shadow-md"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Zapisz i opublikuj w galerii</button>
+                        <button onclick="handleAdminBeforeAfterUpload()" class="touch-scale px-5 py-2.5 rounded-xl btn-accent font-bold text-xs shadow-md"><i class="fa-solid fa-cloud-arrow-up mr-1" aria-hidden="true"></i> Zapisz i opublikuj w galerii</button>
                     </div>
 
                     <div class="pt-2 border-t" style="border-color: var(--border-col);">
-                        <span class="text-[11px] font-bold t-muted block mb-2">Aktualne zdjęcia w galerii:</span>
+                        <span class="text-[12px] font-bold t-muted block mb-2">Aktualne zdjęcia w galerii:</span>
                         <div id="admin-gallery-manager" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
                     </div>
                 </div>
 
                 <!-- 2. MOTYW I KOLOR WIODĄCY -->
                 <div class="t-sub p-4 rounded-2xl border space-y-3 text-xs">
-                    <h4 class="font-bold text-sm"><i class="fa-solid fa-palette text-accent mr-1"></i> Personalizacja Motywu i Koloru Wiodącego (<span id="theme-staff-name">Arek</span>)</h4>
+                    <h4 class="font-bold text-sm"><i class="fa-solid fa-palette text-accent mr-1" aria-hidden="true"></i> Personalizacja Motywu i Koloru Wiodącego (<span id="theme-staff-name">Arek</span>)</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block font-bold mb-1">Motyw bazowy Twojej strefy:</label>
-                            <select id="admin-theme-selector" onchange="saveStaffAppearance()" class="t-card border rounded-xl p-2.5 text-xs font-bold w-full">
+                            <select id="admin-theme-selector" aria-label="Motyw" onchange="saveStaffAppearance()" class="t-card border rounded-xl p-2.5 text-xs font-bold w-full">
                                 <option value="light">Jasny motyw (Krem &amp; Złoto)</option>
                                 <option value="dark">Ciemny motyw (Czerń &amp; Złoto)</option>
                             </select>
@@ -970,7 +1013,7 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
                         <div>
                             <label class="block font-bold mb-1">Kolor wiodący (Accent Color):</label>
                             <div class="flex items-center gap-2">
-                                <input type="color" id="admin-color-picker" onchange="saveStaffAppearance()" class="w-10 h-9 rounded cursor-pointer border-0 bg-transparent">
+                                <input type="color" id="admin-color-picker" aria-label="Kolor wiodący" onchange="saveStaffAppearance()" class="w-10 h-9 rounded cursor-pointer border-0 bg-transparent">
                                 <div class="flex gap-1.5 flex-wrap">
                                     <button onclick="setQuickColor('#c5a059')" class="w-7 h-7 rounded-full border border-white shadow" style="background:#c5a059" title="Złoty AMARO"></button>
                                     <button onclick="setQuickColor('#b08d46')" class="w-7 h-7 rounded-full border border-white shadow" style="background:#b08d46" title="Szampańskie Złoto"></button>
@@ -987,22 +1030,22 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 
                 <!-- 3. OPINIE GOOGLE NA ŻYWO (klucz i Place ID: plik google-opinie-config.js) -->
                 <div class="t-sub p-4 rounded-2xl border space-y-3 text-xs">
-                    <h4 class="font-bold text-sm"><i class="fa-brands fa-google text-red-500 mr-1"></i> Opinie Google na żywo</h4>
-                    <p class="t-muted text-[11px]">Strona pobiera ocenę salonu i do 5 opinii prosto z Google przy każdej wizycie. Klucz wpisuje się raz, w pliku <strong>google-opinie-config.js</strong>, i działa u wszystkich klientów.</p>
+                    <h4 class="font-bold text-sm"><i class="fa-brands fa-google text-red-500 mr-1" aria-hidden="true"></i> Opinie Google na żywo</h4>
+                    <p class="t-muted text-[12px]">Strona pobiera ocenę salonu i do 5 opinii prosto z Google przy każdej wizycie. Klucz wpisuje się raz, w pliku <strong>google-opinie-config.js</strong>, i działa u wszystkich klientów.</p>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="checkGoogleReviews()" class="touch-scale py-2 px-3 rounded-xl btn-accent font-bold"><i class="fa-solid fa-rotate mr-1"></i> Sprawdź połączenie</button>
+                        <button onclick="checkGoogleReviews()" class="touch-scale py-2 px-3 rounded-xl btn-accent font-bold"><i class="fa-solid fa-rotate mr-1" aria-hidden="true"></i> Sprawdź połączenie</button>
                         <span id="google-api-status" role="status" class="font-bold">Jeszcze nie sprawdzono</span>
                     </div>
                 </div>
 
                 <!-- 4. DODAWANIE NOWEGO SPECJALISTY -->
                 <div class="tylko-admin t-sub p-4 rounded-2xl border space-y-2.5 text-xs">
-                    <h4 class="font-bold text-sm"><i class="fa-solid fa-user-plus text-accent mr-1"></i> Dodaj kolejnego specjalistę do zespołu</h4>
+                    <h4 class="font-bold text-sm"><i class="fa-solid fa-user-plus text-accent mr-1" aria-hidden="true"></i> Dodaj kolejnego specjalistę do zespołu</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-                        <input type="text" id="new-staff-name" placeholder="Imię i nazwisko *" class="t-card border rounded-xl p-2">
-                        <input type="text" id="new-staff-role" placeholder="Rola (np. Barber / Stylista)" class="t-card border rounded-xl p-2">
-                        <input type="tel" id="new-staff-phone" placeholder="Telefon (+48...)" class="t-card border rounded-xl p-2">
-                        <select id="new-staff-theme" class="t-card border rounded-xl p-2">
+                        <input type="text" id="new-staff-name" aria-label="Imię i nazwisko" placeholder="Imię i nazwisko *" class="t-card border rounded-xl p-2">
+                        <input type="text" id="new-staff-role" aria-label="Rola" placeholder="Rola (np. Barber / Stylista)" class="t-card border rounded-xl p-2">
+                        <input type="tel" id="new-staff-phone" aria-label="Telefon" placeholder="Telefon (+48...)" class="t-card border rounded-xl p-2">
+                        <select id="new-staff-theme" aria-label="Motyw" class="t-card border rounded-xl p-2">
                             <option value="light">Jasny motyw</option>
                             <option value="dark">Ciemny motyw</option>
                         </select>
@@ -1012,9 +1055,9 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 
                 <!-- 5. ZMIANA HASŁA -->
                 <div class="t-sub p-4 rounded-2xl border space-y-2.5 text-xs">
-                    <h4 class="font-bold text-sm"><i class="fa-solid fa-key text-accent mr-1"></i> Zmień hasło do swojego profilu</h4>
+                    <h4 class="font-bold text-sm"><i class="fa-solid fa-key text-accent mr-1" aria-hidden="true"></i> Zmień hasło do swojego profilu</h4>
                     <div class="flex gap-2">
-                        <input type="password" id="admin-new-pass" autocomplete="new-password" placeholder="Nowe hasło (min. 10 znaków)" class="flex-1 t-card border rounded-xl p-2 text-xs">
+                        <input type="password" id="admin-new-pass" aria-label="Nowe hasło" autocomplete="new-password" placeholder="Nowe hasło (min. 10 znaków)" class="flex-1 t-card border rounded-xl p-2 text-xs">
                         <button onclick="updateAdminPassword()" class="touch-scale px-4 py-2 rounded-xl btn-accent font-bold text-xs">Zapisz hasło</button>
                     </div>
                 </div>
@@ -1024,21 +1067,21 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
 </div>
 
 <!-- MODAL 5: OPINIE GOOGLE (NA ŻYWO) -->
-<div id="reviews-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+<div id="reviews-modal" onclick="if(event.target===this) closeModal(this.id)" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="t-card border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh] relative">
-        <button aria-label="Zamknij" onclick="closeModal('reviews-modal')" class="touch-scale absolute top-3.5 right-3.5 w-8 h-8 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base"></i></button>
+        <button aria-label="Zamknij" onclick="closeModal('reviews-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center z-10 shadow-sm"><i class="fa-solid fa-xmark text-base" aria-hidden="true"></i></button>
 
-        <div class="p-4 t-sub border-b pr-12 shrink-0 flex flex-wrap items-center justify-between gap-2">
+        <div class="p-4 t-sub border-b pr-16 shrink-0 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h3 class="font-brand text-base font-bold">Opinie klientów AMARO</h3>
                 <span id="reviews-count-label" class="text-xs text-accent font-bold"></span>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&amp;query=AMARO+Salon&amp;query_place_id=ChIJpTh52k5ZIkcRTCjRtO-0oak" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl t-card border border-accent text-[11px] font-bold text-accent hover:opacity-80 flex items-center gap-1.5">
-                <i class="fa-brands fa-google text-red-500"></i> Wizytówka Google Maps ↗
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=AMARO+Salon&amp;query_place_id=ChIJpTh52k5ZIkcRTCjRtO-0oak" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl t-card border border-accent text-[12px] font-bold text-accent hover:opacity-80 flex items-center gap-1.5">
+                <i class="fa-brands fa-google text-red-500" aria-hidden="true"></i> Wizytówka Google Maps ↗
             </a>
         </div>
         
-        <div class="px-4 py-3 t-sub border-b flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+        <div class="px-4 py-3 t-sub border-b flex flex-wrap items-center justify-between gap-2 text-[12px] shrink-0">
             <span class="gmaps-attribution" translate="no">Google Maps</span>
             <span class="t-muted">Google udostępnia tu do 5 opinii. Opinie nie są weryfikowane.</span>
         </div>
@@ -1052,16 +1095,16 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
     <div class="t-card border border-accent rounded-3xl max-w-4xl w-full p-4 sm:p-6 space-y-4 shadow-2xl relative" onclick="event.stopPropagation()">
         <div class="flex justify-between items-center border-b pb-2.5" style="border-color: var(--border-col);">
             <h4 id="lightbox-title" class="font-brand font-bold text-sm sm:text-base text-accent">Metamorfoza AMARO</h4>
-            <button aria-label="Zamknij" onclick="closeModal('lightbox-modal')" class="touch-scale w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button aria-label="Zamknij" onclick="closeModal('lightbox-modal')" class="touch-scale w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
             <div class="space-y-2">
                 <span class="text-xs font-bold uppercase px-3 py-1 rounded-full t-sub border">PRZED</span>
-                <img id="lightbox-img-before" src="" class="w-full max-h-[65vh] object-contain rounded-2xl border bg-black">
+                <img id="lightbox-img-before" alt="Przed zabiegiem" class="w-full max-h-[65vh] object-contain rounded-2xl border bg-black">
             </div>
             <div class="space-y-2">
                 <span class="text-xs font-bold uppercase px-3 py-1 rounded-full btn-accent">EFEKT PO</span>
-                <img id="lightbox-img-after" src="" class="w-full max-h-[65vh] object-contain rounded-2xl border border-accent bg-black">
+                <img id="lightbox-img-after" alt="Po zabiegu" class="w-full max-h-[65vh] object-contain rounded-2xl border border-accent bg-black">
             </div>
         </div>
     </div>
@@ -1073,18 +1116,20 @@ body.modal-locked { overflow: hidden !important; position: fixed !important; wid
         <div class="flex justify-between items-center border-b pb-3 shrink-0" style="border-color: var(--border-col);">
             <div>
                 <h3 class="font-brand text-base font-bold" id="drawer-title">Wizyty (Arek)</h3>
-                <span class="text-[11px] text-accent font-semibold block" id="drawer-subtitle">Podział na miesiące i tygodnie</span>
+                <span class="text-[12px] text-accent font-semibold block" id="drawer-subtitle">Zapisane na tym urządzeniu</span>
             </div>
-            <button aria-label="Zamknij" onclick="closeModal('my-bookings-drawer')" class="touch-scale w-8 h-8 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button aria-label="Zamknij" onclick="closeModal('my-bookings-drawer')" class="touch-scale w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div id="my-bookings-list" class="modal-scroll overflow-y-auto space-y-4 py-4 flex-grow pr-1"></div>
     </div>
 </div>
 
 <!-- TOAST -->
-<div id="toast" class="fixed bottom-16 sm:bottom-5 right-4 left-4 sm:left-auto z-[80] bg-emerald-800 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold sm:max-w-md hidden">
-    <i class="fa-solid fa-circle-check text-base shrink-0"></i>
-    <span id="toast-msg">Zatwierdzono wszystkie oczekujące wizyty!</span>
+<div id="ogloszenie" role="status" class="sr-only"></div>
+<div id="toast" class="fixed bottom-16 sm:bottom-5 right-4 left-4 sm:left-auto z-[80] bg-emerald-800 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold sm:max-w-md hidden">
+    <i id="toast-ikona" class="fa-solid fa-circle-check text-base shrink-0" aria-hidden="true"></i>
+    <span id="toast-msg" class="flex-1"></span>
+    <button onclick="ukryjToast()" aria-label="Zamknij komunikat" class="w-8 h-8 -my-1 -mr-1 shrink-0"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
 </div>
 <!-- WKLEJ CZĘŚĆ 4 PONIŻEJ TEJ LINII -->
 <script src="vendor/supabase-2.121.0.js"></script>
@@ -1190,9 +1235,9 @@ function reviewCardHtml(r, compact){
             ${r.photo ? `<img src="${escHtml(r.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full shrink-0">` : ''}
             <div class="min-w-0 flex-grow">
                 ${r.profile ? `<a href="${escHtml(r.profile)}" target="_blank" rel="noopener" class="font-bold hover:underline block truncate">${name}</a>` : `<strong class="block truncate">${name}</strong>`}
-                <span class="text-[10px] t-muted">${escHtml(r.date)}</span>
+                <span class="text-[12px] t-muted">${escHtml(r.date)}</span>
             </div>
-            <div class="flex text-accent text-[11px] shrink-0" role="img" aria-label="Ocena ${r.rating} na 5">${'<i class="fa-solid fa-star"></i>'.repeat(r.rating)}${'<i class="fa-regular fa-star opacity-40"></i>'.repeat(5-r.rating)}</div>
+            <div class="flex text-accent text-[12px] shrink-0" role="img" aria-label="Ocena ${r.rating} na 5">${'<i class="fa-solid fa-star" aria-hidden="true"></i>'.repeat(r.rating)}${'<i class="fa-regular fa-star opacity-40" aria-hidden="true"></i>'.repeat(5-r.rating)}</div>
         </div>
         ${r.text ? `<p class="t-muted leading-relaxed whitespace-pre-line ${compact ? 'review-clamp' : ''}">${escHtml(r.text)}</p>` : ''}
     </article>`;
@@ -1201,7 +1246,7 @@ function reviewCardHtml(r, compact){
 function renderGoogleReviews(){
     const g = googleReviews;
     const ratingText = g.rating === null ? '' : g.rating.toLocaleString('pl-PL', {minimumFractionDigits:1, maximumFractionDigits:1});
-    document.getElementById('hero-google-rating').innerHTML = ratingText || '<i class="fa-solid fa-star"></i>';
+    document.getElementById('hero-google-rating').innerHTML = ratingText || '<i class="fa-solid fa-star" aria-hidden="true"></i>';
     document.getElementById('hero-google-count').textContent = g.count === null ? 'Opinie' : `Opinie: ${g.count}`;
     document.getElementById('reviews-count-label').textContent = ratingText ? `Średnia ${ratingText} / 5${g.count === null ? '' : `, liczba opinii: ${g.count}`}` : '';
 
@@ -1209,7 +1254,7 @@ function renderGoogleReviews(){
         : g.status === 'error' ? 'Opinie przeczytasz bezpośrednio w Google Maps.' : 'Wczytuję opinie z Google…';
     const empty = `<div class="t-card p-4 rounded-2xl border text-xs space-y-2 sm:col-span-2">
         <p class="t-muted">${message}</p>
-        <a href="${escHtml(GOOGLE_MAPS_URL)}" target="_blank" rel="noopener" class="text-accent font-bold hover:underline">Otwórz wizytówkę salonu ↗</a>
+        <a href="${escHtml(GOOGLE_MAPS_URL)}" target="_blank" rel="noopener" class="text-accent font-bold hover:underline inline-block py-1">Otwórz wizytówkę salonu ↗</a>
     </div>`;
     document.getElementById('opinie-preview').innerHTML = g.items.length ? g.items.slice(0,2).map(r => reviewCardHtml(r, true)).join('') : empty;
     document.getElementById('reviews-list-container').innerHTML = g.items.length ? g.items.map(r => reviewCardHtml(r, false)).join('') : empty;
@@ -1292,6 +1337,20 @@ function initScissorsAndScrollEngine(){
         dividers.forEach(d => divObserver.observe(d));
     }
 
+    // Podświetla w menu część strony, którą widać.
+    const menu = document.querySelector('.menu-glowne'), linki = [...menu.querySelectorAll('a')];
+    let zaznaczony;
+    function zaznaczMenu(){
+        const obok = innerWidth >= 1024, koniec = innerHeight + scrollY >= document.documentElement.scrollHeight - 4; // na komputerze kontakt stoi obok cennika
+        const widoczne = linki.filter(a => { const id = a.hash.slice(1); return (!obok || id !== 'kontakt') && (koniec && !obok || document.getElementById(id).getBoundingClientRect().top < 180); });
+        const nowy = widoczne.at(-1);
+        if(nowy === zaznaczony) return;
+        zaznaczony = nowy;
+        linki.forEach(a => a === nowy ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+        if(nowy) menu.scrollTo({ left:nowy.offsetLeft - menu.clientWidth/2 + nowy.offsetWidth/2 });
+    }
+    zaznaczMenu();
+
     // 3. Ruch nożyczek wzdłuż bocznej złotej nici powiązany z rzeczywistym scrollem
     let ticking = false;
     let lastCutSectionIndex = -1;
@@ -1320,6 +1379,7 @@ function initScissorsAndScrollEngine(){
                         }, 220);
                     }
                 }
+                zaznaczMenu();
                 ticking = false;
             });
             ticking = true;
@@ -1345,7 +1405,7 @@ const zajeteTerminy = (staffId, dateIso, excludeId=null) => (mozeZarzadzac(staff
 const zCena = x => ({ ...x, price: cenaTekst(x.priceFrom, x.priceTo) });
 const STATUSY = { pending:['Oczekuje','bg-amber-100 text-amber-800'], confirmed:['Potwierdzona','bg-emerald-100 text-emerald-800'],
     completed:['Odbyta','bg-gray-200 text-gray-800'], no_show:['Nieobecność','bg-red-100 text-red-800'], cancelled:['Odwołana','bg-gray-200 text-gray-800'] };
-const etykietaStatusu = b => { const [t, k] = STATUSY[b.status]; return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${k}">${t}</span>`; };
+const etykietaStatusu = b => { const [t, k] = STATUSY[b.status]; return `<span class="px-2 py-0.5 rounded-full text-[12px] font-bold shrink-0 ${k}">${t}</span>`; };
 const opcjeCzasu = (lista, wybrany) => [...new Set([...lista, wybrany])].sort((a,b)=>a-b);
 const zdjecieOsoby = s => escHtml(httpsUrl(s.photo) || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#c5a059"/><circle cx="12" cy="9" r="4" fill="#fff"/><path d="M4 22a8 8 0 0 1 16 0" fill="#fff"/></svg>'));
 
@@ -1394,7 +1454,7 @@ function pokazDane(){
     renderZones(); renderCategoryTabs(); renderServices(); renderTeamSection(); renderGallery(); renderHoursDisplay(); updateBookingBadge();
     if(otwarte('booking-modal') && selectedService){
         const srv = services.find(s => s.id === selectedService.id);
-        if(!srv){ closeModal('booking-modal'); showToast('Ta usługa nie jest już dostępna.'); }
+        if(!srv){ closeModal('booking-modal'); showToast('Ta usługa nie jest już dostępna.', true); }
         else {
             selectedService = srv;
             if(selectedTime && !getAvailableSlotsForService(selectedStaff, selectedDate, getEffectiveClientDuration()).includes(selectedTime)) selectedTime = '';
@@ -1422,58 +1482,100 @@ async function zapisz(klucz, akcja, komunikat){
         if(klucz === 'profil'){ renderAdminScheduleEditor(); renderSpecificWeekEditor(); }
         if(klucz === 'galeria') renderAdminGalleryManager();
     }
-    showToast(blad ? blad.message : komunikat);
+    showToast(blad ? blad.message : komunikat, !!blad);
     zapisyWToku.delete(klucz);
     return !blad;
 }
 
 function toIsoDate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+const dataTekst = (iso, opcje={ weekday:'long', day:'numeric', month:'long' }) => new Date(iso+'T12:00:00').toLocaleDateString('pl-PL', opcje);
 function getMonday(d){ const dt=new Date(d), day=dt.getDay(), diff=dt.getDate()-day+(day===0?-6:1); dt.setDate(diff); dt.setHours(0,0,0,0); return dt; }
 function timeToMinutes(t){ const [h,m]=(t||'10:00').split(':').map(Number); return h*60+m; }
 function minutesToTime(min){ return `${String(Math.floor(min/60)).padStart(2,'0')}:${String(min%60).padStart(2,'0')}`; }
-function formatDuration(min){ const h=Math.floor(min/60), m=min%60; return h>0?(m>0?`${h}h ${m}m`:`${h}h`):`${m} min`; }
+function formatDuration(min){ const h=Math.floor(min/60), m=min%60; return h>0?(m>0?`${h} godz. ${m} min`:`${h} godz.`):`${m} min`; }
 
 let activeZone = null;
 let currentCategory = 'all', selectedService = null, selectedStaff = '', selectedDate = '', selectedTime = '', clientExtraMinutes = 0;
 let clientCalDate = dzisWSalonie(), adminCalDate = dzisWSalonie(), adminWeekPlanStart = getMonday(dzisWSalonie()), currentAdminUser = null, adminSelectedDateIso = czasSalonu().data;
-let collabModeActive = false, pendingCollisionBookingId = null, editingBookingId = null, savedScrollPosition = 0;
+let collabModeActive = false, pendingCollisionBookingId = null, editingBookingId = null;
 let stagedBeforeDataUrl = '', stagedAfterDataUrl = '';
 
-// BLOKADA PRZEWIJANIA TŁA POD MODALAMI + UKRYWANIE DOLNEGO PASKA MOBILNEGO
+// OKNA: blokada tła, klawisz Esc, przycisk Wstecz w telefonie i powrót do miejsca, z którego okno otwarto
+const otwarteOkna = []; // {id, powrot}, ostatnie jest na wierzchu
+let wpisWHistorii = false, cofamHistorie = false;
+function pilnujOkien(){
+    const naWierzchu = otwarteOkna.at(-1)?.id;
+    document.documentElement.classList.toggle('modal-locked', !!naWierzchu);
+    document.getElementById('mobile-sticky-bar').classList.toggle('translate-y-full', !!naWierzchu);
+    // Reszta strony jest nieaktywna, więc Tab i czytnik ekranu nie wychodzą poza okno.
+    [...document.body.children].forEach(el => { if(!['toast','ogloszenie'].includes(el.id)) el.inert = !!naWierzchu && el.id !== naWierzchu; });
+}
+// Jeden wpis w historii na wszystkie okna: Wstecz zamyka okno, a nie całą stronę.
+function pilnujHistorii(){
+    if(cofamHistorie) return;
+    if(otwarteOkna.length && !wpisWHistorii){ history.pushState({ okno:true }, ''); wpisWHistorii = true; }
+    else if(!otwarteOkna.length && wpisWHistorii){ cofamHistorie = true; history.back(); }
+}
+window.addEventListener('popstate', () => {
+    if(!wpisWHistorii) return;
+    wpisWHistorii = false;
+    if(cofamHistorie) cofamHistorie = false;
+    else if(otwarteOkna.length) closeModal(otwarteOkna.at(-1).id);
+    pilnujHistorii();
+});
 function openModal(id){
     const el = document.getElementById(id);
-    if(!el) return;
-    if(!document.body.classList.contains('modal-locked')){
-        savedScrollPosition = window.scrollY;
-        document.body.style.top = `-${savedScrollPosition}px`;
-        document.body.classList.add('modal-locked');
-    }
+    if(!el || otwarteOkna.some(o => o.id === id)) return;
+    otwarteOkna.push({ id, powrot:document.activeElement });
     el.classList.remove('hidden');
-    const mobileBar = document.getElementById('mobile-sticky-bar');
-    if(mobileBar) mobileBar.classList.add('translate-y-full');
+    pilnujOkien(); pilnujHistorii();
+    const okno = el.firstElementChild;
+    if(!okno.hasAttribute('role')){
+        const tytul = okno.querySelector('h3, h4');
+        okno.setAttribute('role', 'dialog'); okno.setAttribute('aria-modal', 'true'); okno.tabIndex = -1;
+        if(tytul){ tytul.id ||= `${id}-tytul`; okno.setAttribute('aria-labelledby', tytul.id); }
+    }
+    el.querySelectorAll('.modal-scroll').forEach(p => { p.scrollTop = 0; });
+    okno.focus({ preventScroll:true });
 }
 function closeModal(id){
-    const el = document.getElementById(id);
-    if(el) el.classList.add('hidden');
-    const anyOpen = [...document.querySelectorAll('.modal-backdrop')].some(m => !m.classList.contains('hidden'));
-    if(!anyOpen && document.body.classList.contains('modal-locked')){
-        document.body.classList.remove('modal-locked');
-        document.body.style.top = '';
-        window.scrollTo(0, savedScrollPosition);
-    }
-    if(!anyOpen){
-        const mobileBar = document.getElementById('mobile-sticky-bar');
-        if(mobileBar) mobileBar.classList.remove('translate-y-full');
-    }
+    const nr = otwarteOkna.findIndex(o => o.id === id);
+    if(nr < 0) return;
+    const [{ powrot }] = otwarteOkna.splice(nr, 1);
+    document.getElementById(id).classList.add('hidden');
+    pilnujOkien();
+    setTimeout(pilnujHistorii); // drugie okno mogło się otworzyć zaraz po tym
+    const cel = powrot?.isConnected ? powrot : powrot?.dataset?.f && document.querySelector(`[data-f="${CSS.escape(powrot.dataset.f)}"]`);
+    if(cel) cel.focus({ preventScroll:true });
 }
-document.addEventListener('touchmove', function(e){
-    const backdrop = e.target.closest('.modal-backdrop');
-    if(!backdrop) return;
-    const scrollArea = e.target.closest('.modal-scroll');
-    if(!scrollArea || scrollArea.scrollHeight <= scrollArea.clientHeight){
-        e.preventDefault();
-    }
-}, {passive: false});
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && otwarteOkna.length) closeModal(otwarteOkna.at(-1).id); });
+
+// Podmienia treść tylko wtedy, gdy się zmieniła, i oddaje fokus temu samemu przyciskowi (data-f).
+function pokazHtml(id, html){
+    const el = document.getElementById(id);
+    if(el.ostatniHtml === html && el.hasChildNodes()) return;
+    const f = el.contains(document.activeElement) ? document.activeElement.dataset.f : '';
+    el.innerHTML = html; el.ostatniHtml = html;
+    if(f) el.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({ preventScroll:true });
+}
+
+// CZYTELNOŚĆ KOLORÓW: kontrast liczony według WCAG, dla tekstu wymagane jest 4,5
+const naRgb = hex => [1,3,5].map(i => parseInt(hex.slice(i, i+2), 16));
+const jasnosc = rgb => rgb.map(v => v/255).map(v => v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4).reduce((s, v, i) => s + v*[0.2126,0.7152,0.0722][i], 0);
+const kontrast = (a, b) => { const [x, y] = [jasnosc(a), jasnosc(b)].sort((p, q) => q-p); return (x+0.05)/(y+0.05); };
+function czytelnyKolor(hex, tlo, cel){
+    let rgb = naRgb(hex);
+    for(let i = 0; i < 40 && kontrast(rgb, naRgb(tlo)) < 4.7; i++) rgb = rgb.map((v, k) => Math.round(v + (cel[k]-v)*0.08));
+    return `rgb(${rgb.join(',')})`;
+}
+function ustawAkcent(hex){
+    if(!/^#[0-9a-f]{6}$/i.test(hex || '')) hex = '#c5a059';
+    const styl = document.documentElement.style, bialy = [255,255,255], czarny = [20,20,20];
+    styl.setProperty('--accent', hex);
+    styl.setProperty('--akcent-na-jasnym', czytelnyKolor(hex, '#efe8da', [0,0,0]));
+    styl.setProperty('--akcent-na-ciemnym', czytelnyKolor(hex, '#2b2620', bialy));
+    styl.setProperty('--na-akcencie', kontrast(naRgb(hex), czarny) >= kontrast(naRgb(hex), bialy) ? '#141414' : '#ffffff');
+}
 
 // SYSTEM MOTYWÓW (DOMYŚLNY ZŁOTO-BIAŁO-CZARNY + JASNY AGATA / CIEMNY AREK)
 function applyTheme(staffId){
@@ -1481,14 +1583,14 @@ function applyTheme(staffId){
     const resetBtn = document.getElementById('reset-theme-btn');
     body.classList.remove('theme-light', 'theme-dark');
     if(!staffId){
-        document.documentElement.style.setProperty('--accent', '#c5a059');
+        ustawAkcent('#c5a059');
         if(resetBtn) resetBtn.classList.add('hidden');
         return;
     }
     const st = staff.find(s => s.id === staffId);
     if(!st) return;
     body.classList.add(st.theme === 'dark' ? 'theme-dark' : 'theme-light');
-    document.documentElement.style.setProperty('--accent', st.accent || '#c5a059');
+    ustawAkcent(st.accent);
     if(resetBtn) resetBtn.classList.remove('hidden');
 }
 
@@ -1500,14 +1602,18 @@ function resetToDefaultTheme(e){
     renderZones(); renderCategoryTabs(); renderServices();
 }
 
-function switchZone(zoneId){
+function naPoczatek(e){ resetToDefaultTheme(e); history.replaceState(history.state, '', location.pathname); window.scrollTo(0, 0); }
+// Menu „Cennik” zawsze pokazuje wszystkie usługi, nawet gdy wcześniej wybrano jedną osobę albo coś wyszukano.
+function pokazCalyCennik(){ document.getElementById('search-input').value = ''; setCategory('all'); }
+
+function switchZone(zoneId, przewin=true){
     if(!staff.some(s=>s.id===zoneId)) return;
     activeZone = zoneId;
     selectedStaff = zoneId;
     currentCategory = zoneId;
     applyTheme(zoneId);
     renderZones(); renderCategoryTabs(); renderServices(); renderHoursDisplay();
-    document.getElementById('uslugi').scrollIntoView({behavior:'smooth'});
+    if(przewin) document.getElementById('uslugi').scrollIntoView();
 }
 
 // OBLICZANIE GRAFIKÓW I DOSTĘPNYCH SLOTÓW CZASOWYCH
@@ -1552,7 +1658,7 @@ function getNextFreeText(stId){
     for(let i=0;i<=14;i++){
         const d=new Date(today); d.setDate(today.getDate()+i);
         const iso=toIsoDate(d), slots=getAvailableSlotsForService(stId,iso,45);
-        if(slots.length>0) return `<i class="fa-solid fa-bolt"></i> ${i===0?'Dziś':(i===1?'Jutro':iso.slice(5))} ${slots[0]}`;
+        if(slots.length>0) return `<i class="fa-solid fa-bolt" aria-hidden="true"></i> ${i===0?'Dziś':(i===1?'Jutro':dataTekst(iso,{ weekday:'short', day:'numeric', month:'numeric' }))} ${slots[0]}`;
     }
     return '';
 }
@@ -1562,35 +1668,30 @@ function updateMobileStickyBarInfo(){
     const st = staff.find(s => s.id === selectedStaff) || staff[0];
     if(!el || !st) return;
     const freeTxt = getNextFreeText(st.id).replace(/<[^>]*>/g, '').trim();
-    el.textContent = freeTxt ? `${st.name.split(' ')[0]}: wolne ${freeTxt}` : `Rezerwacja 24/7 • Kryształowa 28a`;
+    el.textContent = freeTxt ? `${st.name.split(' ')[0]}: ${freeTxt}` : 'Zapisy całą dobę';
 }
 
 // RENDEROWANIE STREF, CENNIKA, ZESPOŁU I GALERII
 function renderZones(){
-    document.getElementById('zones-grid').innerHTML = staff.map(s => {
+    pokazHtml('zones-grid', staff.map(s => {
         const isSel = activeZone === s.id;
-        return `<button onclick="switchZone('${s.id}')" class="touch-scale p-3 rounded-2xl bg-black/65 hover:bg-black/80 text-white border-2 ${isSel?'border-accent ring-2 ring-amber-500/40':'border-white/20'} backdrop-blur-md transition-all duration-300 flex items-center gap-3 text-left w-full min-w-0">
-            <img src="${zdjecieOsoby(s)}" alt="${escHtml(s.name)}" class="w-12 h-12 rounded-xl object-cover border border-accent shrink-0">
+        return `<button onclick="switchZone('${s.id}')" data-f="strefa-${s.id}" aria-pressed="${isSel}" class="touch-scale p-3 rounded-2xl bg-black/65 hover:bg-black/80 text-white border-2 ${isSel?'border-accent ring-2 ring-amber-500/40':'border-white/20'} backdrop-blur-md transition-all duration-300 flex items-center gap-3 text-left w-full min-w-0">
+            <img src="${zdjecieOsoby(s)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-accent shrink-0">
             <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1">
-                    <span class="text-[9px] font-bold uppercase text-gold-500 truncate">${escHtml(s.role)}</span>
-                    <span class="text-[9px] font-semibold text-emerald-400 shrink-0">${getNextFreeText(s.id)}</span>
-                </div>
-                <h3 class="font-brand text-sm font-bold text-white truncate">${escHtml(s.name)}</h3>
-                <p class="text-[11px] text-gray-300 truncate">${escHtml(s.bio)}</p>
+                <span class="font-brand text-base font-bold text-white block truncate">${escHtml(s.name)}</span>
+                <span class="text-[12px] text-gray-200 block truncate">${escHtml(s.role)}</span>
+                <span class="text-[12px] font-semibold text-emerald-400 block">${getNextFreeText(s.id)}</span>
             </div>
         </button>`;
-    }).join('');
+    }).join(''));
     updateMobileStickyBarInfo();
 }
 
 function renderCategoryTabs(){
-    let html = `<button onclick="setCategory('all')" class="touch-scale px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 ${currentCategory==='all'?'btn-accent':'t-sub border'}">Wszystkie usługi</button>`;
-    staff.forEach(s => {
-        html += `<button onclick="switchZone('${s.id}')" class="touch-scale px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 ${currentCategory===s.id?'btn-accent':'t-sub border'}">${escHtml(s.name)}</button>`;
-    });
-    html += `<button onclick="setCategory('spa')" class="touch-scale px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 ${currentCategory==='spa'?'btn-accent':'t-sub border'}">SPA Wellness</button>`;
-    document.getElementById('category-tabs').innerHTML = html;
+    const przycisk = (id, akcja, tekst) => `<button onclick="${akcja}" data-f="kat-${id}" aria-pressed="${currentCategory===id}" class="touch-scale px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold ${currentCategory===id?'btn-accent':'t-sub border'}">${tekst}</button>`;
+    pokazHtml('category-tabs', przycisk('all', "setCategory('all')", 'Wszystkie')
+        + staff.map(s => przycisk(s.id, `switchZone('${s.id}', false)`, escHtml(s.name.split(' ')[0]))).join('')
+        + przycisk('spa', "setCategory('spa')", 'SPA'));
 }
 
 function setCategory(cat){
@@ -1600,7 +1701,10 @@ function setCategory(cat){
 }
 
 function renderServices(){
-    const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+    // Bez polskich znaków, żeby „strzyzenie” też znalazło strzyżenie.
+    const prosto = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+    const q = prosto(document.getElementById('search-input').value.trim());
+    let ile = 0;
     const groups = currentCategory === 'all'
         ? staff.map(s => ({title: `${s.name} (${s.role})`, list: services.filter(x => x.specialistId === s.id)}))
         : (currentCategory === 'spa'
@@ -1608,67 +1712,68 @@ function renderServices(){
             : staff.filter(s => s.id === currentCategory).map(s => ({title: `${s.name} (${s.role})`, list: services.filter(x => x.specialistId === s.id)})));
 
     const html = groups.map(g => {
-        const filtered = g.list.filter(s => s.name.toLowerCase().includes(q) || (s.desc||'').toLowerCase().includes(q));
+        const filtered = g.list.filter(s => prosto(s.name).includes(q) || prosto(s.desc).includes(q));
+        ile += filtered.length;
         if(filtered.length === 0) return '';
         return `<div class="space-y-2.5">
             <h3 class="font-brand text-xs sm:text-sm font-bold text-accent uppercase tracking-wider border-b pb-1" style="border-color: var(--border-col);">${escHtml(g.title)}</h3>
             ${filtered.map(s => `<div onclick="openBookingModal(${s.id})" class="service-card-interactive cursor-pointer t-card p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full min-w-0">
                 <div class="space-y-0.5 min-w-0">
                     <h4 class="font-brand font-bold text-sm sm:text-base break-words">${escHtml(s.name)}</h4>
-                    <p class="text-xs t-muted break-words">${escHtml(s.desc)}</p>
+                    <p class="text-sm t-muted break-words">${escHtml(s.desc)}</p>
                 </div>
                 <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 pt-2.5 sm:pt-0" style="border-color: var(--border-col);">
                     <div class="text-left sm:text-right">
                         <span class="text-base font-brand font-bold text-accent block">${escHtml(s.price)}</span>
-                        <span class="text-[11px] t-muted block"><i class="fa-regular fa-clock mr-1"></i>${formatDuration(s.durationMin)}</span>
+                        <span class="text-[12px] t-muted block"><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>${formatDuration(s.durationMin)}</span>
                     </div>
-                    <button type="button" onclick="event.stopPropagation(); openBookingModal(${s.id})" class="touch-scale px-4 py-2 rounded-xl btn-accent font-bold text-xs shadow-sm shrink-0">Wybierz termin</button>
+                    <button type="button" onclick="event.stopPropagation(); openBookingModal(${s.id})" data-f="usluga-${s.id}" aria-label="Wybierz termin: ${escHtml(s.name)}" class="touch-scale px-4 py-2.5 min-h-[44px] rounded-xl btn-accent font-bold text-sm shadow-sm shrink-0">Wybierz termin</button>
                 </div>
             </div>`).join('')}
         </div>`;
     }).join('');
-    document.getElementById('services-list').innerHTML = html || `<div class="p-6 text-center t-muted t-card rounded-2xl border">Brak usług spełniających kryteria.</div>`;
+    const caly = `<button onclick="pokazCalyCennik()" data-f="caly-cennik" class="touch-scale px-5 py-3 rounded-xl t-sub border font-bold text-sm">Pokaż cały cennik</button>`;
+    pokazHtml('services-list', html ? html + (q || currentCategory !== 'all' ? `<div class="text-center">${caly}</div>` : '')
+        : `<div class="p-6 text-center t-card rounded-2xl border space-y-3"><p>Nie mamy takiej usługi w tej części cennika.</p>${caly}</div>`);
+    document.getElementById('wynik-szukania').textContent = q ? `Znalezione usługi: ${ile}` : '';
 }
 
 function renderTeamSection(){
-    document.getElementById('team-list').innerHTML = staff.map(m => {
-        const isSel = activeZone === m.id;
-        return `<div onclick="switchZone('${m.id}')" class="service-card-interactive cursor-pointer t-card rounded-2xl border-2 ${isSel?'border-accent':'border-transparent'} flex items-center gap-4 p-4 min-w-0">
-            <img src="${zdjecieOsoby(m)}" alt="${escHtml(m.name)}" class="w-20 h-20 rounded-2xl object-cover border-2 border-accent shrink-0">
-            <div class="space-y-1 min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1">
-                    <span class="text-[10px] font-bold uppercase text-accent bg-accent-soft px-2 py-0.5 rounded">${escHtml(m.role)}</span>
-                    ${isSel ? `<span class="text-[10px] font-bold text-emerald-500"><i class="fa-solid fa-check-circle"></i> Aktywna strefa</span>` : ''}
-                </div>
-                <h3 class="font-brand text-base font-bold truncate">${escHtml(m.name)}</h3>
-                <p class="text-xs t-muted line-clamp-2">${escHtml(m.bio)}</p>
-                <div class="flex items-center justify-between pt-1">
-                    <a href="tel:${escHtml(m.phone)}" onclick="event.stopPropagation()" class="text-xs font-bold text-accent hover:underline"><i class="fa-solid fa-phone mr-1"></i>${escHtml(m.phone)}</a>
-                    <span class="text-[10px] font-semibold text-emerald-500">${getNextFreeText(m.id)}</span>
+    pokazHtml('team-list', staff.map(m => `<div class="t-card rounded-2xl border-2 ${activeZone===m.id?'border-accent':'border-transparent'} p-4 min-w-0 space-y-3">
+            <div class="flex items-center gap-4">
+                <img src="${zdjecieOsoby(m)}" alt="${escHtml(m.name)}" loading="lazy" class="w-20 h-20 rounded-2xl object-cover border-2 border-accent shrink-0">
+                <div class="space-y-1 min-w-0 flex-1">
+                    <h3 class="font-brand text-base font-bold">${escHtml(m.name)}</h3>
+                    <p class="text-sm font-semibold text-accent">${escHtml(m.role)}</p>
+                    <p class="text-[12px] font-semibold text-zielony">${getNextFreeText(m.id)}</p>
                 </div>
             </div>
-        </div>`;
-    }).join('');
+            <p class="text-sm t-muted">${escHtml(m.bio)}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                ${m.phone ? `<a href="tel:${escHtml(m.phone.replace(/[^+\d]/g, ''))}" class="text-sm font-bold text-accent hover:underline py-2"><i class="fa-solid fa-phone mr-1" aria-hidden="true"></i>${escHtml(m.phone)}</a>` : ''}
+                <button onclick="switchZone('${m.id}')" data-f="osoba-${m.id}" aria-label="Usługi i ceny: ${escHtml(m.name)}" class="touch-scale px-4 py-2.5 min-h-[44px] rounded-xl btn-accent font-bold text-sm">Usługi i ceny</button>
+            </div>
+        </div>`).join(''));
 }
 
 function renderGallery(){
-    document.getElementById('gallery-grid').innerHTML = galleryPhotos.map((item, idx)=>`
-        <div class="service-card-interactive t-card p-3 rounded-2xl border space-y-2 cursor-pointer group" onclick="openLightbox(${idx})">
+    pokazHtml('gallery-grid', galleryPhotos.map((item, idx)=>`
+        <button type="button" data-f="zdjecie-${idx}" class="service-card-interactive t-card p-3 rounded-2xl border space-y-2 text-left group" onclick="openLightbox(${idx})">
             <div class="grid grid-cols-2 gap-2">
                 <div class="relative rounded-xl overflow-hidden bg-gray-100 aspect-square">
                     <img src="${escHtml(item.before)}" alt="Przed: ${escHtml(item.label)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <span class="absolute bottom-1.5 left-1.5 bg-black/75 text-white text-[9px] px-2 py-0.5 rounded-md font-bold">PRZED</span>
+                    <span class="absolute bottom-1.5 left-1.5 bg-black/75 text-white text-[12px] px-2 py-0.5 rounded-md font-bold">PRZED</span>
                 </div>
                 <div class="relative rounded-xl overflow-hidden bg-gray-100 aspect-square">
                     <img src="${escHtml(item.after)}" alt="Po: ${escHtml(item.label)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <span class="absolute bottom-1.5 left-1.5 btn-accent text-[9px] px-2 py-0.5 rounded-md font-bold">PO</span>
+                    <span class="absolute bottom-1.5 left-1.5 btn-accent text-[12px] px-2 py-0.5 rounded-md font-bold">PO</span>
                 </div>
             </div>
             <div class="flex justify-between items-center text-xs font-bold px-1">
                 <span class="truncate">${escHtml(item.label)}</span>
-                <span class="text-accent text-[10px] shrink-0"><i class="fa-solid fa-expand mr-0.5"></i> Powiększ</span>
+                <span class="text-accent text-[12px] shrink-0"><i class="fa-solid fa-expand mr-0.5" aria-hidden="true"></i> Powiększ</span>
             </div>
-        </div>`).join('');
+        </button>`).join(''));
 }
 
 function openLightbox(idx){
@@ -1683,51 +1788,49 @@ function openLightbox(idx){
 function renderHoursDisplay(){
     const st = staff.find(s=>s.id===selectedStaff)||staff[0];
     if(!st) return;
-    document.getElementById('hours-list-display').innerHTML = [1,2,3,4,5,6,0].map(i=>{
+    pokazHtml('hours-list-display', [1,2,3,4,5,6,0].map(i=>{
         const sc=st.schedule[i];
         return `<li class="flex justify-between py-1 border-b" style="border-color: var(--border-col);"><span>${escHtml(sc.name)}</span>${sc.open?`<span class="font-semibold">${escHtml(sc.start)}–${escHtml(sc.end)}</span>`:`<span class="t-muted">Zamknięte</span>`}</li>`;
-    }).join('');
-    document.getElementById('contact-phones').innerHTML = staff.map(s=>`
+    }).join(''));
+    pokazHtml('contact-phones', staff.filter(s=>s.phone).map(s=>`
         <div class="p-2.5 t-sub rounded-xl border flex justify-between items-center">
             <span class="font-bold">${escHtml(s.name)}</span>
-            <a href="tel:${escHtml(s.phone)}" class="text-accent font-bold hover:underline"><i class="fa-solid fa-phone mr-1"></i>${escHtml(s.phone)}</a>
-        </div>`).join('');
+            <a href="tel:${escHtml(s.phone.replace(/[^+\d]/g, ''))}" class="text-accent font-bold hover:underline py-1"><i class="fa-solid fa-phone mr-1" aria-hidden="true"></i>${escHtml(s.phone)}</a>
+        </div>`).join(''));
 }
 
 // MASKI TELEFONU I E-MAILA
-function maskPhoneInput(input){
-    let digits = input.value.replace(/\D/g, '');
-    if(digits.startsWith('48') && digits.length > 9) digits = digits.slice(2);
+// Błąd pokazujemy dopiero po wyjściu z pola (koniec=true), a nie w trakcie pisania.
+function pokazPodpowiedz(input, hintId, stan, tekst){
+    input.setAttribute('aria-invalid', String(stan === 'zle'));
+    const hint = document.getElementById(hintId);
+    hint.textContent = tekst;
+    hint.className = `text-[12px] block mt-0.5 ${stan === 'zle' ? 'text-czerwony font-bold' : stan === 'ok' ? 'text-zielony font-bold' : 't-muted'}`;
+}
+function maskPhoneInput(input, koniec=false){
+    const cyfryPrzed = input.value.slice(0, input.selectionStart ?? 99).replace(/\D/g, '').length;
+    let digits = input.value.replace(/\D/g, ''), uciete = 0;
+    if(digits.startsWith('48') && digits.length > 9){ digits = digits.slice(2); uciete = 2; }
     digits = digits.slice(0, 9);
-    let out = '';
-    if(digits.length > 0) out += digits.substring(0,3);
-    if(digits.length > 3) out += ' ' + digits.substring(3,6);
-    if(digits.length > 6) out += ' ' + digits.substring(6,9);
-    input.value = out;
-    const hint = document.getElementById('phone-mask-hint');
-    if(digits.length === 9){
-        input.style.borderColor = '#10b981';
-        if(hint){ hint.textContent = '✓ Numer poprawny (9 cyfr)'; hint.className = 'text-[10px] text-emerald-500 font-bold block mt-0.5'; }
-    } else {
-        input.style.borderColor = '#ef4444';
-        if(hint){ hint.textContent = `Wpisz 9 cyfr (brakuje: ${9 - digits.length})`; hint.className = 'text-[10px] text-red-500 font-bold block mt-0.5'; }
+    const nowy = digits.replace(/(\d{3})(?=\d)/g, '$1 ');
+    if(nowy !== input.value){
+        input.value = nowy;
+        // Kursor zostaje przy tej samej cyfrze, gdy ktoś poprawia środek numeru.
+        const n = Math.max(0, Math.min(9, cyfryPrzed - uciete)), miejsce = n + Math.floor(Math.max(0, n - 1) / 3);
+        if(document.activeElement === input) input.setSelectionRange(miejsce, miejsce);
     }
+    if(input.id !== 'client-phone') return;
+    const brak = 9 - digits.length;
+    if(!brak) pokazPodpowiedz(input, 'phone-mask-hint', 'ok', '✓ Numer ma 9 cyfr');
+    else if(koniec && digits) pokazPodpowiedz(input, 'phone-mask-hint', 'zle', `Numer jest za krótki, brakuje cyfr: ${brak}`);
+    else pokazPodpowiedz(input, 'phone-mask-hint', '', '9 cyfr, bez +48');
 }
 
-function validateEmailMask(input){
-    const val = input.value.trim();
-    const hint = document.getElementById('email-mask-hint');
-    if(!val){
-        input.style.borderColor = '';
-        if(hint) hint.textContent = '';
-        return true;
-    }
-    const ok = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(val);
-    input.style.borderColor = ok ? '#10b981' : '#ef4444';
-    if(hint){
-        hint.textContent = ok ? '✓ E-mail poprawny' : '✗ Wymagany format: nazwa@domena.pl';
-        hint.className = `text-[10px] font-bold block mt-0.5 ${ok?'text-emerald-500':'text-red-500'}`;
-    }
+function validateEmailMask(input, koniec=false){
+    const val = input.value.trim(), ok = !val || /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(val);
+    if(ok) pokazPodpowiedz(input, 'email-mask-hint', val ? 'ok' : '', val ? '✓ Adres wygląda dobrze' : '');
+    else if(koniec) pokazPodpowiedz(input, 'email-mask-hint', 'zle', 'Adres powinien wyglądać tak: nazwa@poczta.pl');
+    else pokazPodpowiedz(input, 'email-mask-hint', '', '');
     return ok;
 }
 
@@ -1736,7 +1839,7 @@ function buildOneLineClientSummary(phone, excludeId, defaultFreq){
     if(!phone) return '';
     const hist = bookings.filter(x => x.clientPhone === phone && x.id !== excludeId && x.status !== 'no_show').sort((a,b) => b.date.localeCompare(a.date));
     if(hist.length === 0){
-        return `<div class="mt-1.5 pt-1.5 border-t text-[11px] t-muted block" style="border-color: var(--border-col);">
+        return `<div class="mt-1.5 pt-1.5 border-t text-[12px] t-muted block" style="border-color: var(--border-col);">
             📊 Pierwsza wizyta • Zalecany cykl: co ${defaultFreq || 4} tyg.
         </div>`;
     }
@@ -1748,7 +1851,7 @@ function buildOneLineClientSummary(phone, excludeId, defaultFreq){
     const avgMin = Math.round(hist.reduce((s,c)=>s+c.durationMin,0)/hist.length);
     const last = hist[0];
     const shortDate = last.date.slice(8,10) + '.' + last.date.slice(5,7);
-    return `<div class="mt-1.5 pt-1.5 border-t text-[11px] font-semibold text-accent block" style="border-color: var(--border-col);">
+    return `<div class="mt-1.5 pt-1.5 border-t text-[12px] font-semibold text-accent block" style="border-color: var(--border-col);">
         📊 ${hist.length} ${hist.length===1?'wizyta':'wizyty'} • Śr. co ${cycleWeeks} tyg. (${avgMin}m) • Ost.: ${shortDate} – ${escHtml(last.serviceName)} (${escHtml(last.price)})
     </div>`;
 }
@@ -1760,26 +1863,31 @@ function setExtraTime(mins){
     clientExtraMinutes = mins;
     [0,15,30].forEach(v=>{
         const b = document.getElementById(`extra-time-${v}`);
-        if(b) b.className = v===mins ? 'touch-scale py-1.5 px-2 rounded-xl border font-bold btn-accent text-xs' : 'touch-scale py-1.5 px-2 rounded-xl border font-semibold t-card text-xs';
+        b.className = `touch-scale py-2.5 px-2 rounded-xl border text-[13px] font-semibold ${v===mins ? 'btn-accent' : 't-card'}`; b.setAttribute('aria-pressed', v===mins);
     });
     const tot = getEffectiveClientDuration();
     document.getElementById('computed-duration-badge').textContent = `Czas: ${formatDuration(tot)}`;
-    document.getElementById('modal-total-price').textContent = `${selectedService.price} (${formatDuration(tot)})`;
+    document.getElementById('modal-total-price').textContent = `${selectedService.price}, ${formatDuration(tot)}`;
     selectedTime = ''; renderClientCalendar(); renderModalTimes();
 }
 
 function openFastFinder(){ const s=services.find(x=>x.specialistId===selectedStaff)||services[0]; openBookingModal(s?.id); }
 
 function openBookingModal(serviceId){
-    if(!services.length){ showToast(daneWczytane ? 'Zapisy online są chwilowo niedostępne.' : BRAK_POLACZENIA); return; }
+    if(!daneWczytane){
+        showToast('Wczytuję wolne terminy…');
+        odswiezDane().then(()=>{ ukryjToast(); openBookingModal(serviceId); }).catch(e=>showToast(e.message, true));
+        return;
+    }
+    if(!services.length){ showToast('Zapisy online są chwilowo niedostępne. Zadzwoń do salonu.', true); return; }
     selectedService = services.find(s=>s.id===serviceId) || services[0];
     selectedStaff = selectedService.specialistId;
     clientExtraMinutes = 0; clientCalDate = dzisWSalonie(); selectedDate = ''; selectedTime = '';
     document.getElementById('booking-error').classList.add('hidden');
-    document.getElementById('modal-service-changer').innerHTML = services.map(s=>`<option value="${s.id}" ${s.id===selectedService.id?'selected':''}>${escHtml(s.name)} (${escHtml(s.price)})</option>`).join('');
+    document.getElementById('modal-service-changer').innerHTML = staff.map(o=>`<optgroup label="${escHtml(o.name)}">${services.filter(s=>s.specialistId===o.id).map(s=>`<option value="${s.id}" ${s.id===selectedService.id?'selected':''}>${escHtml(s.name)} (${escHtml(s.price)})</option>`).join('')}</optgroup>`).join('');
     document.getElementById('modal-service-name').textContent = selectedService.name;
-    document.getElementById('modal-service-meta').textContent = `Domyślnie: ${formatDuration(selectedService.durationMin)} • ${selectedService.price}`;
-    document.getElementById('client-horizon-info').textContent = `(do ${bookingHorizonDays} dni w przód)`;
+    document.getElementById('modal-service-meta').textContent = `${formatDuration(selectedService.durationMin)} • ${selectedService.price}`;
+    document.getElementById('client-horizon-info').textContent = `(zapisy na ${bookingHorizonDays} dni do przodu)`;
     setExtraTime(0);
 
     const previewEl = document.getElementById('modal-before-after-preview');
@@ -1788,8 +1896,8 @@ function openBookingModal(serviceId){
     if(galleryPhotos.length > 0){
         const item = galleryPhotos[Math.max(0, staff.findIndex(s=>s.id===selectedStaff)) % galleryPhotos.length];
         previewEl.innerHTML = `
-            <div class="t-card p-1 rounded-lg border text-center"><img src="${escHtml(item.before)}" class="w-full h-20 object-cover rounded mb-1"><span class="font-bold text-[9px] text-accent">PRZED</span></div>
-            <div class="t-card p-1 rounded-lg border text-center"><img src="${escHtml(item.after)}" class="w-full h-20 object-cover rounded mb-1"><span class="font-bold text-[9px] text-accent">PO</span></div>`;
+            <div class="t-card p-1 rounded-lg border text-center"><img src="${escHtml(item.before)}" alt="Przed zabiegiem" class="w-full h-20 object-cover rounded mb-1"><span class="font-bold text-[12px] text-accent">PRZED</span></div>
+            <div class="t-card p-1 rounded-lg border text-center"><img src="${escHtml(item.after)}" alt="Po zabiegu" class="w-full h-20 object-cover rounded mb-1"><span class="font-bold text-[12px] text-accent">PO</span></div>`;
     }
 
     const today = dzisWSalonie();
@@ -1809,27 +1917,27 @@ function changeModalService(newId){
     selectedStaff = selectedService.specialistId;
     document.getElementById('modal-service-changer').value = String(selectedService.id);
     document.getElementById('modal-service-name').textContent = selectedService.name;
-    document.getElementById('modal-service-meta').textContent = `Domyślnie: ${formatDuration(selectedService.durationMin)} • ${selectedService.price}`;
+    document.getElementById('modal-service-meta').textContent = `${formatDuration(selectedService.durationMin)} • ${selectedService.price}`;
     setExtraTime(clientExtraMinutes);
     renderModalStaff(); renderClientCalendar(); renderModalTimes();
 }
 
 function renderModalStaff(){
-    document.getElementById('modal-staff-list').innerHTML = staff.map(m=>`
-        <button type="button" onclick="selectStaff('${m.id}')" class="touch-scale p-2.5 rounded-2xl border-2 text-left flex items-center gap-2.5 min-w-0 ${selectedStaff===m.id?'bg-accent-soft border-accent':'t-card'}">
-            <img src="${zdjecieOsoby(m)}" class="w-9 h-9 rounded-full object-cover border border-accent shrink-0">
+    pokazHtml('modal-staff-list', staff.map(m=>`
+        <button type="button" onclick="selectStaff('${m.id}')" data-f="os-${m.id}" aria-pressed="${selectedStaff===m.id}" class="touch-scale p-2.5 rounded-2xl border-2 text-left flex items-center gap-2.5 min-w-0 ${selectedStaff===m.id?'bg-accent-soft border-accent':'t-card'}">
+            <img src="${zdjecieOsoby(m)}" alt="" class="w-9 h-9 rounded-full object-cover border border-accent shrink-0">
             <div class="min-w-0 flex-1">
                 <span class="text-xs font-bold block truncate">${escHtml(m.name.split(' ')[0])}</span>
-                <span class="text-[10px] t-muted block truncate">${escHtml(m.role)}</span>
+                <span class="text-[12px] t-muted block truncate">${escHtml(m.role)}</span>
             </div>
-            ${selectedStaff===m.id ? `<i class="fa-solid fa-circle-check text-accent text-sm shrink-0"></i>` : ''}
-        </button>`).join('');
+            ${selectedStaff===m.id ? `<i class="fa-solid fa-circle-check text-accent text-sm shrink-0" aria-hidden="true"></i>` : ''}
+        </button>`).join(''));
 }
 function selectStaff(id){
     if(id === selectedStaff) return;
     // Każda osoba ma własny cennik, więc zmiana osoby zmienia też usługę.
     const srv = services.find(s=>s.specialistId===id);
-    if(!srv){ showToast('Ta osoba nie ma jeszcze usług do rezerwacji online.'); return; }
+    if(!srv){ showToast('Ta osoba nie ma jeszcze usług do rezerwacji online.', true); return; }
     changeModalService(srv.id);
 }
 function changeClientMonth(off){ clientCalDate=new Date(clientCalDate.getFullYear(),clientCalDate.getMonth()+off,1); renderClientCalendar(); }
@@ -1842,47 +1950,63 @@ function renderClientCalendar(){
     const today=dzisWSalonie();
     const maxD=new Date(today); maxD.setDate(today.getDate()+bookingHorizonDays);
     const dur=getEffectiveClientDuration();
-    let html=''; for(let i=0;i<startOff;i++) html+=`<div></div>`;
-    for(let day=1;day<=daysInM;day++){
-        const d=new Date(yr,mo,day), iso=toIsoDate(d), out=d<today||d>maxD;
+    document.getElementById('client-cal-prev').disabled = new Date(yr,mo,1) <= today;
+    document.getElementById('client-cal-next').disabled = new Date(yr,mo+1,1) > maxD;
+    // Tygodnie, które już minęły, pomijamy, żeby pierwszy wolny dzień był od razu widoczny.
+    const odDnia = yr===today.getFullYear() && mo===today.getMonth() ? Math.max(1, getMonday(today).getMonth()===mo ? getMonday(today).getDate() : 1) : 1;
+    let html=''; if(odDnia===1) for(let i=0;i<startOff;i++) html+=`<div></div>`;
+    for(let day=odDnia;day<=daysInM;day++){
+        const d=new Date(yr,mo,day), iso=toIsoDate(d), opis=dataTekst(iso), out=d<today||d>maxD;
         const avail=out?[]:getAvailableSlotsForService(selectedStaff,iso,dur), base=getAllBaseSlotsForDay(selectedStaff,iso).length;
         const sel=selectedDate===iso;
         if(out||base===0||avail.length===0){
-            html+=`<button disabled class="py-1.5 rounded-xl border opacity-35 text-xs flex flex-col items-center cursor-not-allowed"><span>${day}</span><span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-0.5"></span></button>`;
+            // Kropka „zajęte” tylko przy dniu, w którym salon pracuje, ale nie ma już miejsca.
+            const pelny=!out&&base>0;
+            html+=`<button type="button" disabled aria-label="${opis}, ${pelny?'brak wolnych godzin':'niedostępny'}" class="min-h-[44px] rounded-xl text-sm flex flex-col items-center justify-center cursor-not-allowed t-muted ${pelny?'border':'opacity-60'}"><span>${day}</span>${pelny?'<span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-0.5"></span>':''}</button>`;
         } else {
-            const r=avail.length/base, dot=r<=0.25?'bg-red-500':(r<=0.55?'bg-amber-500':'bg-emerald-500');
-            html+=`<button type="button" onclick="selectDate('${iso}')" class="touch-scale py-1.5 rounded-xl border flex flex-col items-center ${sel?'btn-accent font-bold':'t-card hover:border-accent'}"><span class="text-xs">${day}</span><span class="w-1.5 h-1.5 rounded-full ${sel?'bg-white':dot} mt-0.5"></span></button>`;
+            const r=avail.length/base, malo=r<=0.55;
+            html+=`<button type="button" onclick="selectDate('${iso}', true)" data-f="${iso}" aria-pressed="${sel}" aria-label="${opis}, ${malo?'mało':'dużo'} wolnych godzin" class="touch-scale min-h-[44px] rounded-xl border flex flex-col items-center justify-center ${sel?'btn-accent font-bold':'t-card font-semibold hover:border-accent'}"><span class="text-sm">${day}</span><span class="w-1.5 h-1.5 rounded-full ${sel?'bg-current':malo?'bg-amber-500':'bg-emerald-500'} mt-0.5"></span></button>`;
         }
     }
-    document.getElementById('client-calendar-grid').innerHTML = html;
+    pokazHtml('client-calendar-grid', html);
 }
-function selectDate(iso){ selectedDate=iso; selectedTime=''; renderClientCalendar(); renderModalTimes(); }
+function selectDate(iso, przewin=false){
+    selectedDate=iso; selectedTime=''; renderClientCalendar(); renderModalTimes();
+    if(przewin) document.getElementById('krok-godzina').scrollIntoView({ block:'center' });
+}
 
 function renderModalTimes(){
     const el=document.getElementById('modal-time-list'), dur=getEffectiveClientDuration();
-    document.getElementById('selected-date-display').textContent = selectedDate?`Data: ${selectedDate}`:'';
-    if(!selectedDate){ el.innerHTML=`<div class="p-3 text-center text-xs t-muted t-card rounded-xl">Wybierz dzień.</div>`; return; }
+    document.getElementById('selected-date-display').textContent = selectedDate?dataTekst(selectedDate):'';
+    if(!selectedDate){ pokazHtml(el.id, `<div class="p-3 text-center text-sm t-muted t-card rounded-xl">Najpierw wybierz dzień.</div>`); return; }
     const avail=getAvailableSlotsForService(selectedStaff,selectedDate,dur);
-    if(avail.length===0){ el.innerHTML=`<div class="p-3 text-center text-xs text-red-500 bg-red-50 rounded-xl">Brak wolnego okienka (${formatDuration(dur)}).</div>`; return; }
+    if(avail.length===0){ pokazHtml(el.id, `<div class="p-3 text-center text-sm text-red-800 bg-red-50 rounded-xl">Tego dnia nie ma już wolnych ${formatDuration(dur)}. Wybierz inny dzień.</div>`); return; }
     const groups = [
         {label:'Rano (do 12:00)', list:avail.filter(t=>timeToMinutes(t)<720)},
         {label:'Popołudnie (12:00–17:00)', list:avail.filter(t=>timeToMinutes(t)>=720 && timeToMinutes(t)<1020)},
         {label:'Wieczór (po 17:00)', list:avail.filter(t=>timeToMinutes(t)>=1020)}
     ];
-    el.innerHTML = groups.filter(g=>g.list.length>0).map(g=>`
+    pokazHtml(el.id, groups.filter(g=>g.list.length>0).map(g=>`
         <div class="space-y-1">
-            <span class="text-[10px] font-bold uppercase t-muted block">${escHtml(g.label)}</span>
+            <span class="text-[12px] font-bold uppercase t-muted block">${escHtml(g.label)}</span>
             <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">${g.list.map(t=>{
                 const endS=minutesToTime(timeToMinutes(t)+dur);
-                return `<button type="button" onclick="selectTime('${t}')" class="touch-scale py-1.5 px-1 rounded-xl border text-xs font-semibold flex flex-col items-center ${selectedTime===t?'btn-accent font-bold':'t-card hover:border-accent'}"><span>${t}</span><span class="text-[9px] opacity-75">do ${endS}</span></button>`;
+                return `<button type="button" onclick="selectTime('${t}')" data-f="${t}" aria-pressed="${selectedTime===t}" class="touch-scale min-h-[44px] py-1.5 px-1 rounded-xl border text-sm font-semibold flex flex-col items-center ${selectedTime===t?'btn-accent font-bold':'t-card hover:border-accent'}"><span>${t}</span><span class="text-[12px] font-normal">do ${endS}</span></button>`;
             }).join('')}</div>
-        </div>`).join('');
+        </div>`).join(''));
 }
-function selectTime(t){ selectedTime=t; renderModalTimes(); }
+function selectTime(t){ selectedTime=t; document.getElementById('booking-error').classList.add('hidden'); renderModalTimes(); }
 
 async function confirmBooking(){
     const btn=document.getElementById('confirm-booking-btn'), err=document.getElementById('booking-error');
-    const blad=m=>{ err.textContent=m; err.classList.remove('hidden'); };
+    // Komunikat jest zawsze widoczny nad przyciskiem, a okno samo przechodzi do miejsca, które trzeba poprawić.
+    const blad=(m, id)=>{
+        err.textContent=m; err.classList.remove('hidden');
+        const pole=id && document.getElementById(id);
+        if(!pole) return;
+        pole.scrollIntoView({ block:'center' });
+        if(pole.tagName==='INPUT'){ pole.setAttribute('aria-invalid','true'); pole.focus({ preventScroll:true }); }
+    };
     const name=document.getElementById('client-name').value.trim();
     const phone=document.getElementById('client-phone').value.trim();
     const email=document.getElementById('client-email').value.trim();
@@ -1891,10 +2015,11 @@ async function confirmBooking(){
     if(silent) note=(note?note+' • ':'')+'Cicha wizyta';
     err.classList.add('hidden');
 
-    if(!selectedDate||!selectedTime) return blad('Wybierz dzień i godzinę.');
-    if(name.length<2) return blad('Podaj imię i nazwisko.');
-    if(phone.replace(/\D/g,'').length !== 9) return blad('Podaj poprawny 9-cyfrowy numer telefonu.');
-    if(!validateEmailMask(document.getElementById('client-email'))) return blad('Podaj poprawny adres e-mail.');
+    if(!selectedDate||!selectedTime) return blad(selectedDate ? 'Wybierz godzinę wizyty.' : 'Wybierz dzień i godzinę.', 'krok-godzina');
+    if(name.length<2) return blad('Podaj imię i nazwisko.', 'client-name');
+    document.getElementById('client-name').removeAttribute('aria-invalid');
+    if(phone.replace(/\D/g,'').length !== 9) return blad('Podaj poprawny 9-cyfrowy numer telefonu.', 'client-phone');
+    if(!validateEmailMask(document.getElementById('client-email'), true)) return blad('Popraw adres e-mail albo zostaw to pole puste.', 'client-email');
 
     // Ten sam termin wysłany ponownie (np. po zerwanym połączeniu) ma ten sam identyfikator, więc nie powstanie druga wizyta.
     const proba=[selectedService.id,selectedDate,selectedTime,clientExtraMinutes].join('|');
@@ -1909,7 +2034,7 @@ async function confirmBooking(){
         rezerwacja={proba:'',token:''};
         document.getElementById('client-note').value='';
         closeModal('booking-modal');
-        showToast(`Zarezerwowano: ${b.staffName}, ${b.date}, godz. ${b.time}. Salon potwierdzi wizytę.`);
+        pokazPotwierdzenie({ ...b, serviceName:selectedService.name, price:selectedService.price, durationMin:getEffectiveClientDuration() });
         await odswiezDane().catch(()=>{});
     } catch(e){
         await odswiezDane().catch(()=>{});
@@ -1919,6 +2044,35 @@ async function confirmBooking(){
     }
 }
 
+
+// POTWIERDZENIE I KALENDARZ TELEFONU
+function linkiKalendarza(b){
+    const koniec=minutesToTime(timeToMinutes(b.time)+b.durationMin), dzien=b.date.replace(/-/g,''), klasa='touch-scale px-3 py-2.5 rounded-xl t-card border font-bold text-center text-accent';
+    const google=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('AMARO: '+b.serviceName)}&dates=${dzien}T${b.time.replace(':','')}00/${dzien}T${koniec.replace(':','')}00&ctz=Europe/Warsaw&location=${encodeURIComponent('Ul. Kryształowa 28a, Lublin')}`;
+    return `<a href="${google}" target="_blank" rel="noopener" class="${klasa}">Kalendarz Google</a>
+        <button type="button" onclick="pobierzDoKalendarza('${b.date}','${b.time}',${Number(b.durationMin)},this.dataset.nazwa)" data-nazwa="${escHtml(b.serviceName)}" class="${klasa}">iPhone, Outlook</button>`;
+}
+// Godzina salonu zamieniona na UTC, żeby wizyta trafiła dobrze także na telefonie w innej strefie.
+function czasUtc(date, time){
+    const naUtc=new Date(`${date}T${time}:00Z`), wWarszawie=new Date(naUtc.toLocaleString('sv-SE',{ timeZone:'Europe/Warsaw' }).replace(' ','T')+'Z');
+    return new Date(2*naUtc-wWarszawie);
+}
+function pobierzDoKalendarza(date, time, minuty, nazwa){
+    const start=czasUtc(date,time), fmt=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,''), tekst=t=>t.replace(/[\\;,]/g,'\\$&').replace(/\n/g,' ');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AMARO//Wizyty//PL','BEGIN:VEVENT',`UID:${fmt(start)}-${minuty}@amaro`,`DTSTAMP:${fmt(new Date())}`,`DTSTART:${fmt(start)}`,`DTEND:${fmt(new Date(+start+minuty*60000))}`,
+        `SUMMARY:${tekst('AMARO: '+nazwa)}`,`LOCATION:${tekst('ul. Kryształowa 28a, 20-582 Lublin')}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Wizyta w AMARO','TRIGGER:-PT2H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const a=document.createElement('a'), adres=URL.createObjectURL(new Blob([ics],{ type:'text/calendar;charset=utf-8' }));
+    a.href=adres; a.download='wizyta-amaro.ics'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(adres),60000);
+}
+function pokazPotwierdzenie(b){
+    const wiersz=(co, ile)=>`<div class="flex justify-between gap-3"><dt class="t-muted">${co}</dt><dd class="font-bold text-right">${escHtml(ile)}</dd></div>`;
+    document.getElementById('potwierdzenie-dane').innerHTML = wiersz('Kiedy',`${dataTekst(b.date)}, ${b.time}`)+wiersz('Usługa',b.serviceName)+wiersz('Czas i cena',`${formatDuration(b.durationMin)}, ${b.price}`)+wiersz('U kogo',b.staffName)+wiersz('Gdzie','ul. Kryształowa 28a, Lublin');
+    document.getElementById('potwierdzenie-kalendarz').innerHTML = linkiKalendarza(b);
+    openModal('potwierdzenie-modal');
+    oglos(`Zarezerwowano: ${b.serviceName}, ${dataTekst(b.date)}, godzina ${b.time}, ${b.staffName}.`);
+}
+function zobaczMojeWizyty(){ closeModal('potwierdzenie-modal'); toggleMyBookings(); }
 
 // PANEL FRYZJERA (ADMIN)
 function handleAdminHeaderClick(){
@@ -1985,9 +2139,12 @@ function toggleCollabMode(active){
 }
 
 function switchAdminTab(tab){
-    document.querySelectorAll('.admin-tab').forEach(t=>t.className="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0");
+    document.querySelectorAll('.admin-tab').forEach(t=>t.className="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0");
     document.querySelectorAll('.admin-sec').forEach(s=>s.classList.add('hidden'));
-    document.getElementById(`admin-tab-${tab}`).className="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold btn-accent whitespace-nowrap shrink-0";
+    document.querySelectorAll('.admin-tab').forEach(t=>t.setAttribute('aria-pressed', t.id===`admin-tab-${tab}`));
+    const zakladka=document.getElementById(`admin-tab-${tab}`);
+    zakladka.className="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold btn-accent whitespace-nowrap shrink-0";
+    zakladka.scrollIntoView({ block:'nearest', inline:'center' });
     document.getElementById(`admin-section-${tab}`).classList.remove('hidden');
 }
 
@@ -2001,14 +2158,14 @@ function renderAdminPendingBox(){
         <div class="t-card p-3 rounded-xl border border-amber-400 space-y-1 text-xs">
             <div class="flex justify-between items-start gap-2">
                 <div class="min-w-0">
-                    <span class="font-bold text-amber-500 block">${b.date} • ${b.time} (${b.durationMin}m)</span>
+                    <span class="font-bold text-bursztyn block">${dataTekst(b.date)} • ${b.time} (${b.durationMin} min)</span>
                     <span class="font-bold truncate block">${escHtml(b.serviceName)} (${escHtml(b.price)})</span>
-                    <span class="text-[11px] t-muted block">${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</span>
-                    ${b.note ? `<span class="text-[11px] italic text-amber-500 block">„${escHtml(b.note)}”</span>` : ''}
+                    <span class="text-[12px] t-muted block">${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</span>
+                    ${b.note ? `<span class="text-[12px] italic text-bursztyn block">„${escHtml(b.note)}”</span>` : ''}
                 </div>
                 <div class="flex gap-1 shrink-0">
-                    <button onclick="openEditApproveModal('${b.id}')" class="touch-scale px-2.5 py-1.5 rounded-lg btn-accent font-bold text-[11px]">Edytuj i zatwierdź</button>
-                    <button onclick="approveBooking('${b.id}')" class="touch-scale px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Zatwierdź</button>
+                    <button onclick="openEditApproveModal('${b.id}')" class="touch-scale px-2.5 py-1.5 rounded-lg btn-accent font-bold text-[12px]">Edytuj i zatwierdź</button>
+                    <button onclick="approveBooking('${b.id}')" class="touch-scale px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[12px]">Zatwierdź</button>
                 </div>
             </div>
             ${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}
@@ -2022,7 +2179,7 @@ function openEditApproveModal(id){
     document.getElementById('edit-approve-details').innerHTML = `
         <div><strong>Klient:</strong> ${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</div>
         <div><strong>Usługa:</strong> ${escHtml(b.serviceName)} (${b.date})</div>
-        <div><strong>Uwagi klienta:</strong> ${b.note ? `<span class="text-amber-500 font-semibold">„${escHtml(b.note)}”</span>` : 'Brak uwag'}</div>
+        <div><strong>Uwagi klienta:</strong> ${b.note ? `<span class="text-bursztyn font-semibold">„${escHtml(b.note)}”</span>` : 'Brak uwag'}</div>
         ${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}
     `;
     document.getElementById('edit-approve-time').value = b.time || '12:00';
@@ -2035,7 +2192,7 @@ function saveAndApproveModal(){
     const b = bookings.find(x => x.id === editingBookingId);
     if(!b) return;
     const cena = cenaZTekstu(document.getElementById('edit-approve-price').value);
-    if(!cena){ showToast('Wpisz cenę liczbą, na przykład 120 albo 120 – 140.'); return; }
+    if(!cena){ showToast('Wpisz cenę liczbą, na przykład 120 albo 120 – 140.', true); return; }
     const godzina = document.getElementById('edit-approve-time').value;
     zapisz(`wizyta-${b.id}`, async () => {
         await bazaRpc('staff_update_booking', {p_id:b.id, p_time:godzina && godzina!==b.time ? godzina : null, p_duration:parseInt(document.getElementById('edit-approve-duration').value),
@@ -2065,24 +2222,24 @@ function renderAdminCalendar(){
         const d=new Date(yr,mo,day), iso=toIsoDate(d), sched=getDayScheduleForStaff(currentAdminUser.id,iso);
         const base=getAllBaseSlotsForDay(currentAdminUser.id,iso), free=getAvailableSlotsForService(currentAdminUser.id,iso,30,true);
         const dayB=wizytyWPanelu().filter(b=>b.date===iso), sel=adminSelectedDateIso===iso;
-        let col='bg-gray-200/60 text-gray-500 border-gray-300', txt='Wolne';
+        let col='t-card t-muted', txt='<span class="sm:hidden" aria-hidden="true">–</span><span class="sr-only sm:not-sr-only">Zamknięte</span>';
         if(sched.blocked){ col='bg-gray-300 text-gray-700'; txt='Urlop'; }
         else if(sched.holiday) txt='Święto';
         else if(sched.open && base.length>0){
-            const r=free.length/base.length; txt=`${free.length} sl.`;
+            const r=free.length/base.length; txt=`${free.length}<span class="hidden sm:inline"> wolnych</span>`;
             col = (free.length===0||r<=0.25) ? 'bg-red-100 text-red-900 border-red-300' : (r<=0.6 ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-emerald-100 text-emerald-900 border-emerald-300');
         }
-        html+=`<button onclick="selectAdminDay('${iso}')" class="touch-scale p-1.5 rounded-xl border flex flex-col items-center justify-between min-h-[52px] ${col} ${sel?'ring-2 ring-amber-500 font-bold':''}">
-            <div class="w-full flex justify-between text-[11px]"><span class="font-bold">${day}</span>${dayB.length>0?`<span class="px-1 rounded bg-black/15 text-[9px] font-bold">${dayB.length}w</span>`:''}</div>
-            <span class="text-[9px] font-semibold truncate max-w-full">${txt}</span>
+        html+=`<button onclick="selectAdminDay('${iso}')" data-f="${iso}" aria-pressed="${sel}" class="touch-scale p-1.5 rounded-xl border flex flex-col items-center justify-between min-h-[52px] ${col} ${sel?'ring-2 ring-amber-500 font-bold':''}">
+            <div class="w-full flex justify-between text-[12px]"><span class="font-bold">${day}</span>${dayB.length>0?`<span class="px-1 rounded bg-black/15 text-[12px] font-bold">${dayB.length}w</span>`:''}</div>
+            <span class="text-[12px] font-semibold truncate max-w-full">${txt}</span>
         </button>`;
     }
-    document.getElementById('admin-calendar-grid').innerHTML=html;
+    pokazHtml('admin-calendar-grid', html);
 }
 function selectAdminDay(iso){ adminSelectedDateIso=iso; renderAdminCalendar(); renderAdminSelectedDayDetails(); }
 
 function renderAdminSelectedDayDetails(){
-    document.getElementById('admin-selected-day-title').textContent=adminSelectedDateIso;
+    document.getElementById('admin-selected-day-title').textContent=dataTekst(adminSelectedDateIso);
     const sched=getDayScheduleForStaff(currentAdminUser.id,adminSelectedDateIso);
     document.getElementById('admin-day-start').value=sched.start||'10:00';
     document.getElementById('admin-day-end').value=sched.end||'21:00';
@@ -2103,7 +2260,7 @@ function renderAdminSelectedDayDetails(){
         const renderGroup = (title, icon, list) => {
             if(list.length === 0) return '';
             return `<div class="space-y-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-accent bg-accent-soft px-2 py-0.5 rounded block"><i class="fa-regular ${icon} mr-1"></i> ${title} (${list.length})</span>
+                <span class="text-[12px] font-bold uppercase tracking-wider text-accent bg-accent-soft px-2 py-0.5 rounded block"><i class="fa-regular ${icon} mr-1" aria-hidden="true"></i> ${title} (${list.length})</span>
                 ${list.map(b => {
                     const dur=b.durationMin||60, endT=minutesToTime(timeToMinutes(b.time)+dur), pend=b.status==='pending';
                     const savedNote = clientPrivateNotes[b.staffId+'|'+b.clientPhone] || '', minela=terminMinal(b.date,b.time);
@@ -2112,22 +2269,22 @@ function renderAdminSelectedDayDetails(){
                             <div>
                                 <span class="font-bold text-accent">${b.time}–${endT}</span>
                                 <span class="font-bold block">${escHtml(b.serviceName)} (${escHtml(b.price)})</span>
-                                <span class="text-[11px] t-muted block">${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</span>
-                                ${b.note ? `<span class="text-[11px] italic text-amber-500 block">„${escHtml(b.note)}”</span>` : ''}
+                                <span class="text-[12px] t-muted block">${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</span>
+                                ${b.note ? `<span class="text-[12px] italic text-bursztyn block">„${escHtml(b.note)}”</span>` : ''}
                             </div>
                             ${etykietaStatusu(b)}
                         </div>
                         ${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}
-                        ${b.clientPhone ? `<input type="text" maxlength="500" placeholder="Prywatna notatka o kliencie..." value="${escHtml(savedNote)}" onchange="saveClientNote('${escHtml(b.staffId)}', '${escHtml(b.clientPhone)}', this.value)" class="w-full t-sub border rounded p-1 text-[10px]">` : ''}
+                        ${b.clientPhone ? `<input type="text" maxlength="500" aria-label="Prywatna notatka o kliencie" placeholder="Prywatna notatka o kliencie..." value="${escHtml(savedNote)}" onchange="saveClientNote('${escHtml(b.staffId)}', '${escHtml(b.clientPhone)}', this.value)" class="w-full t-sub border rounded p-1 text-[12px]">` : ''}
                         <div class="flex items-center justify-between pt-1.5 border-t gap-1 flex-wrap" style="border-color: var(--border-col);">
-                            <select ${czynna(b)?'':'disabled'} onchange="changeBookingDuration('${b.id}',this.value)" class="t-sub border rounded px-1.5 py-0.5 text-[11px] font-bold">
+                            <select ${czynna(b)?'':'disabled'} aria-label="Czas wizyty" onchange="changeBookingDuration('${b.id}',this.value)" class="t-sub border rounded px-1.5 py-0.5 text-[12px] font-bold">
                                 ${opcjeCzasu([30,45,60,75,90,120,150,180],dur).map(m=>`<option value="${m}" ${dur===m?'selected':''}>Czas: ${formatDuration(m)}</option>`).join('')}
                             </select>
                             <div class="flex gap-1 flex-wrap">
-                                ${czynna(b)?`<button onclick="openEditApproveModal('${b.id}')" class="px-2 py-1 rounded btn-accent font-bold text-[10px]">${pend?'Edytuj i zatwierdź':'Edytuj'}</button>`:''}
-                                ${pend?`<button onclick="approveBooking('${b.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold text-[10px]">Zatwierdź</button>`:''}
-                                ${minela?`<button onclick="oznaczWizyte('${b.id}','completed')" class="px-2 py-1 rounded t-sub border font-bold text-[10px]">Odbyta</button><button onclick="oznaczWizyte('${b.id}','no_show')" class="px-2 py-1 rounded t-sub border font-bold text-[10px]">Nie było</button>`:''}
-                                ${czynna(b)?`<button onclick="cancelBooking('${b.id}')" class="px-2 py-1 rounded bg-red-500/10 text-red-500 font-bold text-[10px]">Odwołaj</button>`:''}
+                                ${czynna(b)?`<button onclick="openEditApproveModal('${b.id}')" class="px-2.5 py-1.5 rounded btn-accent font-bold text-[12px]">${pend?'Edytuj i zatwierdź':'Edytuj'}</button>`:''}
+                                ${pend?`<button onclick="approveBooking('${b.id}')" class="px-2.5 py-1.5 rounded bg-emerald-600 text-white font-bold text-[12px]">Zatwierdź</button>`:''}
+                                ${minela?`<button onclick="oznaczWizyte('${b.id}','completed')" class="px-2.5 py-1.5 rounded t-sub border font-bold text-[12px]">Odbyta</button><button onclick="oznaczWizyte('${b.id}','no_show')" class="px-2.5 py-1.5 rounded t-sub border font-bold text-[12px]">Nie było</button>`:''}
+                                ${czynna(b)?`<button onclick="cancelBooking('${b.id}')" class="px-2.5 py-1.5 rounded bg-red-500/10 text-czerwony font-bold text-[12px]">Odwołaj</button>`:''}
                             </div>
                         </div>
                     </div>`;
@@ -2183,7 +2340,7 @@ async function saveClientNote(staffId, phone, note){
         await bazaRpc('staff_save_note', {p_staff:staffId,p_phone:phone,p_note:note});
         clientPrivateNotes[`${staffId}|${phone}`] = note.trim();
         showToast('Zapisano notatkę o kliencie.');
-    } catch(e){ showToast(e.message); }
+    } catch(e){ showToast(e.message, true); }
 }
 
 function zapiszProfil(dane, komunikat){
@@ -2192,7 +2349,7 @@ function zapiszProfil(dane, komunikat){
 }
 function saveCustomDayHours(){
     const st=document.getElementById('admin-day-start').value, en=document.getElementById('admin-day-end').value;
-    zapiszProfil({customDates:{...currentAdminUser.customDates,[adminSelectedDateIso]:{open:true,start:st,end:en}}}, `Zapisano godziny ${st}–${en} na ${adminSelectedDateIso}`);
+    zapiszProfil({customDates:{...currentAdminUser.customDates,[adminSelectedDateIso]:{open:true,start:st,end:en}}}, `Zapisano godziny ${st}–${en} na ${dataTekst(adminSelectedDateIso)}`);
 }
 
 function resetCustomDayHours(){
@@ -2210,8 +2367,8 @@ function toggleBlockSelectedDay(){
 function addManualAdminBooking(){
     const srvId=parseInt(document.getElementById('admin-quick-service').value), time=document.getElementById('admin-quick-time').value;
     const cl=document.getElementById('admin-quick-client'), ph=document.getElementById('admin-quick-phone');
-    if(!srvId||!time){ showToast('Brak wolnej godziny na tę usługę w wybranym dniu.'); return; }
-    if(ph.value && ph.value.replace(/\D/g,'').length!==9){ showToast('Numer telefonu musi mieć 9 cyfr. Możesz też zostawić to pole puste.'); return; }
+    if(!srvId||!time){ showToast('Brak wolnej godziny na tę usługę w wybranym dniu.', true); return; }
+    if(ph.value && ph.value.replace(/\D/g,'').length!==9){ showToast('Numer telefonu musi mieć 9 cyfr. Możesz też zostawić to pole puste.', true); return; }
     zapisz('nowa-wizyta', async () => {
         await bazaRpc('staff_add_booking', {p_service:srvId,p_date:adminSelectedDateIso,p_time:time,p_name:cl.value.trim(),p_phone:ph.value.trim()});
         cl.value=''; ph.value=''; ph.style.borderColor='';
@@ -2242,11 +2399,11 @@ function renderAdminCrmList(){
             <div class="w-full">
                 <div class="flex items-center gap-2">
                     <strong class="text-sm">${escHtml(c.name)}</strong> <span class="t-muted">${escHtml(telefonTekst(c.phone))}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOverdue?'bg-red-100 text-red-800':'bg-emerald-100 text-emerald-800'}">${isOverdue?`Przekroczono cykl o ${diffDays-maxDays} dni`:`W cyklu`}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[12px] font-bold ${isOverdue?'bg-red-100 text-red-800':'bg-emerald-100 text-emerald-800'}">${isOverdue?`Przekroczono cykl o ${diffDays-maxDays} dni`:`W cyklu`}</span>
                 </div>
                 ${buildOneLineClientSummary(c.phone, null, c.freqWeeks)}
             </div>
-            ${c.marketing ? `<a href="sms:${escHtml(c.phone)}?body=${smsText}" class="touch-scale px-3 py-1.5 rounded-xl btn-accent font-bold shrink-0"><i class="fa-solid fa-paper-plane mr-1"></i> Wyślij SMS</a>` : `<span class="text-[11px] t-muted shrink-0">Brak zgody na zaproszenia</span>`}
+            ${c.marketing ? `<a href="sms:${escHtml(c.phone)}?body=${smsText}" class="touch-scale px-3 py-1.5 rounded-xl btn-accent font-bold shrink-0"><i class="fa-solid fa-paper-plane mr-1" aria-hidden="true"></i> Wyślij SMS</a>` : `<span class="text-[12px] t-muted shrink-0">Brak zgody na zaproszenia</span>`}
         </div>`;
     }).join('');
 }
@@ -2258,13 +2415,13 @@ function changeScheduleWeek(d){ adminWeekPlanStart.setDate(adminWeekPlanStart.ge
 
 function renderSpecificWeekEditor(){
     const endW=new Date(adminWeekPlanStart); endW.setDate(adminWeekPlanStart.getDate()+6);
-    document.getElementById('admin-week-range-label').textContent=`Tydzień: ${toIsoDate(adminWeekPlanStart)} — ${toIsoDate(endW)}`;
+    document.getElementById('admin-week-range-label').textContent=`Tydzień: ${dataTekst(toIsoDate(adminWeekPlanStart),{ day:'numeric', month:'long' })} – ${dataTekst(toIsoDate(endW),{ day:'numeric', month:'long', year:'numeric' })}`;
     const dNames=['Ndz','Pon','Wt','Śr','Czw','Pt','Sob']; let html='';
     for(let i=0;i<7;i++){
         const d=new Date(adminWeekPlanStart); d.setDate(adminWeekPlanStart.getDate()+i); const iso=toIsoDate(d), sc=getDayScheduleForStaff(currentAdminUser.id,iso);
         html+=`<div class="flex items-center justify-between t-card p-2 rounded-xl border text-xs">
-            <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="spec-open-${iso}" ${sc.open?'checked':''}><span>${dNames[d.getDay()]} (${iso.slice(5)})</span></label>
-            <div class="flex items-center gap-1"><input type="time" id="spec-start-${iso}" value="${sc.start||'10:00'}" class="t-sub border rounded p-1 text-xs"><span>–</span><input type="time" id="spec-end-${iso}" value="${sc.end||'21:00'}" class="t-sub border rounded p-1 text-xs"></div>
+            <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="spec-open-${iso}" ${sc.open?'checked':''}><span>${dNames[d.getDay()]} (${iso.slice(8)}.${iso.slice(5,7)})</span></label>
+            <div class="flex items-center gap-1"><input type="time" id="spec-start-${iso}" aria-label="${iso}: od" value="${sc.start||'10:00'}" class="t-sub border rounded p-1 text-xs"><span>–</span><input type="time" id="spec-end-${iso}" aria-label="${iso}: do" value="${sc.end||'21:00'}" class="t-sub border rounded p-1 text-xs"></div>
         </div>`;
     }
     document.getElementById('admin-specific-week-editor').innerHTML=html;
@@ -2283,7 +2440,7 @@ function renderAdminScheduleEditor(){
         const sc=currentAdminUser.schedule[i];
         return `<div class="flex items-center justify-between t-card p-2 rounded-xl border text-xs">
             <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="sched-open-${i}" ${sc.open?'checked':''}><span>${escHtml(sc.name)}</span></label>
-            <div class="flex items-center gap-1"><input type="time" id="sched-start-${i}" value="${escHtml(sc.start)}" class="t-sub border rounded p-1 text-xs"><span>–</span><input type="time" id="sched-end-${i}" value="${escHtml(sc.end)}" class="t-sub border rounded p-1 text-xs"></div>
+            <div class="flex items-center gap-1"><input type="time" id="sched-start-${i}" aria-label="${escHtml(sc.name)}: od" value="${escHtml(sc.start)}" class="t-sub border rounded p-1 text-xs"><span>–</span><input type="time" id="sched-end-${i}" aria-label="${escHtml(sc.name)}: do" value="${escHtml(sc.end)}" class="t-sub border rounded p-1 text-xs"></div>
         </div>`;
     }).join('');
 }
@@ -2302,16 +2459,16 @@ function renderAdminServices(){
     document.getElementById('admin-services-list').innerHTML = staffList.map(st => {
         const mySrv = services.filter(s => s.specialistId === st.id);
         return `<div class="t-sub p-3.5 rounded-2xl border space-y-2">
-            <h5 class="font-brand font-bold text-xs text-accent uppercase tracking-wider border-b pb-1" style="border-color: var(--border-col);"><i class="fa-solid fa-user-tie mr-1"></i> ${escHtml(st.name)}</h5>
+            <h5 class="font-brand font-bold text-xs text-accent uppercase tracking-wider border-b pb-1" style="border-color: var(--border-col);"><i class="fa-solid fa-user-tie mr-1" aria-hidden="true"></i> ${escHtml(st.name)}</h5>
             <div class="space-y-1.5">
                 ${mySrv.map(s => `<div class="flex items-center justify-between t-card px-3 py-2 rounded-xl border text-xs gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
                     <span class="font-bold truncate min-w-[140px] flex-1">${escHtml(s.name)}</span>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <input type="number" id="dur-edit-${s.id}" value="${s.durationMin}" step="15" class="t-sub border rounded p-1 w-14 text-xs font-bold text-center" title="Czas (min)"><span>min</span>
-                        <input type="number" id="freq-edit-${s.id}" value="${s.freqWeeks||4}" min="1" max="24" class="t-sub border rounded p-1 w-12 text-xs font-bold text-center" title="Cykl (tygodnie)"><span>tyg.</span>
-                        <input type="text" id="price-edit-${s.id}" value="${escHtml(s.price)}" class="t-sub border rounded p-1 w-28 text-xs font-bold text-accent text-center">
+                        <input type="number" id="dur-edit-${s.id}" aria-label="${escHtml(s.name)}: czas w minutach" value="${s.durationMin}" step="15" class="t-sub border rounded p-1 w-14 text-xs font-bold text-center" title="Czas (min)"><span>min</span>
+                        <input type="number" id="freq-edit-${s.id}" aria-label="${escHtml(s.name)}: cykl w tygodniach" value="${s.freqWeeks||4}" min="1" max="24" class="t-sub border rounded p-1 w-12 text-xs font-bold text-center" title="Cykl (tygodnie)"><span>tyg.</span>
+                        <input type="text" id="price-edit-${s.id}" aria-label="${escHtml(s.name)}: cena" value="${escHtml(s.price)}" class="t-sub border rounded p-1 w-28 text-xs font-bold text-accent text-center">
                         <button onclick="updateServicePrice(${s.id})" class="touch-scale px-2.5 py-1 rounded btn-accent font-bold">Zapisz</button>
-                        <button onclick="deleteService(${s.id})" class="touch-scale px-2 py-1 rounded bg-red-500/10 text-red-500"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="deleteService(${s.id})" aria-label="Usuń: ${escHtml(s.name)}" class="touch-scale px-2.5 py-1.5 rounded bg-red-500/10 text-czerwony"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
                     </div>
                 </div>`).join('')}
             </div>
@@ -2321,7 +2478,7 @@ function renderAdminServices(){
 
 function updateServicePrice(id){
     const cena=cenaZTekstu(document.getElementById(`price-edit-${id}`).value);
-    if(!cena){ showToast('Wpisz cenę liczbą, na przykład 120 albo 120 – 140.'); return; }
+    if(!cena){ showToast('Wpisz cenę liczbą, na przykład 120 albo 120 – 140.', true); return; }
     zapisz(`usluga-${id}`, () => bazaRpc('staff_save_service', {p_id:id,p_staff:null,p_name:null,p_desc:null,p_duration:parseInt(document.getElementById(`dur-edit-${id}`).value)||45,
         p_freq:parseInt(document.getElementById(`freq-edit-${id}`).value)||4,p_price_from:cena.od,p_price_to:cena.do}), 'Zaktualizowano usługę!');
 }
@@ -2330,7 +2487,7 @@ function addNewService(){
     const dur=parseInt(document.getElementById('new-srv-dur').value)||60, freq=parseInt(document.getElementById('new-srv-freq').value)||4;
     const stId=document.getElementById('new-srv-cat').value || currentAdminUser.id;
     const desc = document.getElementById('new-srv-desc').value.trim() || 'Usługa w salonie AMARO.';
-    if(!name||!cena){ showToast('Podaj nazwę oraz cenę nowej usługi.'); return; }
+    if(!name||!cena){ showToast('Podaj nazwę oraz cenę nowej usługi.', true); return; }
     zapisz('nowa-usluga', async () => {
         await bazaRpc('staff_save_service', {p_id:null,p_staff:stId,p_name:name,p_desc:desc,p_duration:dur,p_freq:freq,p_price_from:cena.od,p_price_to:cena.do});
         ['new-srv-name','new-srv-price','new-srv-desc'].forEach(id=>document.getElementById(id).value='');
@@ -2383,7 +2540,7 @@ function handleAdminBeforeAfterUpload(){
     const lblInput = document.getElementById('upload-before-after-label');
     const lbl = lblInput.value.trim() || `Metamorfoza (${currentAdminUser.name})`;
     const censor = document.getElementById('upload-censor-eyes').checked;
-    if(!stagedBeforeDataUrl || !stagedAfterDataUrl){ showToast('Dodaj oba zdjęcia: PRZED i PO.'); return; }
+    if(!stagedBeforeDataUrl || !stagedAfterDataUrl){ showToast('Dodaj oba zdjęcia: PRZED i PO.', true); return; }
     zapisz('galeria', async () => {
         const pliki = [await resizeAndProcessImage(stagedBeforeDataUrl, censor), await resizeAndProcessImage(stagedAfterDataUrl, censor)];
         const adresy = [];
@@ -2403,13 +2560,13 @@ function renderAdminGalleryManager(){
     container.innerHTML = galleryPhotos.map((g, idx) => `
         <div class="t-card p-2 rounded-xl border flex items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 min-w-0">
-                <img src="${escHtml(g.before)}" class="w-9 h-9 rounded object-cover border shrink-0">
-                <img src="${escHtml(g.after)}" class="w-9 h-9 rounded object-cover border border-accent shrink-0">
+                <img src="${escHtml(g.before)}" alt="" class="w-9 h-9 rounded object-cover border shrink-0">
+                <img src="${escHtml(g.after)}" alt="" class="w-9 h-9 rounded object-cover border border-accent shrink-0">
                 <span class="truncate font-bold">${escHtml(g.label)}</span>
             </div>
             <div class="flex gap-1 shrink-0">
-                <button onclick="openLightbox(${idx})" class="px-2 py-1 rounded t-sub border text-[10px] font-bold">Podgląd</button>
-                <button onclick="deleteGalleryPhoto(${g.id})" class="px-2.5 py-1 rounded bg-red-500/10 text-red-500 font-bold text-[10px]">Usuń</button>
+                <button onclick="openLightbox(${idx})" class="px-2.5 py-1.5 rounded t-sub border text-[12px] font-bold">Podgląd</button>
+                <button onclick="deleteGalleryPhoto(${g.id})" class="px-2.5 py-1 rounded bg-red-500/10 text-czerwony font-bold text-[12px]">Usuń</button>
             </div>
         </div>`).join('');
 }
@@ -2436,7 +2593,7 @@ function setQuickColor(hex){
 }
 function addNewStaffMember(){
     const pole = id => document.getElementById(id), name = pole('new-staff-name').value.trim();
-    if(!name){ showToast('Podaj imię i nazwisko nowego specjalisty.'); return; }
+    if(!name){ showToast('Podaj imię i nazwisko nowego specjalisty.', true); return; }
     zapisz('nowa-osoba', async () => {
         await bazaRpc('admin_add_staff', {p_name:name,p_role:pole('new-staff-role').value.trim()||'Stylista',p_phone:pole('new-staff-phone').value.trim(),p_theme:pole('new-staff-theme').value});
         ['new-staff-name','new-staff-role','new-staff-phone'].forEach(id=>pole(id).value='');
@@ -2445,9 +2602,9 @@ function addNewStaffMember(){
 
 async function updateAdminPassword(){
     const pole=document.getElementById('admin-new-pass');
-    if(pole.value.length<10){ showToast('Hasło musi mieć co najmniej 10 znaków.'); return; }
+    if(pole.value.length<10){ showToast('Hasło musi mieć co najmniej 10 znaków.', true); return; }
     const { error } = await baza.auth.updateUser({ password:pole.value });
-    if(error){ console.error('Zmiana hasła:', error.message); showToast('Nie udało się zmienić hasła. Wyloguj się, zaloguj i spróbuj ponownie.'); return; }
+    if(error){ console.error('Zmiana hasła:', error.message); showToast('Nie udało się zmienić hasła. Wyloguj się, zaloguj i spróbuj ponownie.', true); return; }
     pole.value=''; showToast('Hasło zostało zmienione!');
 }
 
@@ -2472,11 +2629,15 @@ function toggleMyBookings(){
 function renderMyBookings(){
     const mNames = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
     const list = currentAdminUser ? wizytyWPanelu() : bookings;
-    document.getElementById('drawer-title').textContent = currentAdminUser ? `Wizyty (${collabModeActive ? 'Cały Salon' : currentAdminUser.name})` : 'Zarezerwowane Wizyty';
+    document.getElementById('drawer-title').textContent = currentAdminUser ? `Wizyty (${collabModeActive ? 'Cały Salon' : currentAdminUser.name})` : 'Moje wizyty';
+    document.getElementById('drawer-subtitle').textContent = currentAdminUser ? 'Podział na miesiące i tygodnie' : 'Wizyty zapisane na tym urządzeniu';
 
     const sorted = [...list].sort((a,b) => (b.date + b.time).localeCompare(a.date + a.time));
     if(sorted.length === 0){
-        document.getElementById('my-bookings-list').innerHTML = `<div class="text-center py-8 t-muted text-xs">Brak zarezerwowanych wizyt.</div>`;
+        document.getElementById('my-bookings-list').ostatniHtml = '';
+        document.getElementById('my-bookings-list').innerHTML = currentAdminUser ? `<p class="text-center py-8 t-muted text-sm">Brak wizyt.</p>`
+            : `<div class="text-center py-8 space-y-4 text-sm"><p>Nie masz jeszcze żadnej wizyty.</p><button onclick="closeModal('my-bookings-drawer'); openFastFinder()" class="touch-scale px-5 py-3 rounded-xl btn-accent font-bold">Umów wizytę</button>
+               <p class="t-muted">Wizytę umówioną na innym urządzeniu otworzysz linkiem z e-maila.</p></div>`;
     } else {
         const grouped = {};
         sorted.forEach(b => {
@@ -2492,41 +2653,40 @@ function renderMyBookings(){
         for(const [mName, weeksObj] of Object.entries(grouped)){
             html += `<div class="space-y-3">
                 <div class="sticky top-0 z-10 py-1.5 px-3 rounded-xl btn-accent font-brand font-bold text-xs uppercase tracking-wider shadow-sm">
-                    <i class="fa-regular fa-calendar mr-1.5"></i> ${mName}
+                    <i class="fa-regular fa-calendar mr-1.5" aria-hidden="true"></i> ${mName}
                 </div>`;
             for(const [wName, wList] of Object.entries(weeksObj)){
                 html += `<div class="pl-2.5 border-l-2 border-accent space-y-2">
-                    <div class="text-[11px] font-bold text-accent uppercase tracking-wide px-2 py-0.5 rounded t-sub inline-block">
-                        <i class="fa-solid fa-calendar-week mr-1"></i> ${wName} (${wList.length})
+                    <div class="text-[12px] font-bold text-accent uppercase tracking-wide px-2 py-0.5 rounded t-sub inline-block">
+                        <i class="fa-solid fa-calendar-week mr-1" aria-hidden="true"></i> ${wName} (${wList.length})
                     </div>
                     ${wList.map(b => {
                         const dur=b.durationMin||60, endT=minutesToTime(timeToMinutes(b.time)+dur);
-                        const gUrl=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('AMARO: '+b.serviceName)}&dates=${b.date.replace(/-/g,'')+'T'+b.time.replace(':','')+'00'}/${b.date.replace(/-/g,'')+'T'+endT.replace(':','')+'00'}&location=${encodeURIComponent('Ul. Kryształowa 28a, Lublin')}`;
                         return `<div class="t-sub p-3 rounded-2xl border space-y-1.5 text-xs">
                             <div class="flex justify-between items-start">
                                 ${etykietaStatusu(b)}
                                 <span class="font-bold text-accent">${escHtml(b.price)}</span>
                             </div>
                             <div class="font-brand font-bold">${escHtml(b.serviceName)}</div>
-                            <div class="t-muted">${b.date} • <strong>${b.time}–${endT}</strong> (${escHtml(b.staffName)})</div>
-                            ${currentAdminUser ? `<div class="text-[11px] font-semibold">Klient: ${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</div>${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}` : ''}
-                            <div class="pt-1.5 border-t flex justify-between" style="border-color: var(--border-col);">
-                                <a href="${gUrl}" target="_blank" rel="noopener" class="text-accent font-bold hover:underline">Kalendarz Google</a>
-                                ${czynna(b) && !terminMinal(b.date,b.time) ? `<button onclick="cancelBooking('${b.id}')" class="text-red-500 font-bold">Odwołaj</button>` : ''}
-                            </div>
+                            <div class="t-muted">${dataTekst(b.date)} • <strong>${b.time}–${endT}</strong> (${escHtml(b.staffName)})</div>
+                            ${currentAdminUser ? `<div class="text-[12px] font-semibold">Klient: ${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</div>${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}` : ''}
+${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="pt-2 border-t space-y-2" style="border-color: var(--border-col);">
+                                ${currentAdminUser ? '' : `<div class="grid grid-cols-2 gap-2">${linkiKalendarza(b)}</div>`}
+                                <button onclick="cancelBooking('${b.id}')" class="w-full py-2.5 rounded-xl border text-czerwony font-bold">Odwołaj</button>
+                            </div>` : ''}
                         </div>`;
                     }).join('')}
                 </div>`;
             }
             html += `</div>`;
         }
-        document.getElementById('my-bookings-list').innerHTML = html;
+        pokazHtml('my-bookings-list', html);
     }
 }
 
 function cancelBooking(id){
     const b=bookings.find(x=>x.id===id);
-    if(!b || !confirm(`Odwołać wizytę ${b.date} o ${b.time} (${b.serviceName})?`)) return;
+    if(!b || !confirm(`Odwołać wizytę: ${dataTekst(b.date)}, ${b.time} (${b.serviceName})?`)) return;
     zapisz(`wizyta-${id}`, () => kontoPersonelu
         ? bazaRpc('staff_update_booking', {p_id:id,p_time:null,p_duration:null,p_price_from:null,p_price_to:null,p_status:'cancelled'})
         : bazaRpc('cancel_my_booking', {p_token:b.token}), 'Wizyta została odwołana.');
@@ -2548,21 +2708,32 @@ function updateBookingBadge(){
     const pend=currentAdminUser ? wizytyWPanelu().filter(x=>x.status==='pending').length : 0, ab=document.getElementById('admin-pending-badge');
     ab.textContent=pend; ab.classList.toggle('hidden',pend===0);
     document.getElementById('admin-header-btn-label').textContent = currentAdminUser ? currentAdminUser.name.split(' ')[0] : 'Admin';
+    document.getElementById('wizyty-napis').textContent = currentAdminUser ? 'Wizyty' : 'Moje wizyty';
 }
 
 function navigateFromCurrentLocation(){ window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Ul. Kryształowa 28a, 20-582 Lublin')}`,'_blank'); }
-function showToast(m){ const t=document.getElementById('toast'); document.getElementById('toast-msg').textContent=m; t.classList.remove('hidden'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>t.classList.add('hidden'),4500); }
+function oglos(m){ document.getElementById('ogloszenie').textContent=m; }
+function ukryjToast(){ document.getElementById('toast').classList.add('hidden'); }
+function showToast(m, blad=false){
+    const t=document.getElementById('toast');
+    document.getElementById('toast-msg').textContent=m;
+    document.getElementById('toast-ikona').className=`fa-solid ${blad?'fa-triangle-exclamation':'fa-circle-check'} text-base shrink-0`;
+    t.classList.toggle('bg-red-800', blad); t.classList.toggle('bg-emerald-800', !blad);
+    t.classList.remove('hidden'); oglos(m);
+    clearTimeout(showToast.timer); showToast.timer=setTimeout(ukryjToast, blad?9000:5000);
+}
 
 
 async function uruchomAplikacje(){
     if(localStorage.getItem('amaro_client_name')){
         document.getElementById('client-name').value = localStorage.getItem('amaro_client_name');
-        document.getElementById('client-phone').value = localStorage.getItem('amaro_client_phone')||'';
+        document.getElementById('client-phone').value = localStorage.getItem('amaro_client_phone')||''; maskPhoneInput(document.getElementById('client-phone'));
         document.getElementById('client-email').value = localStorage.getItem('amaro_client_email')||'';
     }
     // Link z e-maila: #wizyta=identyfikator. Usuwamy go z paska adresu, żeby nie trafił do historii.
     const zLinku = location.hash.match(/^#wizyta=([0-9a-f-]{36})$/i);
     if(zLinku){ dodajToken(zLinku[1]); history.replaceState(null, '', location.pathname); }
+    if(history.state?.okno) history.replaceState(null, ''); // odświeżenie przy otwartym oknie
     applyTheme(null); updateBookingBadge();
     initGoogleReviews(); initScissorsAndScrollEngine();
     if(baza) baza.auth.onAuthStateChange(zdarzenie => { if(zdarzenie === 'SIGNED_OUT' && kontoPersonelu) setTimeout(wyczyscPanel, 0); });
@@ -2576,7 +2747,7 @@ async function uruchomAplikacje(){
 uruchomAplikacje.takt = 0;
 async function sprobujOdswiezyc(){
     try { await odswiezDane(); }
-    catch(e){ if(!daneWczytane) document.getElementById('services-list').innerHTML = `<div class="p-6 text-center t-card rounded-2xl border space-y-3"><p>${escHtml(e.message)}</p><button onclick="sprobujOdswiezyc()" class="touch-scale px-4 py-2 rounded-xl btn-accent font-bold text-xs">Spróbuj ponownie</button></div>`; }
+    catch(e){ if(!daneWczytane) pokazHtml('services-list', `<div class="p-6 text-center t-card rounded-2xl border space-y-3"><p>${escHtml(e.message)}</p><button onclick="sprobujOdswiezyc()" class="touch-scale px-4 py-2.5 rounded-xl btn-accent font-bold text-sm">Spróbuj ponownie</button></div>`); }
 }
 window.addEventListener('DOMContentLoaded', uruchomAplikacje);
 </script>

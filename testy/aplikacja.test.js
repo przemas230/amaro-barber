@@ -19,7 +19,7 @@ async function rezerwuj(s, { usluga = 52, godzina = '12:00', imie = 'Jan Testowy
   await s.click('#confirm-booking-btn');
   await s.waitForFunction(() => !document.getElementById('confirm-booking-btn').disabled);
 }
-const toast = (s, re) => s.waitForFunction(x => new RegExp(x).test(document.getElementById('toast-msg').textContent), re.source, { timeout: 5000 });
+const toast = (s, re) => s.waitForFunction(x => new RegExp(x).test(document.getElementById('ogloszenie').textContent), re.source, { timeout: 5000 });
 const wizyty = async () => (await pool.query(`select *, to_char(starts_at at time zone 'Europe/Warsaw','HH24:MI') godz from bookings order by starts_at`)).rows;
 const panel = async (s, email = 'admin@example.com') => { await zaloguj(s, email); await s.waitForFunction(() => currentAdminUser && !document.getElementById('admin-dashboard-modal').classList.contains('hidden')); await s.evaluate(d => selectAdminDay(d), dzien); };
 

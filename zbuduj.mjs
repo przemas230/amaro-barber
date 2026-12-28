@@ -103,7 +103,7 @@ glowna = wstaw(glowna, 'STYLE', style);
 glowna = wstaw(glowna, 'CENNIK', cennikOsob(dane));
 glowna = wstaw(glowna, 'GODZINY', godzinyHtml(dane));
 glowna = wstaw(glowna, 'LINKI', linkiStopki());
-glowna = wstaw(glowna, 'GALERIA', `${zdjecia(ZDJECIA.slice(0, 3))}<p><a href="/galeria/" class="text-accent font-bold hover:underline">Zobacz całą galerię</a></p>`);
+glowna = wstaw(glowna, 'GALERIA', `${zdjecia(ZDJECIA.slice(0, 3))}<p><a href="/galeria/" class="text-accent font-bold hover:underline inline-block py-1">Zobacz całą galerię</a></p>`);
 glowna = glowna.replaceAll('src="strona/zasoby/', 'src="/zasoby/');
 zapisz('index.html', glowna);
 
