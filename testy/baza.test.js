@@ -129,9 +129,9 @@ test('funkcje panelu są zamknięte dla gościa i obcego konta', async () => {
   for (const u of [null, ADMIN]) { await odrzuca(jako(u, 'select claim_notifications()'), /permission denied/); await odrzuca(jako(u, 'select finish_notification($1,true,null)', [b.id]), /permission denied/); }
   const st = await pool.query('select status from bookings where id=$1', [b.id]); assert.equal(st.rows[0].status, 'pending');
 });
-test('fryzjer bez roli admina zarządza tylko sobą', async () => {
+test('fryzjer widzi wizyty całego zespołu, ale zatwierdza i odwołuje tylko swoje', async () => {
   const arek = await zapis(), agata = await zapis({ service: 1 });
-  const d = await jako(AGATA, 'select staff_data()'); assert.deepEqual(d.bookings.map(x => x.id), [agata.id]);
+  const d = await jako(AGATA, 'select staff_data()'); assert.deepEqual(d.bookings.map(x => x.id).sort(), [arek.id, agata.id].sort());
   assert.equal((await jako(ADMIN, 'select staff_data()')).bookings.length, 2);
   await odrzuca(jako(AGATA, 'select staff_update_booking($1,null,null,null,null,$2)', [arek.id, 'cancelled']), /uprawnień/);
   await jako(AGATA, 'select staff_approve($1)', [[arek.id, agata.id]]);
@@ -209,7 +209,7 @@ test('klient sprzed lat zostaje w bazie i na liście klientów w panelu', async 
   for (const temu of ['3 years', '2 years', '20 days']) await pool.query(`insert into bookings (staff_id,service_id,service_name,price_from,price_to,starts_at,duration_min,ends_at,busy_until,status,source,client_name,client_phone)
     values ('arek',51,'Broda',50,50,now()-$1::interval,30,now(),now(),'completed','staff','Osoba '||$1,$2)`, [temu, temu === '20 days' ? '+48600000002' : '+48600000001']);
   assert.deepEqual((await jako(ADMIN, 'select staff_data()')).bookings.map(b => b.clientName), ['Osoba 20 days', 'Osoba 2 years']);
-  assert.equal((await jako(AGATA, 'select staff_data()')).bookings.length, 0);
+  assert.equal((await jako(AGATA, 'select staff_data()')).bookings.length, 2);
   assert.equal((await pool.query('select count(*)::int n from bookings where client_phone is not null')).rows[0].n, 3);
 });
 test('usunięcie danych klienta na prośbę: tylko administrator i bez nadchodzącej wizyty', async () => {

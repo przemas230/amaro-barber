@@ -33,7 +33,7 @@ select id, 'arek', true, email from auth.users where email = 'twoj@email.pl';
 
 Samo konto bez drugiego kroku nie daje żadnego dostępu.
 
-Fryzjer widzi tylko swoje wizyty i swoich klientów. W panelu może przełączyć się na profil innej osoby i zmienić jej godziny, urlop, wygląd i cennik, na przykład pod jej nieobecność. Administrator widzi wszystko.
+W panelu fryzjer może przełączyć się na profil innej osoby, na przykład pod jej nieobecność. Zmienia wtedy jej godziny, urlop, wygląd i cennik oraz dodaje i przekłada wizyty. Odwoływanie wizyt, prywatne notatki i lista klientów są tylko dla danej osoby i administratora.
 
 ## E-maile
 

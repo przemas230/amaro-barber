@@ -865,7 +865,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
         <!-- ZAWARTOŚĆ ZAKŁADEK ADMINA -->
         <div class="modal-scroll p-3 sm:p-5 overflow-y-auto space-y-5 flex-grow">
             
-            <p id="cudzy-profil" role="status" class="hidden bg-accent-soft border border-accent rounded-2xl p-3 text-xs">Zmieniasz profil innej osoby: <strong id="cudzy-profil-osoba"></strong>. Możesz ustawić godziny, urlop, wygląd i cennik. Wizyty i klientów widzi tylko ta osoba i administrator.</p>
+            <p id="cudzy-profil" role="status" class="hidden bg-accent-soft border border-accent rounded-2xl p-3 text-xs">Zmieniasz profil innej osoby: <strong id="cudzy-profil-osoba"></strong>. Możesz ustawić godziny, urlop, wygląd i cennik oraz przekładać wizyty. Odwołuje je i prowadzi listę klientów tylko ta osoba i administrator.</p>
 
             <!-- ZAKŁADKA 1: KALENDARZ I ZATWIERDZANIE -->
             <div id="admin-section-calendar" class="admin-sec space-y-4">
@@ -886,7 +886,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                     </div>
                 </div>
 
-                <div class="tylko-swoje t-sub border rounded-2xl p-3 space-y-3 min-w-0">
+                <div class="t-sub border rounded-2xl p-3 space-y-3 min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="przesunGrafik(-1)" aria-label="Wcześniej" class="touch-scale w-10 h-10 rounded-lg t-card border flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                         <button onclick="wybierzDzienGrafiku(czasSalonu().data)" class="touch-scale min-h-[40px] px-3 rounded-lg t-card border text-xs font-bold">Dziś</button>
@@ -956,13 +956,13 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                                     </div>
                                 </div>
                             </div>
-                            <div class="tylko-swoje">
+                            <div>
                                 <h5 class="text-[12px] font-bold t-muted mb-1.5">Zaplanowane wizyty:</h5>
                                 <div id="admin-day-bookings-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
                             </div>
                         </div>
 
-                        <button onclick="dodajWizyte()" class="tylko-swoje touch-scale w-full py-2.5 rounded-xl btn-accent font-bold text-xs">Dodaj wizytę w tym dniu</button>
+                        <button onclick="dodajWizyte()" class="touch-scale w-full py-2.5 rounded-xl btn-accent font-bold text-xs">Dodaj wizytę w tym dniu</button>
                     </div>
                 </div>
             </div>
@@ -1502,7 +1502,7 @@ const wizytyWPanelu = () => bookings.filter(b => b.kind !== 'break' && (collabMo
 // Personel zna swoje wizyty dokładnie, pozostali widzą tylko zajęte godziny bez danych klientów.
 const zajeteTerminy = (staffId, dateIso, excludeId=null) => {
     // Zajęte godziny nie mają identyfikatora, więc własną wizytę klienta rozpoznajemy po godzinie.
-    const wlasna = excludeId && bookings.find(b => b.id === excludeId), pelne = mozeZarzadzac(staffId);
+    const wlasna = excludeId && bookings.find(b => b.id === excludeId), pelne = !!kontoPersonelu;
     return (pelne ? bookings.filter(czynna) : busySlots).filter(b => b.staffId === staffId && b.date === dateIso
         && !(wlasna && (pelne ? b.id === excludeId : wlasna.staffId === staffId && wlasna.date === dateIso && wlasna.time === b.time)));
 };
@@ -2229,7 +2229,7 @@ function wrocDoSwojegoProfilu(){
 
 function openAdminDashboard(){
     if(!currentAdminUser) return;
-    // Profil (godziny, urlop, wygląd, cennik) zmienia każdy fryzjer. Wizyty i klientów widzi tylko właściciel profilu i administrator.
+    // Profil i terminy wizyt zmienia każdy fryzjer. Odwoływanie, notatki i lista klientów są dla właściciela profilu i administratora.
     const pelne = mozeZarzadzac(currentAdminUser.id), opcje = staff.map(s=>`<option value="${escHtml(s.id)}" ${s.id===currentAdminUser.id?'selected':''}>${escHtml(s.name)} (${escHtml(s.role)})</option>`).join('');
     document.getElementById('admin-profile-switcher').innerHTML = opcje;
     document.getElementById('admin-profile-switcher').disabled = staff.length < 2;
@@ -2272,7 +2272,7 @@ function switchAdminTab(tab){
 function renderAdminPendingBox(){
     const pend = wizytyWPanelu().filter(b=>b.status==='pending').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)); // najbliższe na górze
     const box=document.getElementById('admin-pending-alert-box'), badge=document.getElementById('tab-pending-count');
-    if(pend.length===0){ box.classList.add('hidden'); badge.classList.add('hidden'); return; }
+    if(pend.length===0 || !mozeZarzadzac(currentAdminUser.id)){ box.classList.add('hidden'); badge.classList.add('hidden'); return; }
     box.classList.remove('hidden'); badge.textContent=pend.length; badge.classList.remove('hidden');
     document.getElementById('admin-pending-list').innerHTML = pend.map(b=>`
         <div class="t-card p-3 rounded-xl border border-amber-400 space-y-1 text-xs">
@@ -2354,7 +2354,7 @@ function renderAdminSelectedDayDetails(){
                 <span class="text-[12px] font-bold uppercase tracking-wider text-accent bg-accent-soft px-2 py-0.5 rounded block"><i class="fa-regular ${icon} mr-1" aria-hidden="true"></i> ${title} (${list.length})</span>
                 ${list.map(b => {
                     const dur=b.durationMin||60, endT=minutesToTime(timeToMinutes(b.time)+dur), pend=b.status==='pending';
-                    const savedNote = clientPrivateNotes[b.staffId+'|'+b.clientPhone] || '', minela=terminMinal(b.date,b.time);
+                    const savedNote = clientPrivateNotes[b.staffId+'|'+b.clientPhone] || '', minela=terminMinal(b.date,b.time), moja=mozeZarzadzac(b.staffId);
                     return `<div class="p-2.5 t-card rounded-xl border ${pend?'border-amber-400':'border-gray-200'} space-y-1 text-xs shadow-sm">
                         <div class="flex justify-between items-start gap-1">
                             <div>
@@ -2366,16 +2366,16 @@ function renderAdminSelectedDayDetails(){
                             ${etykietaStatusu(b)}
                         </div>
                         ${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}
-                        ${b.clientPhone ? `<input type="text" maxlength="500" aria-label="Prywatna notatka o kliencie" placeholder="Prywatna notatka o kliencie..." value="${escHtml(savedNote)}" onchange="saveClientNote('${escHtml(b.staffId)}', '${escHtml(b.clientPhone)}', this.value)" class="w-full t-sub border rounded p-1 text-[12px]">` : ''}
+                        ${b.clientPhone && moja ? `<input type="text" maxlength="500" aria-label="Prywatna notatka o kliencie" placeholder="Prywatna notatka o kliencie..." value="${escHtml(savedNote)}" onchange="saveClientNote('${escHtml(b.staffId)}', '${escHtml(b.clientPhone)}', this.value)" class="w-full t-sub border rounded p-1 text-[12px]">` : ''}
                         <div class="flex items-center justify-between pt-1.5 border-t gap-1 flex-wrap" style="border-color: var(--border-col);">
-                            <select ${czynna(b)?'':'disabled'} aria-label="Czas wizyty" onchange="changeBookingDuration('${b.id}',this.value)" class="t-sub border rounded px-1.5 py-0.5 text-[12px] font-bold">
+                            <select ${czynna(b)&&moja?'':'disabled'} aria-label="Czas wizyty" onchange="changeBookingDuration('${b.id}',this.value)" class="t-sub border rounded px-1.5 py-0.5 text-[12px] font-bold">
                                 ${opcjeCzasu([30,45,60,75,90,120,150,180],dur).map(m=>`<option value="${m}" ${dur===m?'selected':''}>Czas: ${formatDuration(m)}</option>`).join('')}
                             </select>
                             <div class="flex gap-1 flex-wrap">
                                 ${czynna(b)?`<button onclick="edytujWizyte('${b.id}')" class="px-2.5 py-1.5 rounded btn-accent font-bold text-[12px]">${pend?'Edytuj i zatwierdź':'Edytuj'}</button>`:''}
-                                ${pend?`<button onclick="approveBooking('${b.id}')" class="px-2.5 py-1.5 rounded bg-emerald-700 text-white font-bold text-[12px]">Zatwierdź</button>`:''}
-                                ${minela?`<button onclick="oznaczWizyte('${b.id}','completed')" class="px-2.5 py-1.5 rounded t-sub border font-bold text-[12px]">Odbyta</button><button onclick="oznaczWizyte('${b.id}','no_show')" class="px-2.5 py-1.5 rounded t-sub border font-bold text-[12px]">Nie było</button>`:''}
-                                ${czynna(b)?`<button onclick="cancelBooking('${b.id}')" class="px-2.5 py-1.5 rounded bg-red-500/10 text-czerwony font-bold text-[12px]">Odwołaj</button>`:''}
+                                ${pend&&moja?`<button onclick="approveBooking('${b.id}')" class="px-2.5 py-1.5 rounded bg-emerald-700 text-white font-bold text-[12px]">Zatwierdź</button>`:''}
+                                ${minela&&moja?`<button onclick="oznaczWizyte('${b.id}','completed')" class="px-2.5 py-1.5 rounded t-sub border font-bold text-[12px]">Odbyta</button><button onclick="oznaczWizyte('${b.id}','no_show')" class="px-2.5 py-1.5 rounded t-sub border font-bold text-[12px]">Nie było</button>`:''}
+                                ${czynna(b)&&moja?`<button onclick="cancelBooking('${b.id}')" class="px-2.5 py-1.5 rounded bg-red-500/10 text-czerwony font-bold text-[12px]">Odwołaj</button>`:''}
                             </div>
                         </div>
                     </div>`;
@@ -2691,16 +2691,7 @@ async function updateAdminPassword(){
 }
 
 
-// PRAWE MENU ROZWIJANE "WIZYTY" Z PODZIAŁEM NA MIESIĄCE I TYGODNIE
-function getWeekRangeLabel(dateIso){
-    const d = new Date(dateIso + 'T12:00:00');
-    const day = d.getDay(), diff = d.getDate() - day + (day === 0 ? -6 : 1);
-    const mon = new Date(d); mon.setDate(diff);
-    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-    const fmt = x => `${String(x.getDate()).padStart(2,'0')}.${String(x.getMonth()+1).padStart(2,'0')}`;
-    return `Tydzień ${fmt(mon)} – ${fmt(sun)}`;
-}
-
+// LISTA „WIZYTY”: nadchodzące od najbliższej, z sekcją na każdy dzień i zaznaczonymi dniami wolnymi
 function toggleMyBookings(){
     const dr = document.getElementById('my-bookings-drawer');
     if(!dr.classList.contains('hidden')){ closeModal('my-bookings-drawer'); return; }
@@ -2708,64 +2699,75 @@ function toggleMyBookings(){
     openModal('my-bookings-drawer');
 }
 
+let wczesniejszeOtwarte = false;
+function kartaWizyty(b){
+    const koniec = minutesToTime(timeToMinutes(b.time) + (b.durationMin || 60));
+    return `<div class="t-sub p-3 rounded-2xl border space-y-1.5 text-xs">
+        <div class="flex justify-between items-start gap-2"><strong class="text-sm">${b.time}–${koniec}</strong>${etykietaStatusu(b)}</div>
+        <div class="flex justify-between items-start gap-2"><span class="font-brand font-bold">${escHtml(b.serviceName)}</span><span class="font-bold text-accent shrink-0">${escHtml(b.price)}</span></div>
+        ${!currentAdminUser || collabModeActive ? `<div class="t-muted">${escHtml(b.staffName)}</div>` : ''}
+        ${currentAdminUser ? `<div class="text-[12px] font-semibold">Klient: ${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</div>${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}` : ''}
+        ${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="pt-2 border-t space-y-2" style="border-color: var(--border-col);">
+            ${currentAdminUser ? '' : `<div class="grid grid-cols-2 gap-2">${linkiKalendarza(b)}</div>`}
+            <div class="grid grid-cols-2 gap-2"><button onclick="${currentAdminUser ? 'edytujWizyte' : 'zmienTermin'}('${b.id}')" class="py-2.5 rounded-xl border t-card font-bold">Zmień termin</button>
+            <button onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl border text-czerwony font-bold">Odwołaj</button></div>
+        </div>` : ''}
+    </div>`;
+}
+function sekcjaDnia(iso, wizyty){
+    const dzis = czasSalonu().data, kiedy = iso === dzis ? 'Dziś, ' : iso === przesunDzien(dzis, 1) ? 'Jutro, ' : '';
+    return `<section class="space-y-2" data-dzien="${iso}">
+        <h4 class="sticky top-0 z-10 t-card border-b-2 border-accent py-2 flex justify-between items-center gap-2 text-sm font-bold"><span>${kiedy}${dataTekst(iso)}</span><span class="text-[12px] text-accent shrink-0">${ileWizyt(wizyty.length)}</span></h4>
+        ${wizyty.map(kartaWizyty).join('')}
+    </section>`;
+}
+const ileWizyt = n => `${n} ${n === 1 ? 'wizyta' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'wizyty' : 'wizyt'}`;
+// Powód, dla którego nikt z pokazywanych osób nie pracuje. Pusty, gdy to dzień pracy.
+function powodWolnego(iso){
+    const dni = (collabModeActive ? staff : [currentAdminUser]).map(s => getDayScheduleForStaff(s.id, iso));
+    return dni.some(d => d.open) ? '' : dni.every(d => d.blocked) ? 'Urlop' : dni.some(d => d.holiday) ? 'Święto' : 'Zamknięte';
+}
+// Dni bez wizyt pomiędzy dniami z wizytami: osobno wolne od pracy, osobno robocze bez zapisów.
+function przerwaMiedzyDniami(od, doDnia){
+    const grupy = [];
+    for(let d = od; d < doDnia; d = przesunDzien(d, 1)){
+        const powod = powodWolnego(d), g = grupy.at(-1);
+        if(g && !g.powod === !powod) g.dni.push([d, powod]); else grupy.push({ powod, dni: [[d, powod]] });
+    }
+    return grupy.map(({ powod, dni }) => {
+        const zakres = dni.length > 4 ? [[`${dataTekst(dni[0][0])} – ${dataTekst(dni.at(-1)[0])}`, `${dni.length} dni`]] : dni.map(([d, p]) => [dataTekst(d), p]);
+        return `<div data-przerwa="${powod ? 'wolne' : 'puste'}" class="rounded-xl border border-dashed px-3 py-2 text-xs ${powod ? 'bg-accent-soft border-accent' : 't-muted'}">
+            <div class="font-bold"><i class="fa-solid ${powod ? 'fa-mug-hot text-accent' : 'fa-calendar-day'} mr-1.5" aria-hidden="true"></i>${powod ? 'Wolne' : 'Dzień pracy bez wizyt'}</div>
+            ${zakres.map(([kiedy, opis]) => `<div class="flex justify-between gap-2"><span>${kiedy}</span><span class="shrink-0">${opis}</span></div>`).join('')}
+        </div>`;
+    }).join('');
+}
 function renderMyBookings(){
-    const mNames = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
-    const list = currentAdminUser ? wizytyWPanelu() : bookings;
+    const list = [...(currentAdminUser ? wizytyWPanelu() : bookings)].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time)), dzis = czasSalonu().data;
     document.getElementById('drawer-title').textContent = currentAdminUser ? `Wizyty (${collabModeActive ? 'Cały Salon' : currentAdminUser.name})` : 'Moje wizyty';
-    document.getElementById('drawer-subtitle').textContent = currentAdminUser ? 'Podział na miesiące i tygodnie' : kontoKlienta ? 'Wizyty z Twojego konta i tego urządzenia' : 'Wizyty zapisane na tym urządzeniu';
+    document.getElementById('drawer-subtitle').textContent = currentAdminUser ? 'Od najbliższej, dzień po dniu' : kontoKlienta ? 'Wizyty z Twojego konta i tego urządzenia' : 'Wizyty zapisane na tym urządzeniu';
     renderKonto();
-
-    const sorted = [...list].sort((a,b) => (b.date + b.time).localeCompare(a.date + a.time));
-    if(sorted.length === 0){
+    if(list.length === 0){
         document.getElementById('my-bookings-list').ostatniHtml = '';
         document.getElementById('my-bookings-list').innerHTML = currentAdminUser ? `<p class="text-center py-8 t-muted text-sm">Brak wizyt.</p>`
             : `<div class="text-center py-8 space-y-4 text-sm"><p>Nie masz jeszcze żadnej wizyty.</p><button onclick="closeModal('my-bookings-drawer'); openFastFinder()" class="touch-scale px-5 py-3 rounded-xl btn-accent font-bold">Umów wizytę</button>
                <p class="t-muted">Wizytę umówioną na innym urządzeniu otworzysz linkiem z e-maila.</p></div>`;
-    } else {
-        const grouped = {};
-        sorted.forEach(b => {
-            const [yr, mo] = b.date.split('-').map(Number);
-            const mKey = `${mNames[mo-1]} ${yr}`;
-            const wKey = getWeekRangeLabel(b.date);
-            if(!grouped[mKey]) grouped[mKey] = {};
-            if(!grouped[mKey][wKey]) grouped[mKey][wKey] = [];
-            grouped[mKey][wKey].push(b);
-        });
-
-        let html = '';
-        for(const [mName, weeksObj] of Object.entries(grouped)){
-            html += `<div class="space-y-3">
-                <div class="sticky top-0 z-10 py-1.5 px-3 rounded-xl btn-accent font-brand font-bold text-xs uppercase tracking-wider shadow-sm">
-                    <i class="fa-regular fa-calendar mr-1.5" aria-hidden="true"></i> ${mName}
-                </div>`;
-            for(const [wName, wList] of Object.entries(weeksObj)){
-                html += `<div class="pl-2.5 border-l-2 border-accent space-y-2">
-                    <div class="text-[12px] font-bold text-accent uppercase tracking-wide px-2 py-0.5 rounded t-sub inline-block">
-                        <i class="fa-solid fa-calendar-week mr-1" aria-hidden="true"></i> ${wName} (${wList.length})
-                    </div>
-                    ${wList.map(b => {
-                        const dur=b.durationMin||60, endT=minutesToTime(timeToMinutes(b.time)+dur);
-                        return `<div class="t-sub p-3 rounded-2xl border space-y-1.5 text-xs">
-                            <div class="flex justify-between items-start">
-                                ${etykietaStatusu(b)}
-                                <span class="font-bold text-accent">${escHtml(b.price)}</span>
-                            </div>
-                            <div class="font-brand font-bold">${escHtml(b.serviceName)}</div>
-                            <div class="t-muted">${dataTekst(b.date)} • <strong>${b.time}–${endT}</strong> (${escHtml(b.staffName)})</div>
-                            ${currentAdminUser ? `<div class="text-[12px] font-semibold">Klient: ${escHtml(b.clientName)} ${b.clientPhone ? `(${escHtml(telefonTekst(b.clientPhone))})` : ''}</div>${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}` : ''}
-${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="pt-2 border-t space-y-2" style="border-color: var(--border-col);">
-                                ${currentAdminUser ? '' : `<div class="grid grid-cols-2 gap-2">${linkiKalendarza(b)}</div>`}
-                                <div class="grid grid-cols-2 gap-2"><button onclick="${currentAdminUser ? 'edytujWizyte' : 'zmienTermin'}('${b.id}')" class="py-2.5 rounded-xl border t-card font-bold">Zmień termin</button>
-                                <button onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl border text-czerwony font-bold">Odwołaj</button></div>
-                            </div>` : ''}
-                        </div>`;
-                    }).join('')}
-                </div>`;
-            }
-            html += `</div>`;
-        }
-        pokazHtml('my-bookings-list', html);
+        return;
     }
+    const dni = {};
+    list.forEach(b => (dni[b.date] ??= []).push(b));
+    const daty = Object.keys(dni), przyszle = daty.filter(d => d >= dzis), dawne = daty.filter(d => d < dzis).reverse();
+    let html = '', miesiac = '', nastepny = dzis;
+    przyszle.forEach(d => {
+        if(currentAdminUser) html += przerwaMiedzyDniami(nastepny, d);
+        nastepny = przesunDzien(d, 1);
+        const m = dataTekst(d, { month:'long', year:'numeric' });
+        if(m !== miesiac) html += `<div class="py-1.5 px-3 rounded-xl btn-accent font-brand font-bold text-xs uppercase tracking-wider shadow-sm"><i class="fa-regular fa-calendar mr-1.5" aria-hidden="true"></i> ${miesiac = m}</div>`;
+        html += sekcjaDnia(d, dni[d]);
+    });
+    if(!przyszle.length) html += '<p class="text-center py-4 t-muted text-sm">Brak nadchodzących wizyt.</p>';
+    if(dawne.length) html += `<details ${wczesniejszeOtwarte ? 'open' : ''} ontoggle="wczesniejszeOtwarte=this.open" class="space-y-3"><summary class="cursor-pointer py-3 px-3 rounded-xl t-sub border text-xs font-bold">Wcześniejsze wizyty (${dawne.reduce((n, d) => n + dni[d].length, 0)})</summary>${dawne.map(d => sekcjaDnia(d, dni[d])).join('')}</details>`;
+    pokazHtml('my-bookings-list', html);
 }
 
 function cancelBooking(id){

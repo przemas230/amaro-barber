@@ -23,7 +23,7 @@ function kolumnyGrafiku(){
         const pon = toIsoDate(getMonday(new Date(adminSelectedDateIso + 'T12:00:00')));
         return Array.from({ length: 7 }, (_, i) => { const date = przesunDzien(pon, i); return { date, staffId: currentAdminUser.id, tytul: dataTekst(date, { weekday:'short', day:'numeric', month:'numeric' }) }; });
     }
-    return (collabModeActive ? staff.filter(s => mozeZarzadzac(s.id)) : [currentAdminUser]).map(s => ({ date: adminSelectedDateIso, staffId: s.id, tytul: s.name }));
+    return (collabModeActive ? staff : [currentAdminUser]).map(s => ({ date: adminSelectedDateIso, staffId: s.id, tytul: s.name }));
 }
 function renderGrafik(){
     if(!currentAdminUser || przeciaganie) return;
@@ -135,10 +135,10 @@ function edytujWizyte(id, zmiana = {}){
 }
 function otworzFormularz(stan, d){
     formularz = stan;
-    const b = stan.przed, zarzadzani = staff.filter(s => mozeZarzadzac(s.id));
+    const b = stan.przed, moja = b && mozeZarzadzac(b.staffId); // cudzą wizytę można przełożyć, ale nie odwołać
     const wycofana = b?.serviceId && !services.some(s => s.id === b.serviceId) ? [{ id: b.serviceId, name: b.serviceName, specialistId: b.staffId, price: b.price }] : [];
-    pole('usluga').innerHTML = zarzadzani.map(o => `<optgroup label="${escHtml(o.name)}">${[...wycofana, ...services].filter(s => s.specialistId === o.id).map(s => `<option value="${s.id}">${escHtml(s.name)} (${escHtml(s.price)})</option>`).join('')}</optgroup>`).join('');
-    pole('osoba').innerHTML = zarzadzani.map(o => `<option value="${escHtml(o.id)}">${escHtml(o.name)}</option>`).join('');
+    pole('usluga').innerHTML = staff.map(o => `<optgroup label="${escHtml(o.name)}">${[...wycofana, ...services].filter(s => s.specialistId === o.id).map(s => `<option value="${s.id}">${escHtml(s.name)} (${escHtml(s.price)})</option>`).join('')}</optgroup>`).join('');
+    pole('osoba').innerHTML = staff.map(o => `<option value="${escHtml(o.id)}">${escHtml(o.name)}</option>`).join('');
     pole('usluga').value = d.serviceId ?? ''; pole('osoba').value = d.staffId;
     ustawCzas(d.durationMin);
     pole('data').value = d.date; pole('godzina').value = d.time; pole('cena').value = d.price || '';
@@ -151,8 +151,8 @@ function otworzFormularz(stan, d){
     pole('rodzaj').classList.toggle('hidden', !!b);
     const guzik = (akcja, tekst, klasa = 't-sub border') => `<button type="button" onclick="${akcja}" class="touch-scale min-h-[44px] px-3 rounded-xl ${klasa} font-bold text-xs">${tekst}</button>`;
     pole('akcje').innerHTML = !b ? '' : [
-        !zamknieta && guzik(`closeModal('wizyta-modal');cancelBooking('${b.id}')`, b.kind === 'break' ? 'Usuń przerwę' : 'Odwołaj', 'bg-red-500/10 text-czerwony'),
-        b.kind === 'visit' && minela && !zamknieta && guzik(`closeModal('wizyta-modal');oznaczWizyte('${b.id}','completed')`, 'Odbyta') + guzik(`closeModal('wizyta-modal');oznaczWizyte('${b.id}','no_show')`, 'Nie było'),
+        moja && !zamknieta && guzik(`closeModal('wizyta-modal');cancelBooking('${b.id}')`, b.kind === 'break' ? 'Usuń przerwę' : 'Odwołaj', 'bg-red-500/10 text-czerwony'),
+        moja && b.kind === 'visit' && minela && !zamknieta && guzik(`closeModal('wizyta-modal');oznaczWizyte('${b.id}','completed')`, 'Odbyta') + guzik(`closeModal('wizyta-modal');oznaczWizyte('${b.id}','no_show')`, 'Nie było'),
         b.kind === 'visit' && guzik(`umowKolejna('${b.id}')`, 'Umów kolejną')].filter(Boolean).join('');
     ustawRodzaj(stan.kind);
     openModal('wizyta-modal');
