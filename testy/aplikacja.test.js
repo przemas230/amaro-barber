@@ -161,7 +161,7 @@ test('notatka, urlop, godziny, cennik i przerwa zapisują się dla wszystkich', 
   await k.evaluate(() => odswiezDane()); assert.equal(await k.evaluate(d => getAvailableSlotsForService('arek', d, 30).length, dzien), 0);
   await s.evaluate(() => toggleBlockSelectedDay()); await toast(s, /Odblokowano/);
   await s.fill('#admin-day-start', '11:00'); await s.fill('#admin-day-end', '13:30'); await s.evaluate(() => saveCustomDayHours()); await toast(s, /Zapisano godziny/);
-  await k.evaluate(() => odswiezDane()); assert.deepEqual(await k.evaluate(d => getAvailableSlotsForService('arek', d, 30), dzien), ['11:00']);
+  await k.evaluate(() => odswiezDane()); assert.deepEqual(await k.evaluate(d => getAvailableSlotsForService('arek', d, 30), dzien), ['11:00', '11:15']);
   await s.evaluate(() => switchAdminTab('services')); await s.fill('#price-edit-52', '105 / 125'); await s.evaluate(() => updateServicePrice(52)); await toast(s, /Zaktualizowano/);
   await k.evaluate(() => odswiezDane()); assert.equal(await k.evaluate(() => services.find(x => x.id === 52).price), '105 – 125 zł');
   await s.evaluate(() => { switchAdminTab('schedule'); saveAdminSchedule(); }); await toast(s, /szablon/);

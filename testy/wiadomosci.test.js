@@ -15,3 +15,9 @@ test('każdy rodzaj wiadomości ma treść, a brak adresu strony nie psuje e-mai
   const t = await wczytaj();
   for (const kind of ['received', 'confirmed', 'changed', 'cancelled', 'reminder']) assert.ok(!t({ ...w, kind }, '').html.includes('href'));
 });
+test('prośba o inną godzinę ma oba terminy i link tylko do odpowiedzi, a fryzjer dostaje wynik', async () => {
+  const t = await wczytaj(), request = { id: 'p1', date: '2027-01-13', time: '12:15' }, m = t({ ...w, kind: 'request', request }, 'https://salon.example');
+  assert.match(m.text, /Nowy termin: środa, 13 stycznia 2027, godz\. 12:15\nTeraz: środa, 13 stycznia 2027, godz\. 12:00/);
+  assert.match(m.text, /Odpowiedz salonowi: https:\/\/salon\.example\/#prosba=p1/); assert.ok(!m.text.includes('#wizyta'));
+  for (const kind of ['request_yes', 'request_no']) assert.match(t({ ...w, kind, recipient: 'staff', token: null, request }, 'https://salon.example').text, /Otwórz panel/);
+});

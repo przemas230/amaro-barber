@@ -12,6 +12,7 @@ Aplikacja do zapisów salonu AMARO w Lublinie. Klient rezerwuje wizytę bez zak�
 | `zbuduj.mjs` | Składa gotową stronę do katalogu `dist/` |
 | `baza.js` | Połączenie z bazą Supabase |
 | `grafik.js` | Grafik dnia i tygodnia, formularz wizyty i przerwy |
+| `podpowiedzi.js` | Polecane terminy, pory klientów, prośby o inną godzinę i zagęszczanie dnia |
 | `konto.js` | Logowanie klienta i zmiana terminu wizyty |
 | `google-opinie-config.js` | Klucz do opinii Google |
 | `supabase/migrations/` | Budowa bazy: tabele, uprawnienia, dane startowe |
@@ -34,6 +35,14 @@ select id, 'arek', true, email from auth.users where email = 'twoj@email.pl';
 Samo konto bez drugiego kroku nie daje żadnego dostępu.
 
 W panelu fryzjer może przełączyć się na profil innej osoby, na przykład pod jej nieobecność. Zmienia wtedy jej godziny, urlop, wygląd i cennik oraz dodaje i przekłada wizyty. Odwoływanie wizyt, prywatne notatki i lista klientów są tylko dla danej osoby i administratora.
+
+## Prośby o inną godzinę
+
+Fryzjer może poprosić klienta o przyjście o innej godzinie. Wizyta zmienia się dopiero po zgodzie klienta w linku albo po kliknięciu **Zgoda** w panelu, gdy klient odpowiedział przez telefon. O jedną wizytę można poprosić najwyżej 3 razy.
+
+- Klient z adresem e-mail dostaje wiadomość sam. Do pozostałych fryzjer wysyła gotowego SMS-a ze swojego telefonu.
+- Zaproszenia na wolny czas obejmują tylko klientów ze zgodą na zaproszenia.
+- Przy wdrażaniu najpierw wgraj funkcję `wyslij-powiadomienia`, potem migrację 25, na końcu stronę.
 
 ## E-maile
 
