@@ -372,6 +372,35 @@ async function wyslijPlan(id){
     }, bezMaila ? bezMaila === ile ? 'Prośby są gotowe. Wyślij je SMS-em z listy nad grafikiem.' : 'Część próśb pójdzie e-mailem. Pozostałe wyślij SMS-em z listy nad grafikiem.' : 'Prośby pójdą e-mailem.')) document.getElementById('prosby-klientow').scrollIntoView({ block: 'nearest' });
 }
 
+// ===== PRZYPOMNIENIA O WIZYCIE =====
+// Jedno kliknięcie to jeden SMS z telefonu fryzjera. Nic nie wychodzi samo.
+const DNI_PRZYPOMNIEN = 4; // tak daleko szukamy następnego dnia z wizytami, żeby objąć niedzielę i święta
+let wszystkiePrzypomnienia = false;
+const doPrzypomnienia = b => b.status === 'confirmed' && b.kind !== 'break' && !!b.clientPhone && !terminMinal(b.date, b.time);
+const kiedyWizyta = iso => { const dzis = czasSalonu().data; return iso === dzis ? 'dziś' : iso === przesunDzien(dzis, 1) ? `jutro (${dataTekst(iso)})` : dataTekst(iso); };
+const smsPrzypomnienie = b => `sms:${b.clientPhone}?body=${encodeURIComponent(`Cześć ${imie(b)}! Tu salon AMARO. Przypominamy o wizycie: ${kiedyWizyta(b.date)} o ${b.time}, ${b.staffName}. Jeśli nie możesz przyjść, odpisz lub zadzwoń.`)}`;
+function guzikPrzypomnienia(b, tekst = 'Przypomnij SMS-em', klasa = 't-card border'){
+    if(!doPrzypomnienia(b)) return '';
+    return b.smsReminder ? `<span class="self-center text-zielony font-bold"><i class="fa-solid fa-check mr-1" aria-hidden="true"></i>Przypomniano: ${b.smsReminder === czasSalonu().data ? 'dziś' : dataTekst(b.smsReminder, { day: 'numeric', month: 'long' })}</span>${guzikMaly(`oznaczPrzypomnienie('${b.id}',false)`, 'Nie wysłano')}`
+        : `<a href="${escHtml(smsPrzypomnienie(b))}" onclick="oznaczPrzypomnienie('${b.id}',true)" class="touch-scale min-h-[40px] px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center ${klasa}">${tekst}</a>`;
+}
+// Pozostałe wizyty z dzisiaj i cały najbliższy dzień z wizytami.
+function wizytyDoPrzypomnienia(){
+    const dzis = czasSalonu().data, lista = wizytyWPanelu().filter(b => doPrzypomnienia(b) && b.date <= przesunDzien(dzis, DNI_PRZYPOMNIEN))
+        .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)), nastepny = lista.find(b => b.date > dzis)?.date;
+    return lista.filter(b => b.date === dzis || b.date === nastepny);
+}
+function renderPrzypomnienia(){
+    const lista = currentAdminUser ? wizytyDoPrzypomnienia() : [], zostalo = lista.filter(b => !b.smsReminder), widoczne = wszystkiePrzypomnienia ? lista : zostalo.slice(0, 5);
+    pokazHtml('przypomnienia', !lista.length ? '' : `<div class="t-sub border rounded-2xl p-3.5 space-y-2.5 text-xs">
+        <h4 class="font-bold"><i class="fa-solid fa-comment-sms text-accent mr-1" aria-hidden="true"></i> ${zostalo.length ? `Przypomnij o wizycie (${zostalo.length})` : 'Wszyscy mają już przypomnienie'}</h4>
+        ${zostalo.length ? '<p class="t-muted">Kliknięcie otwiera gotowy SMS w telefonie, na którym masz ten panel. Wysyłasz go ze swojego numeru.</p>' : ''}
+        ${widoczne.map(b => `<div class="t-card border rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2" data-przypomnij="${b.id}"><p class="min-w-0 flex-1 basis-52"><strong>${escHtml(b.clientName)}</strong>, ${kiedyWizyta(b.date)} o ${b.time}<br><span class="t-muted">${escHtml(b.serviceName)}${collabModeActive ? `, ${escHtml(b.staffName)}` : ''}</span></p>
+            <div class="flex flex-wrap gap-1.5">${guzikPrzypomnienia(b, 'Wyślij SMS', 'btn-accent')}</div></div>`).join('')}
+        ${wszystkiePrzypomnienia || lista.length > widoczne.length ? guzikMaly('wszystkiePrzypomnienia=!wszystkiePrzypomnienia;renderPrzypomnienia()', wszystkiePrzypomnienia ? 'Pokaż mniej' : `Pokaż wszystkie (${lista.length})`) : ''}</div>`);
+}
+const oznaczPrzypomnienie = (id, wyslane) => zapisz(`wizyta-${id}`, () => bazaRpc('staff_mark_visit_reminded', { p_id: id, p_sent: wyslane }), wyslane ? 'Otwieram SMS. Zapisano przypomnienie.' : 'Cofnięto. Możesz przypomnieć jeszcze raz.');
+
 // ===== KLIENCI, KTÓRZY DAWNO NIE BYLI =====
 const CISZA_PO_ZAPROSZENIU = 30; // dni, przez które nie zapraszamy tej samej osoby ponownie
 let zaproszeni = {}, wszyscyDawno = false; // zaproszeni: telefon i dzień, z bazy

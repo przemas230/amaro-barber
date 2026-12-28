@@ -928,6 +928,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 
                 <div id="prosby-o-telefon" class="empty:hidden"></div>
                 <div id="prosby-klientow" class="empty:hidden"></div>
+                <div id="przypomnienia" class="empty:hidden"></div>
 
                 <div id="admin-collision-alert" class="hidden bg-red-500/10 border-2 border-red-400 rounded-2xl p-3.5 space-y-2">
                     <h4 class="text-xs font-bold text-czerwony flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Wykryto nakładanie się wizyt (konflikt czasu)!</h4>
@@ -1545,11 +1546,11 @@ async function wczytajKontoPersonelu(){
     kontoKlienta = sesja && !kontoPersonelu ? opiszKonto(sesja.user) : null;
 }
 function wyczyscPanel(){
-    kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {}; poryKlientow = {}; prosby = []; doOddzwonienia = []; zaproszeni = {}; planOtwarty = '';
+    kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {}; poryKlientow = {}; prosby = []; doOddzwonienia = []; zaproszeni = {}; planOtwarty = ''; wszystkiePrzypomnienia = false;
     pendingCollisionBookingId = null;
     document.getElementById('admin-collab-mode').checked = false;
     // Dane klientów nie mogą zostać w stronie po wylogowaniu.
-    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','w-poza','prosby-o-telefon','prosby-klientow','zageszczanie','plan-dnia','dawno-nie-byli','my-bookings-list','admin-collision-msg'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
+    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','w-poza','prosby-o-telefon','prosby-klientow','przypomnienia','zageszczanie','plan-dnia','dawno-nie-byli','my-bookings-list','admin-collision-msg'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
     ['klient','telefon','email','uwagi','opis'].forEach(id => { document.getElementById(`w-${id}`).value = ''; }); formularz = null;
     ['wizyta-modal','admin-dashboard-modal','my-bookings-drawer'].forEach(closeModal);
     resetToDefaultTheme(); updateBookingBadge();
@@ -1595,7 +1596,7 @@ function pokazDane(){
     }
     if(otwarte('my-bookings-drawer')) renderMyBookings();
     if(currentAdminUser && otwarte('admin-dashboard-modal')){
-        renderAdminPendingBox(); renderTelefony(); renderProsby(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminCrmList();
+        renderAdminPendingBox(); renderTelefony(); renderProsby(); renderPrzypomnienia(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminCrmList();
         // Nie podmieniamy pól, w których ktoś właśnie pisze.
         if(!piszeW('admin-day-panel')) renderAdminSelectedDayDetails();
         if(otwarte('wizyta-modal') && formularz) sprawdzTermin();
@@ -2280,13 +2281,13 @@ function openAdminDashboard(){
     document.getElementById('admin-buffer-input').value = String(bufferTimeMinutes);
     document.getElementById('new-srv-cat').innerHTML = opcje;
     renderAdminGalleryManager();
-    renderAdminPendingBox(); renderTelefony(); renderProsby(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
+    renderAdminPendingBox(); renderTelefony(); renderProsby(); renderPrzypomnienia(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
     openModal('admin-dashboard-modal');
 }
 
 function toggleCollabMode(active){
     collabModeActive = active;
-    renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminPendingBox(); renderTelefony(); renderProsby(); renderAdminServices(); renderAdminCrmList(); updateBookingBadge();
+    renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminPendingBox(); renderTelefony(); renderProsby(); renderPrzypomnienia(); renderAdminServices(); renderAdminCrmList(); updateBookingBadge();
 }
 
 function switchAdminTab(tab){
@@ -2400,6 +2401,7 @@ function renderAdminSelectedDayDetails(){
                         </div>
                         ${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}
                         ${b.clientPhone && moja ? `<input type="text" maxlength="500" aria-label="Prywatna notatka o kliencie" placeholder="Prywatna notatka o kliencie..." value="${escHtml(savedNote)}" onchange="saveClientNote('${escHtml(b.staffId)}', '${escHtml(b.clientPhone)}', this.value)" class="w-full t-sub border rounded p-1 text-[12px]">` : ''}
+                        ${doPrzypomnienia(b) ? `<div class="flex flex-wrap gap-1.5">${guzikPrzypomnienia(b)}</div>` : ''}
                         <div class="flex items-center justify-between pt-1.5 border-t gap-1 flex-wrap" style="border-color: var(--border-col);">
                             <select ${czynna(b)&&moja?'':'disabled'} aria-label="Czas wizyty" onchange="changeBookingDuration('${b.id}',this.value)" class="t-sub border rounded px-1.5 py-0.5 text-[12px] font-bold">
                                 ${opcjeCzasu([30,45,60,75,90,120,150,180],dur).map(m=>`<option value="${m}" ${dur===m?'selected':''}>Czas: ${formatDuration(m)}</option>`).join('')}
@@ -2750,6 +2752,7 @@ function kartaWizyty(b){
         ${prosbaNaKarcie(b)}
         ${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="space-y-2 pt-1">
             ${currentAdminUser ? '' : `<div class="grid grid-cols-2 gap-2">${linkiKalendarza(b)}</div>`}
+            ${currentAdminUser && doPrzypomnienia(b) ? `<div class="flex flex-wrap justify-between gap-2">${guzikPrzypomnienia(b, 'Przypomnij SMS-em', 'btn-accent w-full')}</div>` : ''}
             <div class="grid grid-cols-2 gap-2"><button onclick="${currentAdminUser ? 'edytujWizyte' : 'zmienTermin'}('${b.id}')" class="${guzik}">Zmień termin</button>
             <button onclick="cancelBooking('${b.id}')" class="${guzik} text-czerwony">Odwołaj</button></div>
         </div>` : ''}
