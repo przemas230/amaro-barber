@@ -19,7 +19,13 @@ const PERSONEL = {
   request_no: ["Klient zostaje przy swojej godzinie", "Wizyta zostaje bez zmian."],
 };
 
+const PORY = { rano: "rano", popoludnie: "po południu", wieczor: "wieczorem" };
+
 export function trescWiadomosci(w, strona) {
+  if (w.kind === "callback") return zloz("Klient prosi o telefon", "Oddzwoń i umów wizytę z listy „Do oddzwonienia” w panelu.", w.clientName, [
+    ["Klient", `${w.clientName}, ${w.clientPhone}`], ["Usługa", w.serviceName], ["Osoba", w.staffName],
+    ...(w.dayparts.length ? [["Pasuje", w.dayparts.map((p) => PORY[p]).join(", ")]] : []), ...(w.note ? [["Wiadomość", w.note]] : [])],
+    "Otwórz panel", strona.startsWith("https://") ? strona.replace(/\/+$/, "") + "/" : "");
   const dataSlownie = (d) => new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
   const [tytul, opis] = (w.recipient === "staff" ? PERSONEL : KLIENT)[w.kind];
   const dzien = dataSlownie(w.date), prosba = w.kind === "request";
@@ -29,8 +35,12 @@ export function trescWiadomosci(w, strona) {
   // Identyfikator po znaku # nie trafia do dzienników serwera.
   const link = strona.startsWith("https://") ? strona.replace(/\/+$/, "") + (prosba ? `/#prosba=${w.request.id}` : w.token && w.kind !== "cancelled" ? `/#wizyta=${w.token}` : "/") : "";
   const przycisk = w.recipient === "staff" ? "Otwórz panel" : prosba ? "Odpowiedz salonowi" : w.kind === "cancelled" ? "Wybierz nowy termin" : "Zobacz lub odwołaj wizytę";
+  return zloz(tytul, opis, `${dzien}, ${w.time}`, pola, przycisk, link);
+}
+
+function zloz(tytul, opis, temat, pola, przycisk, link) {
   return {
-    subject: `${tytul}: ${dzien}, ${w.time}`,
+    subject: `${tytul}: ${temat}`,
     text: [tytul, opis, "", ...pola.map(([a, b]) => `${a}: ${b}`), ...(link ? ["", `${przycisk}: ${link}`] : []), "", SALON].join("\n"),
     html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1a1a1a"><h1 style="font-size:20px;color:#8c6d32">${esc(tytul)}</h1><p>${esc(opis)}</p><table style="border-collapse:collapse;width:100%">${
       pola.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;color:#666;vertical-align:top">${esc(a)}</td><td style="padding:6px 0"><strong>${esc(b)}</strong></td></tr>`).join("")}</table>${
