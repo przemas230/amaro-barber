@@ -5,7 +5,7 @@
 <title>Fryzjer Lublin, ul. Kryształowa 28a | Salon i barber AMARO</title>
 <meta name="description" content="Salon fryzjerski i barber AMARO w Lublinie: strzyżenie damskie i męskie, broda, koloryzacja, sombre i keratyna. Sprawdź cennik i zarezerwuj termin online.">
 <!-- Znaczniki BUDOWANIE wypełnia zbuduj.mjs przy publikacji. Bez budowania strona działa z zewnętrznymi stylami. -->
-<!-- BUDOWANIE:META --><!-- /BUDOWANIE:META -->
+<!-- BUDOWANIE:META --><meta name="robots" content="noindex"><!-- /BUDOWANIE:META -->
 <!-- BUDOWANIE:STYLE -->
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2394,6 +2394,7 @@ function renderAdminCrmList(){
         }
     });
     let clients = Object.values(clientMap);
+    clients.forEach(c => { c.zgoda = relevantB.some(b => b.clientPhone === c.phone && b.marketing); });
     if(searchQ) clients = clients.filter(c => c.name.toLowerCase().includes(searchQ) || telefonTekst(c.phone).replace(/ /g,'').includes(searchQ.replace(/ /g,'')));
     const today = new Date();
     const container = document.getElementById('admin-crm-clients-list');
@@ -2410,10 +2411,22 @@ function renderAdminCrmList(){
                     <span class="px-2 py-0.5 rounded-full text-[12px] font-bold ${isOverdue?'bg-red-100 text-red-800':'bg-emerald-100 text-emerald-800'}">${isOverdue?`Przekroczono cykl o ${diffDays-maxDays} dni`:`W cyklu`}</span>
                 </div>
                 ${buildOneLineClientSummary(c.phone, null, c.freqWeeks)}
+                ${kontoPersonelu.isAdmin || c.zgoda ? `<div class="flex flex-wrap gap-x-4">
+                    ${c.zgoda ? `<button onclick="wycofajZgode('${escHtml(c.phone)}')" class="py-2 text-[12px] font-semibold underline">Wycofaj zgodę na zaproszenia</button>` : ''}
+                    ${kontoPersonelu.isAdmin ? `<button onclick="usunDaneKlienta('${escHtml(c.phone)}')" class="py-2 text-[12px] font-semibold underline text-czerwony">Usuń dane klienta</button>` : ''}
+                </div>` : ''}
             </div>
             ${c.marketing ? `<a href="sms:${escHtml(c.phone)}?body=${smsText}" class="touch-scale px-3 py-1.5 rounded-xl btn-accent font-bold shrink-0"><i class="fa-solid fa-paper-plane mr-1" aria-hidden="true"></i> Wyślij SMS</a>` : `<span class="text-[12px] t-muted shrink-0">Brak zgody na zaproszenia</span>`}
         </div>`;
     }).join('');
+}
+
+function wycofajZgode(phone){
+    if(confirm(`Klient ${telefonTekst(phone)} nie chce już zaproszeń na wizyty?`)) zapisz(`klient-${phone}`, () => bazaRpc('staff_withdraw_consent', {p_phone:phone}), 'Zgoda wycofana.');
+}
+function usunDaneKlienta(phone){
+    if(confirm(`Usunąć na zawsze imię, telefon, e-mail, uwagi i notatki klienta ${telefonTekst(phone)}? Same wizyty zostaną w historii bez danych. Tego nie da się cofnąć.`))
+        zapisz(`klient-${phone}`, () => bazaRpc('admin_forget_client', {p_phone:phone}), 'Dane klienta zostały usunięte.');
 }
 
 // ZAKŁADKA 3: GRAFIK & PRZERWY

@@ -5,8 +5,10 @@ const { Pool } = require('pg');
 const KATALOG = path.join(__dirname, '../dist'), STRONA = 'https://amaro.test';
 const KONTA = { 'admin@example.com': '00000000-0000-0000-0000-00000000000a', 'agata@example.com': '00000000-0000-0000-0000-00000000000b', 'obcy@example.com': '00000000-0000-0000-0000-00000000000c' };
 const HASLO = 'dobre-haslo-123', PIKSEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-const pool = new Pool({ database: 'amaro_test', max: 10, host: process.env.PGHOST || '/var/run/postgresql', user: process.env.PGUSER || os.userInfo().username });
+const pool = new Pool({ database: process.env.BAZA_TESTOWA || 'amaro_test', max: 10, host: process.env.PGHOST || '/var/run/postgresql', user: process.env.PGUSER || os.userInfo().username });
 const TYPY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+// Te same zasady bezpieczeństwa, które na serwerze ustawia Netlify.
+const CSP = fs.readFileSync(path.join(__dirname, '../netlify.toml'), 'utf8').match(/Content-Security-Policy = "([^"]+)"/)[1];
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 
 async function rpc(nazwa, dane, uid) {
@@ -32,7 +34,7 @@ async function otworz(opcje = {}) {
     const json = (status, body) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body ?? null) });
     if (u.origin === STRONA) {
       const plik = path.join(KATALOG, u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname);
-      return fs.existsSync(plik) ? route.fulfill({ contentType: TYPY[path.extname(plik)] || 'text/plain', body: fs.readFileSync(plik) }) : route.fulfill({ status: 404 });
+      return fs.existsSync(plik) ? route.fulfill({ headers: { 'content-security-policy': CSP }, contentType: TYPY[path.extname(plik)] || 'text/plain', body: fs.readFileSync(plik) }) : route.fulfill({ status: 404 });
     }
     if (u.hostname.endsWith('.supabase.co')) {
       if (siec.odcieta) return route.abort();
@@ -53,7 +55,11 @@ async function otworz(opcje = {}) {
   });
   const s = await kontekst.newPage();
   s.setDefaultTimeout(8000);
+  // Zasady strony zabraniają wykonywania kodu z tekstu, więc warunek podany tekstem zamieniamy na funkcję.
+  const czekaj = s.waitForFunction.bind(s);
+  s.waitForFunction = (w, ...x) => czekaj(typeof w === 'string' ? new Function(`return (${w})`) : w, ...x);
   s.bledy = []; s.on('pageerror', e => s.bledy.push(e.message));
+  s.on('console', w => { if (/Content Security Policy/.test(w.text())) s.bledy.push(w.text()); });
   s.on('dialog', d => d.accept());
   await s.goto(STRONA + (opcje.adres || '/'));
   if (!siec.odcieta) await s.waitForFunction('typeof daneWczytane === "undefined" || daneWczytane');

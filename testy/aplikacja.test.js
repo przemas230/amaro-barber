@@ -175,3 +175,15 @@ test('na telefonie nic nie wystaje poza ekran', async () => {
   assert.ok(await szer() <= 360, String(await szer()));
   await rezerwuj(s); await toast(s, /Zarezerwowano/);
 });
+
+test('klienci: wycofanie zgody i usunięcie danych', async () => {
+  const s = await otworz(); await panel(s);
+  await pool.query(`insert into bookings (staff_id,service_id,service_name,price_from,price_to,starts_at,duration_min,ends_at,busy_until,status,source,client_name,client_phone,marketing_consent_at)
+    values ('arek',51,'Broda',50,50,now()-interval '9 days',30,now(),now(),'completed','staff','Była Klientka','+48600777888',now())`);
+  await s.evaluate(() => odswiezDane()); await s.evaluate(() => switchAdminTab('crm'));
+  await s.locator('#admin-crm-clients-list button', { hasText: 'Wycofaj zgodę' }).click(); await toast(s, /Zgoda wycofana/);
+  assert.match(await s.locator('#admin-crm-clients-list').textContent(), /Brak zgody/);
+  await s.locator('#admin-crm-clients-list button', { hasText: 'Usuń dane klienta' }).click(); await toast(s, /zostały usunięte/);
+  assert.ok(!(await s.content()).includes('Była Klientka')); assert.equal((await wizyty())[0].client_phone, null);
+  assert.deepEqual(s.bledy, []);
+});

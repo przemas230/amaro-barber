@@ -9,7 +9,7 @@ const ADMIN = '00000000-0000-0000-0000-00000000000a', AGATA = '00000000-0000-000
 let pool, dzien;
 before(async () => {
   execFileSync('sh', [__dirname + '/baza-testowa.sh'], { stdio: 'inherit' });
-  pool = new Pool({ database: 'amaro_test', max: 20, host: process.env.PGHOST || '/var/run/postgresql', user: process.env.PGUSER || require('node:os').userInfo().username });
+  pool = new Pool({ database: process.env.BAZA_TESTOWA || 'amaro_test', max: 20, host: process.env.PGHOST || '/var/run/postgresql', user: process.env.PGUSER || require('node:os').userInfo().username });
   // Najbliższa środa za co najmniej 3 dni, która nie jest świętem.
   dzien = (await pool.query(`select d::date::text x from generate_series(current_date+3, current_date+29, '1 day') d where extract(dow from d)=3 and d::date not in (select day from holidays) limit 1`)).rows[0].x;
 });
@@ -89,9 +89,9 @@ test('limity: 3 wizyty na telefon i 10 na godzinę z jednego adresu', async () =
   await odrzuca(zapis({ phone: '600111222', time: '16:00' }), /3 zaplanowane/);
   await pool.query('truncate bookings cascade');
   const gr = ['10:00','10:45','11:30','12:15','13:00','13:45','14:30','15:15','16:00','16:45'];
-  for (const time of gr) await zapis({ time, service: 51, ip: '1.2.3.4' });
-  await odrzuca(zapis({ time: '18:00', service: 51, ip: '1.2.3.4' }), /Za dużo/);
-  await zapis({ time: '18:00', service: 51, ip: '1.2.3.5' });
+  for (const time of gr) await zapis({ time, service: 51, email: '', ip: '1.2.3.4' });
+  await odrzuca(zapis({ time: '18:00', service: 51, email: '', ip: '1.2.3.4' }), /Za dużo/);
+  await zapis({ time: '18:00', service: 51, email: '', ip: '1.2.3.5' });
 });
 test('przeglądarka nie czyta żadnej tabeli wprost', async () => {
   await zapis();
@@ -120,7 +120,7 @@ test('funkcje panelu są zamknięte dla gościa i obcego konta', async () => {
   const f = [['staff_data()'], ['staff_add_booking(52,$1,$2,$3,$4)', dzien, '16:00', 'x', ''], ['staff_update_booking($1,null,null,null,null,$2)', b.id, 'cancelled'],
     ['staff_extend_and_shift($1,90)', b.id], ['staff_approve($1)', [b.id]], ['staff_save_note($1,$2,$3)', 'arek', '600000101', 'x'], ['staff_save_profile($1,$2)', 'arek', {}],
     ['staff_save_service(52,null,null,null,30,4,1,1)'], ['staff_delete_service(52)'], ['staff_gallery_add($1,$1,$1)', 'https://example.com/a.jpg'], ['staff_gallery_delete(1)'],
-    ['admin_save_settings(0,365)'], ['admin_add_staff($1,$1,$1,$2)', 'x', 'dark']];
+    ['admin_forget_client($1)', '600000101'], ['staff_withdraw_consent($1)', '600000101'], ['admin_save_settings(0,365)'], ['admin_add_staff($1,$1,$1,$2)', 'x', 'dark']];
   for (const [sql, ...a] of f) {
     await odrzuca(jako(null, 'select ' + sql, a), /permission denied/);
     await odrzuca(jako(OBCY, 'select ' + sql, a), /uprawnień|administrator/);
@@ -181,4 +181,53 @@ test('przełożenie tam i z powrotem wysyła ostatnią zmianę, a przypomnienie 
   assert.equal((await serwer('select claim_notifications()')).length, 0);
   await pool.query(`update notifications set claimed_at = now() - interval '2 minutes'`);
   k = await serwer('select claim_notifications()'); assert.deepEqual(k.map(x => x.kind), ['reminder']);
+});
+
+test('limitu z jednego łącza nie da się obejść zapytaniami naraz ani zmianą końcówki IPv6', async () => {
+  const pary = [51, 3].flatMap(service => Array.from({ length: 10 }, (_, i) => ({ service, time: `${10 + i}:00` })));
+  let w = await Promise.allSettled(pary.map(p => zapis({ ...p, email: '', ip: '9.9.9.9' })));
+  assert.equal(w.filter(x => x.status === 'fulfilled').length, 10);
+  await pool.query('truncate bookings, private.rate_events cascade');
+  w = await Promise.allSettled(pary.map((p, i) => zapis({ ...p, email: '', ip: `2a02:1:2:3::${i + 1}` })));
+  assert.equal(w.filter(x => x.status === 'fulfilled').length, 10);
+  await zapis({ service: 51, time: '20:00', email: '', ip: '2a02:1:2:4::1' });
+  await pool.query(`update private.rate_events set at = now() - interval '2 hours'`);
+  await pool.query('truncate bookings cascade');
+  await pool.query(`insert into private.rate_events select key, at from (select key, min(at) at from private.rate_events where key like 'siec:%' group by key having count(*) = 10) x, generate_series(1, 14)`);
+  await zapis({ ip: '2a02:1:2:3::99' });
+  await odrzuca(zapis({ ip: '2a02:1:2:3::99', time: '15:00' }), /Za dużo/);
+});
+test('na jeden adres e-mail najwyżej 5 zaplanowanych wizyt, a salon dodaje bez limitu', async () => {
+  for (let i = 0; i < 5; i++) await zapis({ service: 51, time: `${10 + i}:00`, email: 'Ofiara@example.com' });
+  await odrzuca(zapis({ service: 51, time: '16:00', email: 'ofiara@example.com' }), /adres e-mail/);
+  await jako(ADMIN, 'select staff_add_booking(51,$1,$2,$3,$4)', [dzien, '17:00', 'Tel', '']);
+});
+test('o wizycie osoby bez konta dowiaduje się administrator', async () => {
+  await pool.query(`update staff_accounts set notify_email=null where staff_id='agata'`);
+  try { await zapis({ service: 1, email: '' }); assert.deepEqual((await serwer('select claim_notifications()')).map(x => x.to), [['admin@example.com']]); }
+  finally { await pool.query(`update staff_accounts set notify_email='agata@example.com' where staff_id='agata'`); }
+});
+test('dane osobowe znikają po 12 miesiącach od ostatniej wizyty', async () => {
+  const dodaj = (tel, temu, zgoda) => pool.query(`insert into bookings (staff_id,service_id,service_name,price_from,price_to,starts_at,duration_min,ends_at,busy_until,status,source,client_name,client_phone,client_email,note,marketing_consent_at)
+    values ('arek',51,'Broda',50,50,now()-$2::interval,30,now(),now(),'completed','staff','Osoba',$1,'a@example.com','uwaga',$3)`, [tel, temu, zgoda ? new Date() : null]);
+  await dodaj('+48600000001', '13 months'); await dodaj('+48600000002', '14 months'); await dodaj('+48600000002', '2 months');
+  await dodaj('+48600000003', '15 months', true); await dodaj(null, '16 months');
+  await pool.query(`insert into client_notes values ('arek','+48600000001','stara',now()-interval '13 months'),('arek','+48600000002','nowa',now()-interval '13 months')`);
+  assert.equal((await pool.query('select private.usun_stare_dane() n')).rows[0].n, 2);
+  assert.equal((await pool.query('select private.usun_stare_dane() n')).rows[0].n, 0);
+  assert.deepEqual((await pool.query('select client_phone p from bookings where client_phone is not null order by 1')).rows.map(x => x.p), ['+48600000002', '+48600000002', '+48600000003']);
+  assert.equal((await pool.query(`select count(*)::int n from bookings where client_name='Dane usunięte' and note='' and client_email is null`)).rows[0].n, 2);
+  assert.deepEqual((await pool.query('select note from client_notes')).rows, [{ note: 'nowa' }]);
+});
+test('usunięcie danych klienta na prośbę: tylko administrator i bez nadchodzącej wizyty', async () => {
+  const token = randomUUID(), phone = '600 111 333'; await zapis({ token, phone, marketing: true });
+  await jako(ADMIN, 'select staff_save_note($1,$2,$3)', ['arek', phone, 'x']);
+  await odrzuca(jako(AGATA, 'select admin_forget_client($1)', [phone]), /administrator/);
+  await odrzuca(jako(ADMIN, 'select admin_forget_client($1)', [phone]), /nadchodzącą/);
+  await jako(ADMIN, 'select staff_withdraw_consent($1)', [phone]);
+  assert.equal((await jako(ADMIN, 'select staff_data()')).bookings[0].marketing, false);
+  await jako(null, 'select cancel_my_booking($1)', [token]);
+  assert.equal(await jako(ADMIN, 'select admin_forget_client($1)', [phone]), 1);
+  const r = JSON.stringify((await pool.query('select * from bookings')).rows) + JSON.stringify((await pool.query('select * from client_notes')).rows);
+  for (const x of ['600111333', 'Test Klient', 'klient@example.com', token]) assert.ok(!r.includes(x), x);
 });

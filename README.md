@@ -40,6 +40,16 @@ W Supabase, w sekretach funkcji (**Edge Functions > Secrets**), ustaw:
 
 Dopóki nie ma klucza, wiadomości nie wychodzą. Starsze niż dzień są pomijane.
 
+## Dane klientów
+
+- Dane znikają automatycznie 12 miesięcy po ostatniej wizycie. Okres zmienia się w bazie (`update settings set retention_months = 24`) i razem z nim w `strona/salon.mjs` (`okresDanych`), bo tę liczbę widzi klient w polityce prywatności.
+- Kto zgodził się na zaproszenia, zostaje w bazie do wycofania zgody. Zgodę wycofuje się w panelu, w zakładce **Klienci**.
+- Gdy klient prosi o usunięcie danych, administrator klika tam **Usuń dane klienta**. Wizyty zostają w historii bez danych osoby.
+
+## Ochrona strony
+
+Nagłówek `Content-Security-Policy` w `netlify.toml` wymienia adresy, z którymi strona może się łączyć. Nowy serwis zewnętrzny trzeba tam dopisać, inaczej przeglądarka go zablokuje. Testy używają tego samego nagłówka.
+
 ## Publikacja
 
 `npm run build` składa stronę w katalogu `dist/`. Netlify robi to samo po każdej zmianie.
@@ -59,4 +69,4 @@ Adresy `/cennik/`, `/galeria/`, `/pielegnacja/`, `/kontakt/` i `/polityka-prywat
 
 ## Testy
 
-Potrzebny jest PostgreSQL i Playwright. Wygodę (menu, przycisk Wstecz, klawiatura, kontrast) sprawdza `testy/wygoda.test.js`. `npm install`, potem `npm test`. Testy sprawdzają zbudowaną stronę z `dist/`.
+Potrzebny jest PostgreSQL i Playwright. Wygodę (menu, przycisk Wstecz, klawiatura, kontrast) sprawdza `testy/wygoda.test.js`. `npm install`, potem `npm test`. Testy sprawdzają zbudowaną stronę z `dist/`. Zmienna `BAZA_TESTOWA` ustawia nazwę bazy, więc pliki testów można uruchomić równolegle.
