@@ -637,6 +637,8 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                 </div>
             </div>
 
+            <div id="propozycje-terminow" class="t-sub p-3 rounded-2xl border space-y-2"></div>
+
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
                     <h4 class="text-xs font-bold uppercase t-muted">4. Dzień <span id="client-horizon-info" class="text-accent"></span></h4>
@@ -742,7 +744,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                     <div><label for="w-klient" class="block text-xs font-bold mb-1">Klient</label>
                         <input type="text" id="w-klient" list="w-podpowiedzi" maxlength="100" autocomplete="off" oninput="wybierzKlienta()" placeholder="Imię i nazwisko" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"><datalist id="w-podpowiedzi"></datalist></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div><label for="w-telefon" class="block text-xs font-bold mb-1">Telefon (nieobowiązkowo)</label><input type="tel" id="w-telefon" autocomplete="off" oninput="maskPhoneInput(this)" maxlength="16" placeholder="600 100 200" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
+                        <div><label for="w-telefon" class="block text-xs font-bold mb-1">Telefon (nieobowiązkowo)</label><input type="tel" id="w-telefon" autocomplete="off" oninput="maskPhoneInput(this)" onchange="sprawdzTermin()" maxlength="16" placeholder="600 100 200" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
                         <div><label for="w-email" class="block text-xs font-bold mb-1">E-mail (nieobowiązkowo)</label><input type="email" id="w-email" autocomplete="off" maxlength="160" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
                     </div>
                     <div><label for="w-usluga" class="block text-xs font-bold mb-1">Usługa</label><select id="w-usluga" onchange="zmienUslugeWizyty()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></select></div>
@@ -757,6 +759,8 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                     <div><label for="w-czas" class="block text-xs font-bold mb-1">Czas</label><select id="w-czas" onchange="sprawdzTermin()" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></select></div>
                 </div>
                 <p id="w-termin" role="status" class="hidden"></p>
+                <div id="w-wyjscia"></div>
+                <div id="w-polecane"></div>
                 <div id="w-wolne" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
                 <div class="tylko-wizyta grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div><label for="w-cena" class="block text-xs font-bold mb-1">Cena</label><input type="text" id="w-cena" autocomplete="off" class="w-full t-card border rounded-xl px-3 py-2.5 text-sm"></div>
@@ -804,6 +808,18 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 </div>
 
 <!-- MODAL 3: LOGOWANIE ADMINA -->
+<!-- PROŚBA SALONU O INNĄ GODZINĘ (plik podpowiedzi.js) -->
+<div id="prosba-modal" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="t-card border rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl relative">
+        <button aria-label="Zamknij" onclick="closeModal('prosba-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <h3 class="font-brand text-base font-bold pr-10">Inna godzina wizyty</h3>
+        <div id="prosba-tresc" class="space-y-3"></div>
+        <div id="prosba-przyciski" class="grid gap-2">
+            <button onclick="odpowiedzNaProsbe(true)" class="touch-scale w-full py-3 rounded-xl btn-accent font-bold text-sm">Zgadzam się na nową godzinę</button>
+            <button onclick="odpowiedzNaProsbe(false)" class="touch-scale w-full py-3 rounded-xl t-card border font-bold text-sm">Zostaję przy swojej</button>
+        </div>
+    </div>
+</div>
 <div id="admin-login-modal" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="t-card border rounded-3xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl relative">
         <button aria-label="Zamknij" onclick="closeModal('admin-login-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -891,10 +907,13 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                     <div id="admin-pending-list" class="max-h-72 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
                 </div>
 
+                <div id="prosby-klientow" class="empty:hidden"></div>
+
                 <div id="admin-collision-alert" class="hidden bg-red-500/10 border-2 border-red-400 rounded-2xl p-3.5 space-y-2">
                     <h4 class="text-xs font-bold text-czerwony flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Wykryto nakładanie się wizyt (konflikt czasu)!</h4>
                     <p id="admin-collision-msg" class="text-xs"></p>
                     <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button onclick="zapytajZamiastPrzesuwac()" class="touch-scale px-3 py-1.5 rounded-lg btn-accent text-xs font-bold">Skróć wizytę lub zapytaj klienta</button>
                         <button onclick="autoResolveCollision()" class="touch-scale px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Przesuń kolejnego klienta automatycznie</button>
                         <button onclick="anulujKolizje()" class="touch-scale px-3 py-1.5 rounded-lg t-sub border text-xs font-bold">Anuluj zmianę</button>
                     </div>
@@ -912,6 +931,8 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                     <div id="grafik-siatka" tabindex="0" role="region" aria-label="Grafik wizyt"></div>
                     <p class="text-[12px] t-muted">Kliknij wolne miejsce, żeby dodać wizytę lub przerwę. Kliknij wizytę, żeby ją zmienić. Myszą możesz ją też przeciągnąć.</p>
                 </div>
+
+                <div id="zageszczanie" class="empty:hidden"></div>
 
                 <div class="tylko-admin t-sub p-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -1228,6 +1249,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
             <button aria-label="Zamknij" onclick="closeModal('my-bookings-drawer')" class="touch-scale w-11 h-11 rounded-full t-sub border flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div id="konto-klienta" class="hidden t-sub border rounded-2xl p-3 mt-3 space-y-2 shrink-0"></div>
+        <div id="moje-pory" class="pt-3 empty:hidden"></div>
         <div id="my-bookings-list" class="modal-scroll overflow-y-auto space-y-4 py-4 flex-grow pr-1"></div>
     </div>
 </div>
@@ -1244,6 +1266,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 <script src="baza.js"></script>
 <script src="wejscie.js"></script>
 <script src="grafik.js"></script>
+<script src="podpowiedzi.js"></script>
 <script src="konto.js"></script>
 <script>
 // === CZĘŚĆ 4: DANE BAZOWE, OPINIE GOOGLE ORAZ SILNIK ANIMOWANYCH NOŻYCZEK SVG ===
@@ -1498,11 +1521,11 @@ async function wczytajKontoPersonelu(){
     kontoKlienta = sesja && !kontoPersonelu ? opiszKonto(sesja.user) : null;
 }
 function wyczyscPanel(){
-    kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {};
+    kontoPersonelu = null; currentAdminUser = null; collabModeActive = false; bookings = []; clientPrivateNotes = {}; poryKlientow = {}; prosby = [];
     pendingCollisionBookingId = null;
     document.getElementById('admin-collab-mode').checked = false;
     // Dane klientów nie mogą zostać w stronie po wylogowaniu.
-    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','my-bookings-list','admin-collision-msg'].forEach(id => document.getElementById(id).textContent = '');
+    ['admin-pending-list','admin-day-bookings-list','admin-crm-clients-list','grafik-siatka','w-podsumowanie','w-podpowiedzi','w-wyjscia','w-polecane','prosby-klientow','zageszczanie','my-bookings-list','admin-collision-msg'].forEach(id => { const e = document.getElementById(id); e.textContent = ''; e.ostatniHtml = ''; });
     ['klient','telefon','email','uwagi','opis'].forEach(id => { document.getElementById(`w-${id}`).value = ''; }); formularz = null;
     ['wizyta-modal','admin-dashboard-modal','my-bookings-drawer'].forEach(closeModal);
     resetToDefaultTheme(); updateBookingBadge();
@@ -1524,6 +1547,7 @@ async function pobierzIDaneIPokaz(){
     staff = pub.staff; services = pub.services.map(zCena); galleryPhotos = pub.gallery; holidays = pub.holidays; busySlots = pub.busy;
     bufferTimeMinutes = pub.settings.bufferMin; bookingHorizonDays = pub.settings.horizonDays;
     bookings = (konto ? moje.bookings : moje).map(zCena);
+    poryKlientow = konto ? Object.fromEntries((moje.prefs || []).map(p => [p.phone, p])) : {}; prosby = konto ? moje.requests || [] : [];
     clientPrivateNotes = konto ? Object.fromEntries(moje.notes.map(n => [`${n.staffId}|${n.phone}`, n.note])) : {};
     if(!staff.some(s => s.id === selectedStaff)) selectedStaff = staff[0]?.id;
     if(konto){
@@ -1547,7 +1571,7 @@ function pokazDane(){
     }
     if(otwarte('my-bookings-drawer')) renderMyBookings();
     if(currentAdminUser && otwarte('admin-dashboard-modal')){
-        renderAdminPendingBox(); renderAdminCalendar(); renderGrafik(); renderAdminCrmList();
+        renderAdminPendingBox(); renderProsby(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminCrmList();
         // Nie podmieniamy pól, w których ktoś właśnie pisze.
         if(!piszeW('admin-day-panel')) renderAdminSelectedDayDetails();
         if(otwarte('wizyta-modal') && formularz) sprawdzTermin();
@@ -1736,7 +1760,7 @@ function getAvailableSlotsForService(staffId, dateIso, durationMin, dlaPersonelu
         const max = dzisWSalonie(); max.setDate(max.getDate()+bookingHorizonDays);
         if(dateIso > toIsoDate(max)) return [];
     }
-    return getAllBaseSlotsForDay(staffId, dateIso).filter(t=>(dlaPersonelu || !terminMinal(dateIso, t)) && isSlotAvailable(staffId, dateIso, t, durationMin, excludeId));
+    return [...new Set([...getAllBaseSlotsForDay(staffId, dateIso), ...godzinyObokWizyt(staffId, dateIso, durationMin, excludeId)])].sort().filter(t=>(dlaPersonelu || !terminMinal(dateIso, t)) && isSlotAvailable(staffId, dateIso, t, durationMin, excludeId));
 }
 
 function getNextFreeText(stId){
@@ -2065,6 +2089,7 @@ function selectDate(iso, przewin=false){
 }
 
 function renderModalTimes(){
+    renderPropozycje();
     const el=document.getElementById('modal-time-list'), dur=getEffectiveClientDuration();
     document.getElementById('selected-date-display').textContent = selectedDate?dataTekst(selectedDate):'';
     if(!selectedDate){ pokazHtml(el.id, `<div class="p-3 text-center text-sm t-muted t-card rounded-xl">Najpierw wybierz dzień.</div>`); return; }
@@ -2120,6 +2145,7 @@ async function confirmBooking(){
     try {
         const b=await bazaRpc('create_booking',{p_token:rezerwacja.token,p_service:selectedService.id,p_date:selectedDate,p_time:selectedTime,
             p_extra:clientExtraMinutes,p_name:name,p_phone:phone,p_email:email,p_note:note,p_marketing:document.getElementById('client-marketing').checked});
+        if(mojePory().length) zapiszMojePory(rezerwacja.token);
         rezerwacja={proba:'',token:''};
         document.getElementById('client-note').value='';
         closeModal('booking-modal');
@@ -2230,13 +2256,13 @@ function openAdminDashboard(){
     document.getElementById('admin-buffer-input').value = String(bufferTimeMinutes);
     document.getElementById('new-srv-cat').innerHTML = opcje;
     renderAdminGalleryManager();
-    renderAdminPendingBox(); renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
+    renderAdminPendingBox(); renderProsby(); renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminSelectedDayDetails(); renderAdminScheduleEditor(); renderSpecificWeekEditor(); renderAdminServices(); renderAdminCrmList();
     openModal('admin-dashboard-modal');
 }
 
 function toggleCollabMode(active){
     collabModeActive = active;
-    renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminPendingBox(); renderAdminServices(); renderAdminCrmList(); updateBookingBadge();
+    renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); renderAdminPendingBox(); renderProsby(); renderAdminServices(); renderAdminCrmList(); updateBookingBadge();
 }
 
 function switchAdminTab(tab){
@@ -2256,7 +2282,7 @@ function renderAdminPendingBox(){
     const box=document.getElementById('admin-pending-alert-box'), badge=document.getElementById('tab-pending-count');
     if(pend.length===0 || !mozeZarzadzac(currentAdminUser.id)){ box.classList.add('hidden'); badge.classList.add('hidden'); return; }
     box.classList.remove('hidden'); badge.textContent=pend.length; badge.classList.remove('hidden');
-    document.getElementById('admin-pending-list').innerHTML = pend.map(b=>`
+    document.getElementById('admin-pending-list').innerHTML = pend.map(b=>{ const lepsza = lepszaGodzina(b); return `
         <div class="t-card p-3 rounded-xl border border-amber-400 space-y-1 text-xs">
             <div class="flex justify-between items-start gap-2">
                 <div class="min-w-0">
@@ -2270,8 +2296,9 @@ function renderAdminPendingBox(){
                     <button onclick="approveBooking('${b.id}')" class="touch-scale px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-[12px]">Zatwierdź</button>
                 </div>
             </div>
+            ${lepsza ? `<div class="bg-accent-soft rounded-lg p-2 flex flex-wrap items-center justify-between gap-2"><span>Mniej przerw w grafiku byłoby o <strong>${lepsza.time}</strong>.</span>${guzikMaly(`poprosOZmiane('${b.id}','${b.date}','${lepsza.time}')`, `Zaproponuj ${lepsza.time}`)}</div>` : ''}
             ${buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks)}
-        </div>`).join('');
+        </div>`; }).join('');
 }
 
 function approveBooking(id){ zapisz(`wizyta-${id}`, () => bazaRpc('staff_approve', {p_ids:[id]}), 'Wizyta zatwierdzona!'); }
@@ -2309,7 +2336,7 @@ function renderAdminCalendar(){
     }
     pokazHtml('admin-calendar-grid', html);
 }
-function selectAdminDay(iso){ adminSelectedDateIso=iso; renderAdminCalendar(); renderGrafik(); renderAdminSelectedDayDetails(); }
+function selectAdminDay(iso){ adminSelectedDateIso=iso; renderAdminCalendar(); renderGrafik(); renderZageszczanie(); renderAdminSelectedDayDetails(); }
 
 function renderAdminSelectedDayDetails(){
     document.getElementById('admin-selected-day-title').textContent=dataTekst(adminSelectedDateIso);
@@ -2389,6 +2416,11 @@ function anulujKolizje(){
     renderAdminSelectedDayDetails();
 }
 
+function zapytajZamiastPrzesuwac(){
+    if(!pendingCollisionBookingId) return;
+    const { id, newDur } = pendingCollisionBookingId;
+    anulujKolizje(); edytujWizyte(id, { durationMin: newDur });
+}
 function autoResolveCollision(){
     if(!pendingCollisionBookingId) return;
     const { id, newDur } = pendingCollisionBookingId;
@@ -2453,6 +2485,7 @@ function renderAdminCrmList(){
                     <span class="px-2 py-0.5 rounded-full text-[12px] font-bold ${isOverdue?'bg-red-100 text-red-800':'bg-emerald-100 text-emerald-800'}">${isOverdue?`Przekroczono cykl o ${diffDays-maxDays} dni`:`W cyklu`}</span>
                 </div>
                 ${buildOneLineClientSummary(c.phone, null, c.freqWeeks)}
+                ${poryWProfilu(c.phone)}
                 ${kontoPersonelu.isAdmin || c.zgoda ? `<div class="flex flex-wrap gap-x-4">
                     ${c.zgoda ? `<button onclick="wycofajZgode('${escHtml(c.phone)}')" class="py-2 text-[12px] font-semibold underline">Wycofaj zgodę na zaproszenia</button>` : ''}
                     ${kontoPersonelu.isAdmin ? `<button onclick="usunDaneKlienta('${escHtml(c.phone)}')" class="py-2 text-[12px] font-semibold underline text-czerwony">Usuń dane klienta</button>` : ''}
@@ -2690,6 +2723,7 @@ function kartaWizyty(b){
         <div class="flex justify-between items-start gap-2 text-[13px]"><span>${escHtml(b.serviceName)}</span><strong class="shrink-0">${escHtml(b.price)}</strong></div>
         ${!currentAdminUser || collabModeActive ? `<div class="t-muted">Specjalista: ${escHtml(b.staffName)}</div>` : ''}
         ${currentAdminUser ? buildOneLineClientSummary(b.clientPhone, b.id, b.freqWeeks) : ''}
+        ${prosbaNaKarcie(b)}
         ${czynna(b) && !terminMinal(b.date,b.time) ? `<div class="space-y-2 pt-1">
             ${currentAdminUser ? '' : `<div class="grid grid-cols-2 gap-2">${linkiKalendarza(b)}</div>`}
             <div class="grid grid-cols-2 gap-2"><button onclick="${currentAdminUser ? 'edytujWizyte' : 'zmienTermin'}('${b.id}')" class="${guzik}">Zmień termin</button>
@@ -2731,7 +2765,7 @@ function renderMyBookings(){
     const list = [...(currentAdminUser ? wizytyWPanelu() : bookings)].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time)), dzis = czasSalonu().data;
     document.getElementById('drawer-title').textContent = currentAdminUser ? `Wizyty (${collabModeActive ? 'Cały Salon' : currentAdminUser.name})` : 'Moje wizyty';
     document.getElementById('drawer-subtitle').textContent = currentAdminUser ? 'Od najbliższej, dzień po dniu' : kontoKlienta ? 'Wizyty z Twojego konta i tego urządzenia' : 'Wizyty zapisane na tym urządzeniu';
-    renderKonto();
+    renderKonto(); renderMojePory();
     if(list.length === 0){
         document.getElementById('my-bookings-list').ostatniHtml = '';
         document.getElementById('my-bookings-list').innerHTML = currentAdminUser ? `<p class="text-center py-8 t-muted text-sm">Brak wizyt.</p>`
@@ -2805,6 +2839,7 @@ async function uruchomAplikacje(){
     // Link z e-maila: #wizyta=identyfikator. Usuwamy go z paska adresu, żeby nie trafił do historii.
     const zLinku = location.hash.match(/^#wizyta=([0-9a-f-]{36})$/i);
     if(zLinku){ dodajToken(zLinku[1]); history.replaceState(null, '', location.pathname); }
+    const prosba = prosbaZAdresu();
     if(history.state?.okno) history.replaceState(null, ''); // odświeżenie przy otwartym oknie
     applyTheme(null); updateBookingBadge();
     initGoogleReviews(); initScissorsAndScrollEngine();
@@ -2816,6 +2851,7 @@ async function uruchomAplikacje(){
     uzupelnijZKonta(); wczytajSposobyLogowania();
     await sprobujOdswiezyc();
     if(currentAdminUser) applyTheme(currentAdminUser.id);
+    if(prosba && daneWczytane) pokazProsbe(prosba);
     if(zLinku && daneWczytane && !kontoPersonelu) toggleMyBookings();
     dokonczGoogle();
     setInterval(() => { if(!document.hidden && (kontoPersonelu || ++uruchomAplikacje.takt % 2 === 0)) sprobujOdswiezyc(); }, 30000);

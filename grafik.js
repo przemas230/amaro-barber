@@ -71,7 +71,7 @@ function wpisGrafiku(b, y){
     const nazwa = przerwaWGrafiku(b) ? b.serviceName : b.clientName, stan = przerwaWGrafiku(b) ? 'Przerwa' : STATUSY[b.status][0];
     return `<button type="button" class="grafik-wizyta grafik-${klasa}" data-id="${b.id}" data-f="g-${b.id}" onclick="edytujWizyte('${b.id}')"
         style="top:${y(od)}px;height:${Math.max(16, b.durationMin * PX_NA_MINUTE - 1)}px" aria-label="${escHtml(`${godz}, ${nazwa}, ${b.serviceName}, ${stan}`)}">
-        <span><b>${godz}</b> ${escHtml(nazwa)}</span>${przerwaWGrafiku(b) ? '' : `<span>${escHtml(b.serviceName)}</span>`}${b.status === 'pending' ? '<span>Oczekuje</span>' : ''}</button>`;
+        <span><b>${godz}</b> ${escHtml(nazwa)}</span>${przerwaWGrafiku(b) ? '' : `<span>${escHtml(b.serviceName)}</span>`}${b.status === 'pending' ? '<span>Oczekuje</span>' : ''}${otwartaDla(b.id) ? `<span>Prośba: ${otwartaDla(b.id).time}</span>` : ''}</button>`;
 }
 
 // ===== KLIKANIE I PRZESUWANIE =====
@@ -179,7 +179,9 @@ function ustawRodzaj(kind){
     zapiszBtn.classList.toggle('hidden', pole('pola').disabled);
     sprawdzTermin();
 }
-function ustawCzas(min){ pole('czas').innerHTML = opcjeCzasu([15,30,45,60,75,90,105,120,135,150,180,210,240,300,360], Number(min) || 60).map(m => `<option value="${m}" ${m === Number(min) ? 'selected' : ''}>${formatDuration(m)}</option>`).join(''); }
+// Co 5 minut do 2 godzin, dalej rzadziej. Fryzjer może wpisać czas inny niż w cenniku.
+const CZASY = [...Array.from({ length: 23 }, (_, i) => 10 + i * 5), 135, 150, 165, 180, 210, 240, 300, 360];
+function ustawCzas(min){ pole('czas').innerHTML = opcjeCzasu(CZASY, Number(min) || 60).map(m => `<option value="${m}" ${m === Number(min) ? 'selected' : ''}>${formatDuration(m)}</option>`).join(''); }
 function zmienUslugeWizyty(){
     const u = services.find(s => s.id === Number(pole('usluga').value));
     if(u){ ustawCzas(u.durationMin); pole('cena').value = u.price; }
@@ -192,10 +194,10 @@ function sprawdzTermin(){
     const osoba = osobaFormularza(), data = pole('data').value, godz = pole('godzina').value, czas = Number(pole('czas').value), info = pole('termin');
     const wolne = data && osoba ? getAvailableSlotsForService(osoba, data, czas, true, formularz.id).filter(t => !terminMinal(data, t)) : [];
     pole('wolne').innerHTML = wolne.length && !pole('pola').disabled ? `<span class="text-xs t-muted w-full">Wolne godziny:</span>${wolne.map(t => `<button type="button" onclick="pole('godzina').value='${t}';sprawdzTermin()" class="touch-scale min-h-[40px] px-2.5 rounded-lg border text-xs font-bold ${t === godz ? 'btn-accent' : 't-card'}">${t}</button>`).join('')}` : '';
-    let tekst = '', zle = false;
+    let tekst = '', zle = false, kolizja = null;
     if(data && godz){
         const od = timeToMinutes(godz), g = getDayScheduleForStaff(osoba, data);
-        const kolizja = bookings.find(b => czynna(b) && b.staffId === osoba && b.date === data && b.id !== formularz.id && od < timeToMinutes(b.time) + b.durationMin && od + czas > timeToMinutes(b.time));
+        kolizja = bookings.filter(b => czynna(b) && b.staffId === osoba && b.date === data && b.id !== formularz.id && od < timeToMinutes(b.time) + b.durationMin && od + czas > timeToMinutes(b.time)).sort((a, b) => a.time.localeCompare(b.time))[0];
         if(kolizja){ zle = true; tekst = `Ten czas nachodzi na: ${kolizja.time}–${minutesToTime(timeToMinutes(kolizja.time) + kolizja.durationMin)}, ${przerwaWGrafiku(kolizja) ? kolizja.serviceName : kolizja.clientName}.`; }
         else if(!g.open) tekst = 'Ten dzień jest w grafiku wolny od pracy. Możesz zapisać mimo to.';
         else if(od < timeToMinutes(g.start) || od + czas > timeToMinutes(g.end)) tekst = `To poza godzinami pracy (${g.start}–${g.end}). Możesz zapisać mimo to.`;
@@ -203,6 +205,7 @@ function sprawdzTermin(){
     }
     if(pole('pola').disabled) tekst = '';
     info.textContent = tekst; info.className = tekst ? `text-xs font-semibold rounded-xl p-2.5 ${zle ? 'bg-red-50 text-red-800' : 'bg-amber-100 text-amber-900'}` : 'hidden';
+    renderWyjscia(kolizja, osoba, data, godz, czas); renderPolecane(osoba, data, czas);
     return !zle;
 }
 
@@ -215,6 +218,7 @@ function listaKlientow(){
 function wybierzKlienta(){
     const k = listaKlientow().find(x => `${x.name}, ${telefonTekst(x.phone)}` === pole('klient').value);
     if(k){ pole('klient').value = k.name; pole('telefon').value = telefonTekst(k.phone); pole('email').value = k.email; }
+    sprawdzTermin();
 }
 function umowKolejna(id){
     const b = bookings.find(x => x.id === id);
@@ -246,11 +250,15 @@ async function zapiszWizyte(){
     if(tel && tel.length !== 9) return blad('Numer telefonu musi mieć 9 cyfr. Możesz też zostawić to pole puste.', 'telefon');
     if(email && !pole('email').checkValidity()) return blad('Popraw adres e-mail albo zostaw to pole puste.', 'email');
     if(!cena) return blad('Wpisz cenę liczbą, na przykład 120 albo 120 – 140.', 'cena');
+    const prosba = f.prosba;
     return zapisz(f.id ? `wizyta-${f.id}` : 'nowa-wizyta', async () => {
-        await bazaRpc('staff_save_visit', { p_id:f.id, p_service:Number(pole('usluga').value), p_date:data, p_time:godz, p_duration:czas, p_price_from:cena.od, p_price_to:cena.do,
+        const id = await bazaRpc('staff_save_visit', { p_id:f.id, p_service:Number(pole('usluga').value), p_date:data, p_time:godz, p_duration:czas, p_price_from:cena.od, p_price_to:cena.do,
             p_name:pole('klient').value.trim(), p_phone:tel, p_email:email, p_note:pole('uwagi').value.trim() });
         closeModal('wizyta-modal');
-    }, !f.id ? 'Dodano wizytę.' : f.przed.status === 'pending' ? 'Wizyta zatwierdzona!' : 'Zapisano zmiany wizyty.');
+        // Wizyta jest już zapisana, więc błąd prośby jej nie cofa.
+        if(prosba) await bazaRpc('staff_ask_move', { p_id:prosba.id, p_date:prosba.date, p_time:prosba.time, p_extend:id, p_extend_to:prosba.wydluz })
+            .catch(e => { throw new Error(`Wizyta jest zapisana, ale prośba nie wyszła. ${e.message}`); });
+    }, prosba ? `Zapisano wizytę. ${poProsbie(prosba.kto)}` : !f.id ? 'Dodano wizytę.' : f.przed.status === 'pending' ? 'Wizyta zatwierdzona!' : 'Zapisano zmiany wizyty.');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
