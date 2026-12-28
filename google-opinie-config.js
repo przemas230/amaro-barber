@@ -7,6 +7,6 @@
 //  2. Ograniczenie do interfejsów: Maps JavaScript API oraz Places API (New)
 // Nigdy nie wklejaj tu innych kluczy ani haseł.
 window.AMARO_GOOGLE = {
-    apiKey: '',
+    apiKey: 'AIzaSyBHANarlxIpUS3HBe9nfTkMctw66ntUssA',
     placeId: 'ChIJpTh52k5ZIkcRTCjRtO-0oak' // AMARO SALON, Kryształowa 28A, Lublin
 };
