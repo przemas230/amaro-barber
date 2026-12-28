@@ -51,6 +51,12 @@ Przycisk **Zoptymalizuj godziny tego dnia** w grafiku proponuje dwa układy: wiz
 
 Lista **Dawno nie byli** pokazuje klientów ze zgodą na zaproszenia, którym minął czas do kolejnej wizyty. SMS wysyła fryzjer ze swojego telefonu, a baza pamięta datę (migracja 27), więc ta sama osoba wraca na listę dopiero po 30 dniach.
 
+## Przypomnienia SMS o wizycie
+
+Lista **Przypomnij o wizycie** w panelu pokazuje potwierdzone wizyty z dzisiaj i z najbliższego dnia, w którym ktoś jest zapisany. Kliknięcie otwiera gotowy SMS w telefonie, na którym jest otwarty panel, a fryzjer wysyła go ze swojego numeru. Nic nie wychodzi samo. Taki sam przycisk jest przy każdej nadchodzącej wizycie na liście wizyt.
+
+Baza zapisuje dzień przypomnienia (migracja 28), więc drugi fryzjer widzi, że SMS już poszedł. Po zmianie godziny wizyty można przypomnieć jeszcze raz.
+
 ## Umawianie przez telefon
 
 Klient może w rezerwacji zadzwonić albo poprosić o telefon. Prośba trafia do panelu na listę **Do oddzwonienia**, a fryzjer dostaje e-mail.
