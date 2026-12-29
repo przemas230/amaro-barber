@@ -28,6 +28,13 @@ function cenaZTekstu(tekst){
     const liczby = (String(tekst).match(/\d+(?:[.,]\d+)?/g) || []).map(x => Number(x.replace(',', '.')));
     return liczby.length ? { od: Math.min(...liczby), do: Math.max(...liczby) } : null;
 }
+// Cena dla długich włosów z opisu usługi, na przykład „Krótkie: 120 zł | Długie: 140 zł”.
+// Gdy opis jej nie podaje albo nie pasuje do ceny w cenniku, zostają pełne widełki. Ta sama zasada jest w bazie (private.long_hair_price_from).
+function cenaDlugich(u){
+    const m = String(u.desc).match(/[Dd]ługie\s*:\s*([0-9]+(?:[.,][0-9]+)?)(?:\s*[-–]\s*([0-9]+(?:[.,][0-9]+)?))?\s*zł/);
+    const [od, doIlu] = m ? [m[1], m[2] || m[1]].map(x => Number(x.replace(',', '.'))) : [];
+    return m && od >= Number(u.priceFrom) && doIlu === Number(u.priceTo) ? cenaTekst(od, doIlu) : u.price;
+}
 const telefonTekst = t => String(t || '').replace(/^\+48(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3');
 
 // ===== CZAS SALONU =====

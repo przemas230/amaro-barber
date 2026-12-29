@@ -38,7 +38,13 @@ select id, 'arek', true, email from auth.users where email = 'twoj@email.pl';
 
 Samo konto bez drugiego kroku nie daje żadnego dostępu.
 
+Zmiana hasła w panelu pyta o obecne hasło. Żeby pilnował tego także serwer, włącz w Supabase wymóg podania obecnego hasła przy zmianie (**Require current password when changing password**).
+
 W panelu fryzjer może przełączyć się na profil innej osoby, na przykład pod jej nieobecność. Zmienia wtedy jej godziny, urlop, wygląd i cennik oraz dodaje i przekłada wizyty. Odwoływanie wizyt, prywatne notatki i lista klientów są tylko dla danej osoby i administratora.
+
+## Cena dla długich włosów
+
+Gdy klient zaznaczy „Długie”, strona i baza biorą cenę z opisu usługi, na przykład `Krótkie: 120 zł | Długie: 140 zł`. Liczy się tylko wtedy, gdy zgadza się z najwyższą ceną usługi. W innych przypadkach zostają pełne widełki. Przy wdrażaniu wgraj migrację 31 przed stroną.
 
 ## Prośby o inną godzinę
 

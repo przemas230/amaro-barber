@@ -141,3 +141,26 @@ test('opinie Google: ocena i recenzje z funkcji, obcy kod w treści się nie wyk
   assert.ok(!(await s.evaluate(() => JSON.stringify(localStorage))).includes('TEST'), 'opinie nie są zapisywane');
   assert.deepEqual(s.bledy, []);
 });
+for (const [nazwa, opcje] of [['telefonie', TELEFON], ['komputerze', {}], ['dużym ekranie', { viewport: { width: 1920, height: 1080 } }]]) {
+  test(`na ${nazwa} okno panelu i pasek zakładek stoją w miejscu przy zmianie zakładki`, async () => {
+    const s = await otworz(opcje); await zaloguj(s, 'admin@example.com'); await s.waitForSelector('#admin-tab-calendar', { state: 'visible' });
+    const miejsce = () => s.evaluate(() => { const okno = document.querySelector('#admin-dashboard-modal > div').getBoundingClientRect();
+      return [okno.top, okno.height, ...[...document.querySelectorAll('.admin-tab')].flatMap(t => { const r = t.getBoundingClientRect(); return [r.top, r.height, r.width]; })]; });
+    const start = await miejsce();
+    for (const z of ['services', 'crm', 'schedule', 'gallery', 'calendar']) { await s.evaluate(x => switchAdminTab(x), z); assert.deepEqual(await miejsce(), start, z); }
+    assert.deepEqual(s.bledy, []);
+  });
+}
+test('pola nowej usługi mają widoczne podpisy', async () => {
+  const s = await otworz(); await zaloguj(s, 'admin@example.com'); await s.click('#admin-tab-services');
+  for (const [id, podpis] of [['new-srv-dur', /minuty/], ['new-srv-freq', /tygodnie/], ['new-srv-name', /Nazwa/], ['new-srv-price', /Cena/]]) {
+    const l = s.locator(`label[for="${id}"]`); assert.ok(await l.isVisible(), id); assert.match(await l.innerText(), podpis);
+  }
+});
+test('nazwiska na kartach przy zdjęciu salonu są widoczne w całości', async () => {
+  for (const width of [320, 360, 768, 1024, 1280, 1920]) {
+    const s = await otworz({ viewport: { width, height: 800 } });
+    const uciete = await s.evaluate(() => [...document.querySelectorAll('#zones-grid .font-brand')].filter(e => e.scrollWidth > e.clientWidth || getComputedStyle(e).textOverflow === 'ellipsis').map(e => e.textContent));
+    assert.deepEqual(uciete, [], `${width} px`); await s.context().close();
+  }
+});

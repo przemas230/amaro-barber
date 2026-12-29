@@ -25,7 +25,7 @@ async function rpc(nazwa, dane, uid) {
 }
 
 let przegladarka;
-const siec = { odcieta: false, wgrane: [], logowanie: { phone: true, google: true }, wyslaneKody: [], google: [], opinie: { blad: 'brak_klucza' } };
+const siec = { odcieta: false, wgrane: [], logowanie: { phone: true, google: true }, wyslaneKody: [], zmianyHasla: [], google: [], opinie: { blad: 'brak_klucza' } };
 // Atrapa kont Supabase: kod SMS to zawsze 123456, a numer trafia do bazy dopiero po podaniu kodu.
 const KLIENT = '00000000-0000-0000-0000-00000000000d';
 const sesja = user => ({ access_token: `jwt.${user.id}.x`, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user });
@@ -50,6 +50,7 @@ async function otworz(opcje = {}) {
         if (!id || d.password !== HASLO) return json(400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' });
         return json(200, { access_token: `jwt.${id}.x`, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: { id, email: d.email } });
       }
+      if (u.pathname === '/auth/v1/user' && z.method() === 'PUT') { siec.zmianyHasla.push(z.postDataJSON()); return json(200, { id: uid, email: Object.keys(KONTA).find(e => KONTA[e] === uid) }); }
       if (u.pathname === '/auth/v1/settings') return json(200, { external: siec.logowanie });
       if (u.pathname === '/auth/v1/otp') { siec.wyslaneKody.push(z.postDataJSON().phone); return json(200, {}); }
       if (u.pathname === '/auth/v1/verify') {

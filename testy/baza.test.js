@@ -224,3 +224,13 @@ test('usunięcie danych klienta na prośbę: tylko administrator i bez nadchodz�
   const r = JSON.stringify((await pool.query('select * from bookings')).rows) + JSON.stringify((await pool.query('select * from client_notes')).rows);
   for (const x of ['600111333', 'Test Klient', 'klient@example.com', token]) assert.ok(!r.includes(x), x);
 });
+test('„Długie” zapisuje cenę dla długich włosów, a bez niej w opisie zostają widełki', async () => {
+  const ceny = async (service, extra, time) => { const b = await zapis({ service, extra, time }); return [Number(b.priceFrom), Number(b.priceTo)]; };
+  assert.deepEqual(await ceny(1, 15, '10:00'), [140, 140]);
+  assert.deepEqual(await ceny(1, 0, '12:00'), [120, 140]);
+  assert.deepEqual(await ceny(1, 30, '14:00'), [120, 140]);
+  assert.deepEqual(await ceny(10, 15, '16:00'), [120, 190]);
+  // Zmiana ceny w panelu bez zmiany opisu: stara cena z opisu już nie obowiązuje.
+  await pool.query('update services set price_to=150 where id=1');
+  try { assert.deepEqual(await ceny(1, 15, '18:00'), [120, 150]); } finally { await pool.query('update services set price_to=140 where id=1'); }
+});
