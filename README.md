@@ -14,10 +14,13 @@ Aplikacja do zapisów salonu AMARO w Lublinie. Klient rezerwuje wizytę bez zak�
 | `grafik.js` | Grafik dnia i tygodnia, formularz wizyty i przerwy |
 | `podpowiedzi.js` | Polecane terminy, pory klientów, prośby o inną godzinę i zagęszczanie dnia |
 | `telefon.js` | Prośby klientów o telefon, godziny przed otwarciem i po zamknięciu, zwalnianie zajętego terminu |
+| `powiadomienia.js` | Dzwoneczek i włączanie powiadomień w panelu |
+| `powiadomienia-sw.js` | Pokazuje powiadomienia w telefonie, także przy zamkniętej stronie |
 | `konto.js` | Logowanie klienta i zmiana terminu wizyty |
 | `supabase/functions/opinie-google/` | Opinie z Google, bez pokazywania klucza |
 | `supabase/migrations/` | Budowa bazy: tabele, uprawnienia, dane startowe |
 | `supabase/functions/wyslij-powiadomienia/` | Wysyłka e-maili przez Resend |
+| `supabase/functions/wyslij-push/` | Wysyłka powiadomień na telefony fryzjerów |
 | `supabase/functions/wyslij-kod/` | Wysyłka kodu logowania SMS-em przez SMSAPI |
 | `netlify.toml` | Ustawienia hostingu |
 | `strona/dane-zapasowe.json` | Kopia cennika na wypadek, gdyby baza nie odpowiedziała przy budowaniu |
@@ -65,6 +68,17 @@ Klient może w rezerwacji zadzwonić albo poprosić o telefon. Prośba trafia do
 - Gdy termin zajmuje ktoś inny, fryzjer może poprosić tę osobę o inną godzinę. Nowy klient czeka wtedy na liście.
 - Prośba znika z bazy po umówieniu wizyty albo po kliknięciu **Usuń z listy**.
 - Przy wdrażaniu najpierw wgraj funkcję `wyslij-powiadomienia`, potem migrację 26, na końcu stronę.
+
+## Powiadomienia na telefon fryzjera
+
+Fryzjer otwiera panel w Chrome na telefonie, dotyka dzwoneczka i wybiera **Włącz powiadomienia**. Na iPhonie musi najpierw dodać stronę do ekranu głównego. Każde urządzenie włącza się osobno, a po wylogowaniu przestaje dostawać wiadomości.
+
+- Powiadamiamy o nowej rezerwacji, zmianie terminu i odwołaniu przez klienta, prośbie o telefon i odpowiedzi na prośbę o inną godzinę.
+- Fryzjer dostaje swoje sprawy, administrator wszystkie. E-maile wychodzą niezależnie od tego.
+- W czasie ciszy nic nie dzwoni, a potem przychodzi jedno podsumowanie. Sprawy załatwione w tym czasie są pomijane.
+- Baza budzi funkcję `wyslij-push` od razu po nowej sprawie, a co minutę ponawia nieudane wysyłki, najwyżej 5 razy.
+- Klucze powiadomień tworzy funkcja przy pierwszym uruchomieniu i trzyma w bazie (`private.push_keys`). Nie usuwaj ich: wszystkie telefony musiałyby włączyć powiadomienia od nowa.
+- Przy wdrażaniu wgraj migrację 29, potem funkcję `wyslij-push` i uruchom ją raz, następnie migrację 30, na końcu stronę.
 
 ## E-maile
 
