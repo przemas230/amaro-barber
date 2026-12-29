@@ -208,3 +208,32 @@ test('klienci: wycofanie zgody i usunięcie danych', async () => {
   assert.ok(!(await s.content()).includes('Była Klientka')); assert.equal((await wizyty())[0].client_phone, null);
   assert.deepEqual(s.bledy, []);
 });
+test('„Długie” pokazuje i zapisuje cenę dla długich włosów', async () => {
+  const s = await otworz(); await wybierz(s, 1);
+  const ceny = async () => [await s.locator('#modal-service-meta').innerText(), await s.locator('#modal-total-price').innerText()];
+  assert.ok((await ceny()).every(x => x.includes('120 – 140 zł')));
+  await s.click('#extra-time-15');
+  for (const x of await ceny()) { assert.match(x, /(^|\D )140 zł/); assert.doesNotMatch(x, /120/); }
+  await rezerwuj(s, { usluga: 1 }); assert.match(await s.locator('#potwierdzenie-dane').innerText(), /120 – 140 zł/);
+  await s.evaluate(() => closeModal('potwierdzenie-modal'));
+  await wybierz(s, 1); await s.click('#extra-time-15'); await s.evaluate(() => selectTime('15:00'));
+  await s.click('#confirm-booking-btn'); await s.waitForFunction(() => /140 zł/.test(document.getElementById('potwierdzenie-dane').textContent) && !/120/.test(document.getElementById('potwierdzenie-dane').textContent));
+  assert.deepEqual((await wizyty()).map(w => [Number(w.price_from), Number(w.price_to)]), [[120, 140], [140, 140]]);
+  // Usługa bez ceny dla długich włosów zostaje przy widełkach.
+  await wybierz(s, 10); await s.click('#extra-time-15'); assert.match((await ceny())[1], /120 – 190 zł/);
+  assert.deepEqual(s.bledy, []);
+});
+test('zmiana hasła wymaga obecnego hasła', async () => {
+  siec.zmianyHasla = []; const s = await otworz(); await panel(s, 'agata@example.com'); await s.click('#admin-tab-gallery');
+  const zmien = async (stare, nowe) => { await s.fill('#admin-old-pass', stare); await s.fill('#admin-new-pass', nowe); await s.click('#admin-pass-btn'); };
+  await zmien('', 'nowe-haslo-456'); await toast(s, /Wpisz obecne hasło/);
+  await zmien('dobre-haslo-123', 'krotkie'); await toast(s, /co najmniej 10/);
+  await zmien('dobre-haslo-123', 'dobre-haslo-123'); await toast(s, /inne niż obecne/);
+  await zmien('zle-haslo-000', 'nowe-haslo-456'); await toast(s, /Obecne hasło jest błędne/);
+  assert.deepEqual(siec.zmianyHasla, []);
+  assert.ok(await s.evaluate(() => bazaRpc('staff_me')), 'pomyłka nie wylogowuje');
+  await zmien('dobre-haslo-123', 'nowe-haslo-456'); await toast(s, /Hasło zostało zmienione/);
+  assert.equal(siec.zmianyHasla.length, 1); assert.equal(siec.zmianyHasla[0].password, 'nowe-haslo-456');
+  assert.equal(await s.inputValue('#admin-old-pass'), ''); assert.ok(await s.evaluate(() => bazaRpc('staff_me')));
+  assert.deepEqual(s.bledy, []);
+});

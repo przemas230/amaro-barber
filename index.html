@@ -189,6 +189,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 .service-card-interactive:active { transform: scale(0.99); }
 
 .text-accent { color: var(--accent-text) !important; }
+.admin-tab.btn-accent .text-accent { color: inherit !important; } /* ikona wybranej zakładki nie zlewa się z tłem */
 .text-zielony { color: var(--zielony-tekst) !important; }
 .text-bursztyn { color: var(--bursztyn-tekst) !important; }
 .text-czerwony { color: var(--czerwony-tekst) !important; }
@@ -862,7 +863,7 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
 <!-- WKLEJ CZĘŚĆ 3 PONIŻEJ TEJ LINII -->
 <!-- MODAL 4: KOMPLETNY 5-ZAKŁADKOWY PANEL ADMINISTRATORA (WINDOWS 11 FLUENT DESIGN) -->
 <div id="admin-dashboard-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-1.5 sm:p-4 hidden">
-    <div class="t-card border rounded-2xl sm:rounded-3xl max-w-6xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[96vh] max-h-[96dvh] relative">
+    <div class="t-card border rounded-2xl sm:rounded-3xl max-w-6xl w-full overflow-hidden shadow-2xl flex flex-col h-[96vh] h-[96dvh] relative">
         <button aria-label="Zamknij" onclick="closeModal('admin-dashboard-modal')" class="touch-scale absolute top-2 right-2 w-11 h-11 rounded-full t-sub border flex items-center justify-center z-20 shadow-sm"><i class="fa-solid fa-xmark text-base" aria-hidden="true"></i></button>
 
         <!-- PASEK GÓRNY ADMINA -->
@@ -889,19 +890,19 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
         <div class="shrink-0 border-b t-sub" style="border-color: var(--border-col);">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-2.5 py-2 sm:px-4">
                 <nav aria-label="Sekcje panelu administratora" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-                    <button type="button" onclick="switchAdminTab('calendar')" id="admin-tab-calendar" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold btn-accent whitespace-nowrap shrink-0">
+                    <button type="button" onclick="switchAdminTab('calendar')" id="admin-tab-calendar" class="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold btn-accent border border-transparent whitespace-nowrap shrink-0">
                         <i class="fa-regular fa-calendar-check mr-1" aria-hidden="true"></i>Kalendarz <span id="tab-pending-count" class="ml-1 px-1.5 rounded-full bg-red-600 text-white text-[12px] hidden">6</span>
                     </button>
-                    <button type="button" onclick="switchAdminTab('crm')" id="admin-tab-crm" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
+                    <button type="button" onclick="switchAdminTab('crm')" id="admin-tab-crm" class="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-users text-accent mr-1" aria-hidden="true"></i>Klienci
                     </button>
-                    <button type="button" onclick="switchAdminTab('schedule')" id="admin-tab-schedule" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
+                    <button type="button" onclick="switchAdminTab('schedule')" id="admin-tab-schedule" class="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
                         <i class="fa-regular fa-clock text-accent mr-1" aria-hidden="true"></i>Grafik &amp; Przerwy
                     </button>
-                    <button type="button" onclick="switchAdminTab('services')" id="admin-tab-services" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
+                    <button type="button" onclick="switchAdminTab('services')" id="admin-tab-services" class="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-scissors text-accent mr-1" aria-hidden="true"></i>Cennik i Czas
                     </button>
-                    <button type="button" onclick="switchAdminTab('gallery')" id="admin-tab-gallery" class="touch-scale admin-tab px-3 py-2 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
+                    <button type="button" onclick="switchAdminTab('gallery')" id="admin-tab-gallery" class="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold t-card border whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-camera-retro text-accent mr-1" aria-hidden="true"></i>Galeria, Motyw &amp; API
                     </button>
                 </nav>
@@ -1083,15 +1084,15 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
             <div id="admin-section-services" class="admin-sec hidden space-y-5">
                 <div class="t-sub p-3.5 rounded-2xl border space-y-2.5">
                     <h4 class="font-bold text-xs sm:text-sm">Dodaj nową usługę do cennika</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
-                        <input type="text" id="new-srv-name" aria-label="Nazwa usługi" placeholder="Nazwa usługi *" class="t-card border rounded-xl p-2 text-xs sm:col-span-2">
-                        <input type="text" id="new-srv-price" aria-label="Cena" placeholder="Cena (np. 120 zł) *" class="t-card border rounded-xl p-2 text-xs">
-                        <input type="number" id="new-srv-dur" aria-label="Czas trwania w minutach" value="60" step="15" min="15" title="Czas trwania w minutach" placeholder="Czas (min)" class="t-card border rounded-xl p-2 text-xs">
-                        <input type="number" id="new-srv-freq" aria-label="Zalecany cykl powrotu w tygodniach" value="4" min="1" max="24" title="Zalecany cykl powrotu klienta (w tygodniach)" placeholder="Cykl (tyg.)" class="t-card border rounded-xl p-2 text-xs">
-                        <select id="new-srv-cat" aria-label="Kto wykonuje usługę" class="t-card border rounded-xl p-2 text-xs"></select>
+                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+                        <div class="col-span-2"><label for="new-srv-name" class="block text-xs font-bold mb-1">Nazwa usługi *</label><input type="text" id="new-srv-name" class="w-full t-card border rounded-xl p-2 text-xs"></div>
+                        <div><label for="new-srv-price" class="block text-xs font-bold mb-1">Cena *</label><input type="text" id="new-srv-price" placeholder="np. 120 zł" class="w-full t-card border rounded-xl p-2 text-xs"></div>
+                        <div><label for="new-srv-cat" class="block text-xs font-bold mb-1">Kto wykonuje</label><select id="new-srv-cat" class="w-full t-card border rounded-xl p-2 text-xs"></select></div>
+                        <div><label for="new-srv-dur" class="block text-xs font-bold mb-1">Czas (minuty)</label><input type="number" id="new-srv-dur" value="60" step="15" min="15" class="w-full t-card border rounded-xl p-2 text-xs"></div>
+                        <div><label for="new-srv-freq" class="block text-xs font-bold mb-1">Powrót co (tygodnie)</label><input type="number" id="new-srv-freq" value="4" min="1" max="24" title="Po ilu tygodniach klient zwykle wraca" class="w-full t-card border rounded-xl p-2 text-xs"></div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                        <input type="text" id="new-srv-desc" aria-label="Opis usługi" placeholder="Opis dodatkowy (np. Krótkie: 120 zł | Długie: 140 zł)" class="t-card border rounded-xl p-2 text-xs sm:col-span-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+                        <div class="sm:col-span-3"><label for="new-srv-desc" class="block text-xs font-bold mb-1">Opis (nieobowiązkowo)</label><input type="text" id="new-srv-desc" placeholder="np. Krótkie: 120 zł | Długie: 140 zł" class="w-full t-card border rounded-xl p-2 text-xs"></div>
                         <button onclick="addNewService()" class="touch-scale px-4 py-2 rounded-xl btn-accent font-bold text-xs shadow-sm">+ Dodaj usługę</button>
                     </div>
                 </div>
@@ -1213,9 +1214,10 @@ select option { background-color: var(--bg-card); color: var(--text-main); }
                 <!-- 5. ZMIANA HASŁA -->
                 <div class="tylko-swoje t-sub p-4 rounded-2xl border space-y-2.5 text-xs">
                     <h4 class="font-bold text-sm"><i class="fa-solid fa-key text-accent mr-1" aria-hidden="true"></i> Zmień hasło do swojego profilu</h4>
-                    <div class="flex gap-2">
-                        <input type="password" id="admin-new-pass" aria-label="Nowe hasło" autocomplete="new-password" placeholder="Nowe hasło (min. 10 znaków)" class="flex-1 t-card border rounded-xl p-2 text-xs">
-                        <button onclick="updateAdminPassword()" class="touch-scale px-4 py-2 rounded-xl btn-accent font-bold text-xs">Zapisz hasło</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+                        <div><label for="admin-old-pass" class="block font-bold mb-1">Obecne hasło</label><input type="password" id="admin-old-pass" autocomplete="current-password" class="w-full t-card border rounded-xl p-2 text-xs"></div>
+                        <div><label for="admin-new-pass" class="block font-bold mb-1">Nowe hasło (min. 10 znaków)</label><input type="password" id="admin-new-pass" autocomplete="new-password" class="w-full t-card border rounded-xl p-2 text-xs"></div>
+                        <button id="admin-pass-btn" onclick="updateAdminPassword()" class="touch-scale px-4 py-2 rounded-xl btn-accent font-bold text-xs">Zapisz hasło</button>
                     </div>
                 </div>
             </div>
@@ -1845,7 +1847,7 @@ function renderZones(){
         return `<button onclick="switchZone('${s.id}')" data-f="strefa-${s.id}" aria-pressed="${isSel}" class="touch-scale p-3 rounded-2xl bg-black/65 hover:bg-black/80 text-white border-2 ${isSel?'border-accent ring-2 ring-amber-500/40':'border-white/20'} backdrop-blur-md transition-all duration-300 flex items-center gap-3 text-left w-full min-w-0">
             <img src="${zdjecieOsoby(s)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-accent shrink-0">
             <div class="min-w-0 flex-1">
-                <span class="font-brand text-base font-bold text-white block truncate">${escHtml(s.name)}</span>
+                <span class="font-brand text-base font-bold text-white block break-words leading-tight">${escHtml(s.name)}</span>
                 <span class="text-[12px] text-gray-200 block truncate">${escHtml(s.role)}</span>
                 <span class="text-[12px] font-semibold text-emerald-400 block">${getNextFreeText(s.id)}</span>
             </div>
@@ -2029,6 +2031,9 @@ function buildOneLineClientSummary(phone, excludeId, defaultFreq){
 // REZERWACJA KLIENTA ONLINE
 function getEffectiveClientDuration(){ return (selectedService?selectedService.durationMin:60) + clientExtraMinutes; }
 
+// „Długie” (+15 min) ma w cenniku często własną cenę. Tak samo liczy ją baza (create_booking).
+function cenaWizyty(){ return clientExtraMinutes===15 ? cenaDlugich(selectedService) : selectedService.price; }
+
 function setExtraTime(mins){
     clientExtraMinutes = mins;
     [0,15,30].forEach(v=>{
@@ -2037,7 +2042,8 @@ function setExtraTime(mins){
     });
     const tot = getEffectiveClientDuration();
     document.getElementById('computed-duration-badge').textContent = `Czas: ${formatDuration(tot)}`;
-    document.getElementById('modal-total-price').textContent = `${selectedService.price}, ${formatDuration(tot)}`;
+    document.getElementById('modal-service-meta').textContent = `${formatDuration(tot)} • ${cenaWizyty()}`;
+    document.getElementById('modal-total-price').textContent = `${cenaWizyty()}, ${formatDuration(tot)}`;
     selectedTime = ''; renderClientCalendar(); renderModalTimes();
 }
 
@@ -2056,7 +2062,6 @@ function openBookingModal(serviceId){
     document.getElementById('booking-error').classList.add('hidden');
     document.getElementById('modal-service-changer').innerHTML = staff.map(o=>`<optgroup label="${escHtml(o.name)}">${services.filter(s=>s.specialistId===o.id).map(s=>`<option value="${s.id}" ${s.id===selectedService.id?'selected':''}>${escHtml(s.name)} (${escHtml(s.price)})</option>`).join('')}</optgroup>`).join('');
     document.getElementById('modal-service-name').textContent = selectedService.name;
-    document.getElementById('modal-service-meta').textContent = `${formatDuration(selectedService.durationMin)} • ${selectedService.price}`;
     document.getElementById('client-horizon-info').textContent = `(zapisy na ${bookingHorizonDays} dni do przodu)`;
     setExtraTime(0);
 
@@ -2087,7 +2092,6 @@ function changeModalService(newId){
     selectedStaff = selectedService.specialistId;
     document.getElementById('modal-service-changer').value = String(selectedService.id);
     document.getElementById('modal-service-name').textContent = selectedService.name;
-    document.getElementById('modal-service-meta').textContent = `${formatDuration(selectedService.durationMin)} • ${selectedService.price}`;
     setExtraTime(clientExtraMinutes);
     renderModalStaff(); renderClientCalendar(); renderModalTimes();
 }
@@ -2206,7 +2210,7 @@ async function confirmBooking(){
         rezerwacja={proba:'',token:''};
         document.getElementById('client-note').value='';
         closeModal('booking-modal');
-        pokazPotwierdzenie({ ...b, serviceName:selectedService.name, price:selectedService.price, durationMin:getEffectiveClientDuration() });
+        pokazPotwierdzenie({ ...b, serviceName:selectedService.name, price:cenaWizyty(), durationMin:getEffectiveClientDuration() });
         await odswiezDane().catch(()=>{});
     } catch(e){
         await odswiezDane().catch(()=>{});
@@ -2329,7 +2333,7 @@ function switchAdminTab(tab){
     document.querySelectorAll('.admin-sec').forEach(s=>s.classList.add('hidden'));
     document.querySelectorAll('.admin-tab').forEach(t=>t.setAttribute('aria-pressed', t.id===`admin-tab-${tab}`));
     const zakladka=document.getElementById(`admin-tab-${tab}`);
-    zakladka.className="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold btn-accent whitespace-nowrap shrink-0";
+    zakladka.className="touch-scale admin-tab px-3 py-2.5 rounded-xl text-xs font-bold btn-accent border border-transparent whitespace-nowrap shrink-0";
     document.getElementById('admin-tab-crm').classList.toggle('hidden', !mozeZarzadzac(currentAdminUser?.id));
     zakladka.scrollIntoView({ block:'nearest', inline:'center' });
     document.getElementById(`admin-section-${tab}`).classList.remove('hidden');
@@ -2757,12 +2761,23 @@ function addNewStaffMember(){
     }, `Dodano specjalistę: ${name}. Uzupełnij usługi w cenniku.`).then(ok => { if(ok) openAdminDashboard(); });
 }
 
+// Najpierw sprawdza obecne hasło, żeby nikt nie zmienił go na cudzym, otwartym panelu.
 async function updateAdminPassword(){
-    const pole=document.getElementById('admin-new-pass');
-    if(pole.value.length<10){ showToast('Hasło musi mieć co najmniej 10 znaków.', true); return; }
-    const { error } = await baza.auth.updateUser({ password:pole.value });
-    if(error){ console.error('Zmiana hasła:', error.message); showToast('Nie udało się zmienić hasła. Wyloguj się, zaloguj i spróbuj ponownie.', true); return; }
-    pole.value=''; showToast('Hasło zostało zmienione!');
+    const stare=document.getElementById('admin-old-pass'), nowe=document.getElementById('admin-new-pass'), btn=document.getElementById('admin-pass-btn');
+    const blad=(m, pole)=>{ showToast(m, true); pole?.focus(); };
+    if(!stare.value) return blad('Wpisz obecne hasło.', stare);
+    if(nowe.value.length<10) return blad('Nowe hasło musi mieć co najmniej 10 znaków.', nowe);
+    if(nowe.value===stare.value) return blad('Nowe hasło musi być inne niż obecne.', nowe);
+    btn.disabled=true;
+    try {
+        const email=(await baza.auth.getSession()).data.session?.user.email;
+        if(!email) return blad('Zaloguj się ponownie do panelu.');
+        const { error:zle } = await baza.auth.signInWithPassword({ email, password:stare.value });
+        if(zle) return zle.status===400 ? blad('Obecne hasło jest błędne.', stare) : blad(zle.status===429 ? 'Za dużo prób. Odczekaj kilka minut.' : BRAK_POLACZENIA);
+        const { error } = await baza.auth.updateUser({ password:nowe.value, current_password:stare.value });
+        if(error){ console.error('Zmiana hasła:', error.message); return blad(error.code==='weak_password' ? 'To hasło jest za słabe. Wymyśl trudniejsze.' : 'Nie udało się zmienić hasła. Spróbuj ponownie.'); }
+        stare.value=''; nowe.value=''; showToast('Hasło zostało zmienione!');
+    } finally { btn.disabled=false; }
 }
 
 
